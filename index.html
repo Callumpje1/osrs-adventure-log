@@ -4372,7 +4372,7 @@ const wrLv=()=>{try{return Object.keys(SK).some(k=>lvUnk(k))?0:totLv();}catch(e)
 /* keep the current week's record in step with G() and WK(); returns true when something changed */
 function recUpd(){const wk=S.wk;if(!isObj(wk)||typeof wk.id!=="string")return false;const g=G();if(!isObj(S.wr))S.wr={};
   let r=S.wr[wk.id],ch=false;if(!r){const l=wrLv();r=S.wr[wk.id]={a:[g.tasks,g.pts,g.boards],t:0,p:0,b:0,bi:wk.boss,dmg:wk.dmg,dead:!!wk.dead,st:g.streak,l0:l,l1:l,pe:g.pts};ch=true;}
-  const n={t:Math.max(0,g.tasks-r.a[0]),p:Math.max(0,g.pts-r.a[1]),b:Math.max(0,g.boards-r.a[2]),bi:wk.boss,dmg:wk.dmg,dead:!!wk.dead,st:wk.id===weekKey()?g.streak:(r.st||0),l1:wrLv(),pe:g.pts};
+  const n={t:Math.max(0,g.tasks-r.a[0]),p:Math.max(0,g.pts-r.a[1]),b:Math.max(0,g.boards-r.a[2]),bi:wk.boss,dmg:wk.dmg,dead:!!wk.dead,st:wk.id===weekKey()?g.streak:Math.max(r.st||0,g.streak),l1:wrLv(),pe:g.pts};
   for(const k in n)if(r[k]!==n[k]){r[k]=n[k];ch=true;}
   const ks=Object.keys(S.wr).sort();if(ks.length>8){ks.slice(0,ks.length-8).forEach(k=>delete S.wr[k]);ch=true;}
   return ch;}
