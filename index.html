@@ -488,6 +488,7 @@ dialog#ask::backdrop{background:#0b0906e6}
 .ob .res.warn{background:var(--amber-bg);color:var(--ink);border-left-color:var(--amber);font-size:16px;line-height:1.5}
 .ob .obhelp ol{margin:8px 0;padding-left:22px}.ob .obhelp li{margin:4px 0;font-size:16px}.ob .obhelp a{color:inherit;font-weight:600;text-decoration:underline}
 .ways.helped{grid-template-columns:minmax(0,1fr)}.ways.helped .w-paste{order:-2}.ways.helped .w-auto{display:none}
+.ways .w-auto{order:-3;grid-column:1/-1}
 .obledger{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 14px!important;padding:10px 0;border-top:1px solid var(--paper-edge);border-bottom:1px solid var(--paper-edge)}
 .obledger span{display:flex;align-items:baseline;gap:6px;color:var(--dim);font-size:15px}
 .obledger b{font-family:var(--display);font-size:24px;font-weight:700;color:var(--ink)}
@@ -2323,6 +2324,29 @@ setInterval(()=>{if(S.tab==="farm")farmTick();const n=document.getElementById("s
 /* ===================== ACCOUNT SYNC (WikiSync + Hiscores) ===================== */
 const norm=x=>String(x).toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]/g,"");
 const wsUrl=n=>"https://sync.runescape.wiki/runelite/player/"+encodeURIComponent(n)+"/STANDARD";
+/* Wise Old Man (wiseoldman.net) is a public tracker that reads the official Hiscores and lets web pages ask it. The Hiscores themselves refuse requests from web pages. */
+const womUrl=n=>"https://api.wiseoldman.net/v2/players/"+encodeURIComponent(n);
+const womToHs=j=>{const d=j&&j.latestSnapshot&&j.latestSnapshot.data;if(!d||!d.skills)return null;
+  return {name:j.displayName,at:j.latestSnapshot.createdAt,skills:Object.entries(d.skills).map(([k,v])=>({name:k==="runecrafting"?"Runecraft":k,level:v&&v.level})),activities:Object.entries(d.bosses||{}).map(([k,v])=>({name:k,score:v&&v.kills}))};};
+/* One call that gathers everything reachable for a name: WikiSync (quests, diaries, combat tasks, levels) and the Hiscores (levels, boss kills). */
+async function fetchAccount(n){const out={ws:null,hs:null,nows:false,blocked:true};
+  try{const r=await fetch(wsUrl(n));out.blocked=false;if(r.ok)out.ws=await r.json();else{let x=null;try{x=await r.json();}catch(e){}if(x&&x.code==="NO_USER_DATA")out.nows=true;}}catch(e){}
+  let j=null;
+  try{const r=await fetch(womUrl(n),{method:"POST"});out.blocked=false;if(r.ok)j=await r.json();}catch(e){}
+  if(!womToHs(j)){try{const r=await fetch(womUrl(n));out.blocked=false;if(r.ok)j=await r.json();}catch(e){}}
+  out.hs=womToHs(j);
+  if(!out.hs){try{const r=await fetch(hsUrl(n));if(r.ok){const h=await r.json();if(h&&Array.isArray(h.skills))out.hs=h;}}catch(e){}}
+  return out;}
+const addRes=(a,b)=>{if(!a)return b;if(!b)return a;return {lv:a.lv+b.lv,q:a.q+b.q,d:a.d+b.d,ca:a.ca+b.ca,b:a.b+b.b,kept:0,miss:[...(a.miss||[]),...(b.miss||[])],unknown:[...(a.unknown||[]),...(b.unknown||[])],any:a.any||b.any};};
+const staleNote=hs=>{if(!hs||!hs.at)return "";const days=(Date.now()-Date.parse(hs.at))/864e5;return days>2?" Levels and boss kills are from "+new Date(hs.at).toLocaleDateString("en-GB",{day:"numeric",month:"long"})+", the last time the Hiscores could be read.":"";};
+/* applies whatever fetchAccount found; returns {res, note} or null when nothing was loaded or the player cancelled */
+async function applyFetched(f){let r1=null,r2=null;
+  if(f.ws){r1=await useData(f.ws);if(!r1)return {cancel:true};}
+  if(f.hs){if(!f.ws)takeSnap("Before sync");r2=quiet(()=>applySync(f.hs));}
+  if(!r1&&!r2)return null;
+  const who=S.rsn||"this account";
+  const note=!f.ws?(f.nows?"WikiSync has no data for "+who+", so quests and diaries weren't loaded. Tick them by hand, or turn on the WikiSync plugin in RuneLite, log in once and load again.":"WikiSync couldn't be reached, so quests and diaries weren't loaded. Try again later.")+staleNote(f.hs):(!f.hs?"":staleNote(f.hs).trim());
+  return {res:addRes(r1,r2),note};}
 const hsUrl=n=>"https://secure.runescape.com/m=hiscore_oldschool/index_lite.json?player="+encodeURIComponent(n);
 /* Applies WikiSync JSON (quests, levels, diaries) or Hiscores JSON (skills). Only adds ticks; never removes one. */
 function applySync(data){
@@ -2350,10 +2374,10 @@ function applySync(data){
         d[key].forEach((x,i)=>{const id=`d:${a}:${key}${i}`;const done=t.complete===true||(tasks&&tasks.length===d[key].length&&tasks[i]===true);if(done&&!S.c[id]){S.c[id]=true;res.d++;}});}}
   }
   /* Hiscores activities: a boss step is ticked when the kill count reaches it. Only exact boss names; a score of -1 means unranked. */
-  if(Array.isArray(data.activities)){res.any=true;const ks={};data.activities.forEach(a=>{if(a&&typeof a.name==="string"&&+a.score>0)ks[a.name]=+a.score;});
+  if(Array.isArray(data.activities)){res.any=true;const ks={};data.activities.forEach(a=>{if(a&&typeof a.name==="string"&&+a.score>0)ks[norm(a.name)]=+a.score;});
     /* Names as the Hiscores spell them (checked against a real Hiscores page, 8 Dec 2026). Every listed name must reach its count. */
     const HSB={b2:[["Barrows Chests",25]],b3:[["Lunar Chests",1]],b6:[["Obor",1],["Bryophyta",1]],b8:[["Deranged Archaeologist",1],["Crazy Archaeologist",1]],b10:[["Wintertodt",1],["Tempoross",1]],b13:[["The Hueycoatl",1]],b14:[["The Royal Titans",1]],b16:[["Dagannoth Prime",1],["Dagannoth Rex",1],["Dagannoth Supreme",1]]};
-    BOSS.forEach(r=>{const [id,t]=r.split("|"),m=/^(.+?): (?:\d+ then )?(\d+) kills$/.exec(t),need=HSB[id]||[[m?m[1]:t,m?+m[2]:1]];if(need.every(([n,k])=>ks[n]>=k)&&!S.c[id]){S.c[id]=true;res.b++;}});}
+    BOSS.forEach(r=>{const [id,t]=r.split("|"),m=/^(.+?): (?:\d+ then )?(\d+) kills$/.exec(t),need=HSB[id]||[[m?m[1]:t,m?+m[2]:1]];if(need.every(([n,k])=>ks[norm(n)]>=k)&&!S.c[id]){S.c[id]=true;res.b++;}});}
   if(Array.isArray(data.combat_achievements)){res.any=true;
     data.combat_achievements.forEach(w=>{const id=CA_BYW[w];if(id&&!S.c[id]){S.c[id]=true;res.ca++;}});}
   if(!res.any)throw new Error("No levels, quests or diaries found in that data");
@@ -2384,23 +2408,20 @@ async function useData(data){
   }else takeSnap("Before sync");
   return quiet(()=>applySync(data));}
 async function doSync(){
-  const n=(S.rsn||"").trim();const out=[];let ok=false,snapped=false;
-  const use=j=>{if(!snapped){takeSnap("Before sync");snapped=true;}return quiet(()=>applySync(j));};
-  S.sync={at:Date.now(),msg:"Syncing…",ok:null};render(true);
-  try{const r=await fetch(wsUrl(n));if(r.status===400){let j=null;try{j=await r.json();}catch(e){}if(j&&j.code==="NO_USER_DATA"){const e=new Error("no data");e.kind="nows";throw e;}}
-    if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();out.push("WikiSync: "+syncSummary(use(j)));ok=true;}
-  catch(e){out.push(e.kind==="nows"?"WikiSync has no data for "+n+" yet: turn on the WikiSync plugin in RuneLite and log in once to add quests and diaries.":"WikiSync couldn't be reached from this page.");}
-  try{const r=await fetch(hsUrl(n));if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();out.push("Hiscores: "+syncSummary(use(j)));ok=true;}
-  catch(e){out.push("The Hiscores couldn't be reached from this page.");}
-  if(!ok)out.push("Nothing was loaded. Use the paste box below: open the Hiscores link there, copy the page and paste it.");
-  S.sync={at:Date.now(),msg:out.join(" "),ok};save();render(true);
+  const n=(S.rsn||"").trim();
+  S.sync={at:Date.now(),msg:"Loading…",ok:null};render(true);
+  const f=await fetchAccount(n);let r=null;try{r=await applyFetched(f);}catch(e){}
+  if(r&&r.cancel){S.sync={at:Date.now(),msg:"Cancelled. Nothing was changed.",ok:false};}
+  else if(r)S.sync={at:Date.now(),msg:syncSummary(r.res)+(r.note?" "+r.note:""),ok:true};
+  else S.sync={at:Date.now(),msg:f.blocked?"Your browser blocked the request. Use the paste box below instead.":f.nows?"WikiSync has no data for "+n+", and the Hiscores have no player with that name. Check the spelling.":"Nothing was found for "+n+". Check the spelling, or use the paste box below.",ok:false};
+  save();render(true);
 }
 function syncTab(){
   const n=S.rsn||"",sy=S.sync;
-  return sec("🔄 Pull levels and quests from the game",null,`<p class="note">Pulls your real levels, finished quests and diary progress into the Log. Quests and diaries come from the WikiSync plugin in RuneLite, so they're as fresh as your last login with the plugin on. Levels can also come from the Hiscores. Syncing only adds ticks and updates levels. It never unticks anything.</p>
-   <div class="frow"><label>Account name <input id="rsn" class="lvin" style="width:190px;text-align:left" value="${esc(n)}" maxlength="12"></label><button class="btn on" id="bSync">Sync now</button><button class="btn" data-obopen="1">Run setup again</button></div>${RSN_MSG?`<p class="note" id="rsnMsg" role="alert" style="color:var(--red)">${esc(RSN_MSG)}</p>`:""}
+  return sec("🔄 Pull levels and quests from the game",null,`<p class="note">Pulls your real levels, finished quests and diary progress into the Log. Quests, diaries and combat tasks come from the WikiSync plugin in RuneLite, so they're as fresh as your last login with the plugin on. Levels and boss kills come from the Hiscores, read through Wise Old Man, a public tracker. Syncing only adds ticks and updates levels. It never unticks anything.</p>
+   <div class="frow"><label>Account name <input id="rsn" class="lvin" style="width:190px;text-align:left" value="${esc(n)}" maxlength="12"></label><button class="btn on" id="bSync">Load my data</button><button class="btn" data-obopen="1">Run setup again</button></div>${RSN_MSG?`<p class="note" id="rsnMsg" role="alert" style="color:var(--red)">${esc(RSN_MSG)}</p>`:""}
    ${sy?`<div class="reward"><b>${sy.ok===null?"Working":sy.ok?"Synced":"Not synced"}:</b> ${esc(sy.msg)} <small>(${new Date(sy.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})})</small></div>`:""}`)+
-  sec("📋 If the button is blocked: paste it in",null,`<p class="note">Browsers often stop a local file from reading other sites. This way always works:</p>
+  sec("📋 If loading fails: paste it in",null,`<p class="note">A fallback for when the button can't reach the sites:</p>
    <ol class="steps"><li>Open <a href="${wsUrl(n)}" target="_blank" rel="noopener">your WikiSync data</a> in a new tab (<a href="${hsUrl(n)}" target="_blank" rel="noopener">your Hiscores data</a> works too, for levels and boss kill counts).</li><li>Select everything on that page and copy it.</li><li>Paste it below and press Apply.</li></ol>
    <textarea id="syncPaste" class="short" placeholder="Paste the text from that page here" aria-label="Pasted account data"></textarea>
    <div class="frow" style="margin-top:8px"><button class="btn on" id="bPaste">Apply pasted data</button></div>`)+
@@ -3397,12 +3418,13 @@ function obHTML(){
       <p>Next: where you are in the story.</p>
       <div class="acts"><button class="btn on" data-ob="next">Continue</button></div>`;
     return dots+`<h2>Pull in ${esc(n)}’s progress</h2>
-    ${OB.help?"":`<p class="lead">Three ways to fill in your log: paste your WikiSync data (most complete), try to fetch it automatically, or skip and type your levels on the Skills tab.</p>`}${OB.help?"":res}
+    ${OB.help?"":`<p class="lead">Load your data in one tap. If that fails, you can paste it or fill it in by hand.</p>`}${OB.help?"":res}
     ${OB.help==="nows"?`<div class="res warn obhelp" role="alert"><b>WikiSync has no data for ${esc(n)}.</b> That is the “NO_USER_DATA” message: the WikiSync plugin has never been on for this account. You can still load levels and boss kills from the Hiscores:
       <ol><li>Open <a href="${hsUrl(n)}" target="_blank" rel="noopener">${esc(n)}’s Hiscores data</a>.</li><li>Select everything on that page and copy it.</li><li>Paste it in the box below and press Apply.</li></ol>
       Quests and diaries need WikiSync. Turn the plugin on in RuneLite, log in once, then run this setup again from Sync and backup. Until then, tick quests by hand.</div>`:""}
-    ${OB.help==="blocked"?`<div class="res warn obhelp" role="alert"><b>The automatic fetch was blocked by your browser.</b> That is common and nothing is lost. Do this instead:
+    ${OB.help==="blocked"?`<div class="res warn obhelp" role="alert"><b>Your browser blocked the request.</b> Nothing is lost. Do this instead:
       <ol><li>Open <a href="${wsUrl(n)}" target="_blank" rel="noopener">${esc(n)}’s WikiSync data</a>. If that page says “NO_USER_DATA”, open <a href="${hsUrl(n)}" target="_blank" rel="noopener">${esc(n)}’s Hiscores data</a> instead.</li><li>Select everything on that page and copy it.</li><li>Paste it in the box below and press Apply.</li></ol></div>`:""}
+    ${OB.help==="notfound"?`<div class="res warn obhelp" role="alert"><b>Nothing was found for ${esc(n)}.</b> Check the spelling of the name (go back to change it). If the name is right, the account isn't on the Hiscores yet: fill in your levels by hand.</div>`:""}
     ${OB.help&&OB.msg?res:""}
     <div class="ways${OB.help?" helped":""}">
      <section class="way w-paste" aria-labelledby="wP"><h3 id="wP"><span class="wi" aria-hidden="true">📋</span>${OB.help?"Paste the copied page":"Paste your WikiSync data"}</h3>
@@ -3410,10 +3432,10 @@ function obHTML(){
       <ol><li>In RuneLite, turn on the <b>WikiSync</b> plugin and log in to the game once.</li><li>Open <a href="${wsUrl(n)}" target="_blank" rel="noopener">your WikiSync data</a>, select everything on that page and copy it.</li><li>Paste it here and press Apply.</li></ol>`}
       <p class="note phonetip">On a phone: tap and hold the text, choose Select All, then Copy.</p>
       <textarea id="obPaste" placeholder="Paste the text from that page here" aria-label="Pasted account data">${esc(OB.paste||"")}</textarea>
-      <div class="acts"><button class="btn on" data-ob="paste">Apply</button></div></section>
-     <section class="way w-auto" aria-labelledby="wA"><h3 id="wA"><span class="wi" aria-hidden="true">🔗</span>Fetch it automatically</h3>
-      <p>Asks the WikiSync and Hiscores sites for ${esc(n)}'s data. Browsers often block this when the Log is opened as a file; nothing is lost if it fails.</p>
-      <div class="acts"><button class="btn" data-ob="auto">Try it automatically</button></div></section>
+      <div class="acts"><button class="btn" data-ob="paste">Apply</button></div></section>
+     <section class="way w-auto" aria-labelledby="wA"><h3 id="wA"><span class="wi" aria-hidden="true">⚡</span>Load it in one tap</h3>
+      <p>Reads ${esc(n)}'s quests, diaries and combat tasks from WikiSync, and levels and boss kills from the Hiscores (through Wise Old Man, a public tracker). Nothing to copy.</p>
+      <div class="acts"><button class="btn on" data-ob="auto">Load ${esc(n)}’s data</button></div></section>
      <section class="way w-hand" aria-labelledby="wH"><h3 id="wH"><span class="wi" aria-hidden="true">✍️</span>Fill it in by hand</h3>
       <p>Type your levels on the Skills tab and tick what you've done as you go.</p>
       <div class="acts"><button class="btn" data-ob="next">${OB.msg&&!OB.bad?"Continue":"Skip, I’ll fill it in by hand"}</button></div></section>
@@ -3444,11 +3466,13 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-ob]"
   else if(a==="paste"){const raw=d.querySelector("#obPaste").value;OB.paste=raw;let data;
     try{data=parsePasted(raw);}catch(err){if(err.kind==="nows"){OB.help="nows";OB.msg="";OB.bad=false;OB.paste="";}else{OB.msg=err.message;OB.bad=true;}return openOb();}
     try{if(await obApply(data)){if(!data.quests&&OB.help==="nows")OB.note="Quests and diaries weren't loaded, because WikiSync has no data for this account. Tick them by hand, or turn on the WikiSync plugin in RuneLite, log in once and run setup again from Sync and backup.";else if(!data.quests&&data.skills)OB.note="The Hiscores page has levels and boss kills only. Quests and diaries come from WikiSync, or tick them by hand.";else OB.note="";OB.help="";}render(true);}catch(err){OB.msg=err.message;OB.bad=true;}}
-  else if(a==="auto"){b.textContent="Trying…";b.disabled=true;let ok=false,nows=false;OB.msg="";OB.bad=false;OB.note="";
-    for(const u of [wsUrl(S.rsn),hsUrl(S.rsn)]){let j;
-      try{const r=await fetch(u);if(r.status===400){let x=null;try{x=await r.json();}catch(e){}if(x&&x.code==="NO_USER_DATA")nows=true;}if(!r.ok)throw 0;j=await r.json();}catch(err){continue;}
-      try{ok=await obApply(j);if(ok&&!j.quests)OB.note=nows?"WikiSync has no data for this account, so quests and diaries weren't loaded. Levels and boss kills came from the Hiscores. To add quests later, turn on the WikiSync plugin in RuneLite, log in once and run setup again from Sync and backup.":"Levels and boss kills came from the Hiscores. Quests and diaries come from WikiSync, or tick them by hand.";render(true);}catch(err){OB.msg=err.message;OB.bad=true;}break;}
-    if(ok)OB.help="";else if(!OB.bad)OB.help=nows?"nows":"blocked";render(true);}
+  else if(a==="auto"){b.textContent="Loading…";b.disabled=true;OB.msg="";OB.bad=false;OB.note="";
+    const f=await fetchAccount(S.rsn);let r=null;
+    try{r=await applyFetched(f);}catch(err){OB.msg=err.message;OB.bad=true;}
+    if(r&&r.cancel){OB.help="";}
+    else if(r){S.sync={at:Date.now(),msg:"Setup: "+syncSummary(r.res),ok:true};save();OB.msg="Done. "+syncSummary(r.res,true);OB.note=r.note;OB.help="";OB.paste="";}
+    else if(!OB.bad)OB.help=f.blocked?"blocked":f.nows?"nows":"notfound";
+    render(true);}
   else if(a==="next"){OB.msg="";OB.bad=false;OB.help="";OB.note="";OB.step=2;}
   else if(a==="back"){OB.msg="";OB.bad=false;OB.step=1;}
   else if(a==="story"){const c=+d.querySelector("#obCh").value;quiet(()=>{for(let i=0;i<c&&i<CH.length;i++)CH[i].steps.forEach(x=>{if(!x.startsWith("Q:"))S.c[stepId(x)]=true;});});save();render(true);OB.step=3;}
