@@ -2982,7 +2982,7 @@ async function useData(data){const who=dataName(data);
     const X=canonName(who),Y=S.rsn;
     const a=await ask({title:`This data is for ${X}`,text:`This log belongs to ${Y}. The data you pasted is for ${X}.`,buttons:[{id:"fresh",label:`Start a fresh log for ${X} with it`,primary:true},{id:"use",label:`Add it to ${Y}’s log`},{id:"cancel",label:"Cancel"}]});
     if(a==="fresh")startFresh(X);else if(a==="use")takeSnap("Before sync");else return null;
-  }else takeSnap("Before sync");
+  }else if(typeof AS_BUSY==="undefined"||!AS_BUSY)takeSnap("Before sync"); /* a quiet automatic load does not use up a snapshot */
   return quiet(()=>applySync(data));}
 async function doSync(){
   const n=(S.rsn||"").trim();
@@ -3552,7 +3552,7 @@ function tdSync(opt){
 }
 const shieldSVG=(c,n,size)=>`<span class="rkshield${size?" big":""}" role="img" aria-label="Rank ${n}">${oi(RKI[n-1],"px")||"🛡️"}</span>`;
 function showFx(){
-  if(document.getElementById("ob").open)return; /* hold toasts and rank-ups until setup is closed */
+  if(document.querySelector("dialog#ob[open],dialog#rc[open],dialog#goal[open]"))return; /* hold toasts and rank-ups until setup, the recap or the goal picker is closed */
   if(!FX.length)return;let box=document.getElementById("fx");if(!box){box=document.createElement("div");box.id="fx";box.setAttribute("aria-live","polite");document.body.appendChild(box);}
   /* B3-5: three or more achievements at once become one toast; phones show two toasts at most */
   let q=FX.splice(0);const ach=q.filter(f=>f.kind==="ach");
@@ -3856,7 +3856,8 @@ function merge(L0,R){const lt=GH.dirtyAt||0,rt=R.mod||0,newer=lt>rt?L0:R,M=Objec
   M.lv={};new Set([...Object.keys(L0.lv||{}),...Object.keys(R.lv||{})]).forEach(k=>{M.lv[k]=Math.max(L0.lv[k]||0,R.lv[k]||0);});
   const gp=o=>(isObj(o.g)&&+o.g.pts)||0,gs=gp(L0)>gp(R)?L0:gp(R)>gp(L0)?R:newer;
   ["g","td","wk"].forEach(k=>{if(gs[k]!==undefined)M[k]=gs[k];else delete M[k];});
-  M.wr=wrMerge(L0.wr,R.wr);if(!Object.keys(M.wr).length)delete M.wr;
+  M.wr=wrMerge(L0.wr,R.wr);{const ck=weekKey(),sw=isObj(gs.wr)?wrClean(gs.wr)[ck]:null;if(sw)M.wr[ck]=sw;else delete M.wr[ck];} /* this week's record follows the side its points came from, so a stale device can't count last week twice */
+  if(!Object.keys(M.wr).length)delete M.wr;
   const tr=(...xs)=>{const o={};xs.forEach(x=>{if(isObj(x))for(const k in x)if(x[k]===true)o[k]=true;});return o;};
   M.dc=tr(L0.day===today?L0.dc:null,R.day===today?R.dc:null);M.day=today;M.wc=tr(L0.wc,R.wc);
   {const at=tr(L0.at,R.at);for(const k in at)if(!M.c[k]||(L0.c[k]&&!(L0.at||{})[k])||(R.c&&R.c[k]&&!(R.at||{})[k]))delete at[k];if(Object.keys(at).length)M.at=at;else delete M.at;
@@ -4240,7 +4241,7 @@ function obHTML(){
   const dots=`<ol class="obsteps" aria-label="Step ${OB.step+1} of 4: ${OB_STEPS[OB.step]}">${OB_STEPS.map((x,i)=>`<li class="${i<OB.step?"done":i===OB.step?"on":""}" ${i===OB.step?'aria-current="step"':""}><span>${x}</span></li>`).join("")}</ol>`;
   const res=OB.msg?`<div class="res ${OB.bad?"bad":""}" role="status">${esc(OB.msg)}</div>`:"";
   if(OB.step===0)return dots+`<div class="obhead"><span class="seal blank" aria-hidden="true"></span><h2>Whose log is this?</h2></div>
-    <p>This log plans your next quests, skills, diaries and money makers around your own account. Start with your Old School RuneScape name.</p>
+    <p>This log plans your next quests, skills, diaries and money makers around your own account. Start with your Old School RuneScape name.</p>${(navigator.standalone||matchMedia("(display-mode: standalone)").matches)?`<p class="note">Already have a log in your browser? The installed app keeps its own copy, so it starts empty. Set it up here, then bring your log over: Export in the browser and Import here, or connect "Sync between devices" in both.</p>`:""}
     <input type="text" id="obName" maxlength="12" value="${esc(n)}" placeholder="Account name" aria-label="Account name" autocomplete="off">${res}
     <div class="acts"><button class="btn on" data-ob="name">Continue</button></div>`;
   if(OB.step===1){
@@ -4345,7 +4346,8 @@ async function autoSync(){
   try{
     const f=await fetchAccount(n);
     /* anything that needs a decision (another account's data, setup, a gist sync) means: do nothing, say nothing */
-    if(S.rsn!==n||asBusy())return;
+    for(let i=0;i<10&&S.rsn===n&&asBusy();i++)await new Promise(r=>setTimeout(r,1000));
+    if(S.rsn!==n||asBusy()){asWrite(n,prev||{at:0,ok:false});return;}
     if(![f.ws,f.hs].every(d=>{const w=dataName(d);return !d||!w||norm(w)===norm(n);}))return;
     if(!f.ws&&!f.hs)return;
     const r=await applyFetched(f);
@@ -4370,7 +4372,7 @@ const wrLv=()=>{try{return Object.keys(SK).some(k=>lvUnk(k))?0:totLv();}catch(e)
 /* keep the current week's record in step with G() and WK(); returns true when something changed */
 function recUpd(){const wk=S.wk;if(!isObj(wk)||typeof wk.id!=="string")return false;const g=G();if(!isObj(S.wr))S.wr={};
   let r=S.wr[wk.id],ch=false;if(!r){const l=wrLv();r=S.wr[wk.id]={a:[g.tasks,g.pts,g.boards],t:0,p:0,b:0,bi:wk.boss,dmg:wk.dmg,dead:!!wk.dead,st:g.streak,l0:l,l1:l,pe:g.pts};ch=true;}
-  const n={t:Math.max(0,g.tasks-r.a[0]),p:Math.max(0,g.pts-r.a[1]),b:Math.max(0,g.boards-r.a[2]),bi:wk.boss,dmg:wk.dmg,dead:!!wk.dead,st:g.streak,l1:wrLv(),pe:g.pts};
+  const n={t:Math.max(0,g.tasks-r.a[0]),p:Math.max(0,g.pts-r.a[1]),b:Math.max(0,g.boards-r.a[2]),bi:wk.boss,dmg:wk.dmg,dead:!!wk.dead,st:wk.id===weekKey()?g.streak:(r.st||0),l1:wrLv(),pe:g.pts};
   for(const k in n)if(r[k]!==n[k]){r[k]=n[k];ch=true;}
   const ks=Object.keys(S.wr).sort();if(ks.length>8){ks.slice(0,ks.length-8).forEach(k=>delete S.wr[k]);ch=true;}
   return ch;}
@@ -4394,7 +4396,7 @@ function openRecap(id){const d=recapData(id||recapPick());if(!d)return;let dl=do
     dl.addEventListener("close",()=>{const f=RC_FROM;RC_FROM=null;if(f&&f.isConnected)f.focus({preventScroll:true});});}
   RC_FROM=document.activeElement;dl.dataset.id=d.id;
   dl.innerHTML=`<div class="rcbody">${recapCard(d)}<div class="rcact"><button class="btn on" data-rcshare="1">Share</button><button class="btn" data-rccopy="1">Copy as text</button><button class="btn" data-rcclose="1">Close</button></div><p class="rcmsg" role="status" aria-live="polite"></p></div>`;
-  if(!dl.open)dl.showModal();const b=dl.querySelector("[data-rcshare]");if(b)b.focus();}
+  if(!dl.open)dl.showModal();const b=dl.querySelector("[data-rcshare]");if(b)b.focus();recapPrep(d);}
 const rcMsg=t=>{const m=document.querySelector("#rc .rcmsg");if(m)m.textContent=t;};
 const rcImg=n=>new Promise(res=>{if(!OI[n])return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src="data:image/png;base64,"+OI[n];});
 async function recapCanvas(d){const cs=getComputedStyle(document.documentElement),DF=cs.getPropertyValue("--display").trim()||"Georgia,serif",BF=cs.getPropertyValue("--body").trim()||"sans-serif",Y=cs.getPropertyValue("--rs-yellow").trim()||"#ffff00";
@@ -4414,12 +4416,16 @@ async function recapCanvas(d){const cs=getComputedStyle(document.documentElement
   const more=[d.b?`${d.b} board${d.b===1?"":"s"} cleared`:"",d.st?`${d.st}-day streak`:"",d.lv?`+${d.lv} level${d.lv===1?"":"s"} gained`:""].filter(Boolean);
   x.textAlign="center";more.forEach((s,i)=>T(s,38,1178+i*46,"#f3e8c8",BF));
   T("OSRS Adventure Log",28,1324,"#a89c7e",BF);return c;}
-async function recapShare(){const dl=document.getElementById("rc"),d=recapData(dl&&dl.dataset.id);if(!d)return;rcMsg("Drawing the card...");
-  try{const c=await recapCanvas(d);window.__rcCanvas=c;const blob=await new Promise(r=>c.toBlob(r,"image/png"));if(!blob){rcMsg("Could not draw the card.");return;}
-    const file=new File([blob],`recap-${d.id}.png`,{type:"image/png"});
-    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:`${d.name}: week of ${d.range}`});rcMsg("Shared.");}catch(e){rcMsg(e&&e.name==="AbortError"?"":"Sharing failed. Try Copy as text.");}return;}
-    const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);rcMsg("Saved the card as a PNG.");
-  }catch(e){rcMsg("Could not draw the card.");}}
+let RC_FILE=null;
+async function recapPrep(d){RC_FILE=null;try{const c=await recapCanvas(d);window.__rcCanvas=c;const blob=await new Promise(r=>c.toBlob(r,"image/png"));if(blob)RC_FILE={id:d.id,blob,file:new File([blob],`recap-${d.id}.png`,{type:"image/png"})};}catch(e){}}
+function rcSave(f){const u=URL.createObjectURL(f.blob),a=document.createElement("a");a.href=u;a.download=f.file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}
+async function recapShare(){const dl=document.getElementById("rc"),d=recapData(dl&&dl.dataset.id);if(!d)return;
+  if(!RC_FILE||RC_FILE.id!==d.id){rcMsg("Drawing the card...");await recapPrep(d);}
+  const f=RC_FILE;if(!f){rcMsg("Could not draw the card.");return;}
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f.file]})){
+    try{await navigator.share({files:[f.file],title:`${d.name}: week of ${d.range}`});rcMsg("Shared.");return;}
+    catch(e){if(e&&e.name==="AbortError"){rcMsg("");return;}}}
+  try{rcSave(f);rcMsg("Saved the card as a PNG.");}catch(e){rcMsg("Could not save the card. Try Copy as text.");}}
 async function recapCopy(){const dl=document.getElementById("rc"),d=recapData(dl&&dl.dataset.id);if(!d)return;const t=recapText(d);let ok=false;
   try{await navigator.clipboard.writeText(t);ok=true;}catch(e){try{const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("aria-hidden","true");ta.style.cssText="position:fixed;opacity:0;top:0";document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove();}catch(_){}}
   rcMsg(ok?"Copied.":"Could not copy. Select the card text by hand.");}
@@ -4432,6 +4438,7 @@ function recapAuto(){try{if(S._bad||!S.rsn||document.querySelector("dialog[open]
     if(ch)save();}catch(e){}}
 const wrKeyPrevN=n=>{const d=parseDay(weekKey());d.setDate(d.getDate()-7*n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 setTimeout(recapAuto,400);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(recapAuto,600);});
 /* @slot goals-js */
 /* ===== goal planner: one chosen goal steers the daily board =====
    Every requirement comes from data already in the Log (quest "req" strings, the boss list, the diary lists).
@@ -4456,7 +4463,7 @@ function goalReq(req){let r=String(req||"");const qs=[],sk={};
 let GOAL_MEMO={k:"",v:null};
 /* what the goal still needs: {quests:[names, everything the goal quest rests on], sk:{skill:level}, qp, diary:[ids], boss} and progress */
 function goalPlan(def){def=def||goalDef();if(!def)return null;
-  const key=def.id+"|"+Object.keys(S.c||{}).length+"|"+Object.values(S.lv||{}).join(",");if(GOAL_MEMO.k===key)return GOAL_MEMO.v;
+  const key=def.id,now=Date.now();if(GOAL_MEMO.k===key&&now-GOAL_MEMO.t<40)return GOAL_MEMO.v; /* reused within one draw only */
   const p={def,quests:[],sk:{},qp:0,diary:[],boss:null,total:0,done:0};
   const need=(k,l)=>{if(!(p.sk[k]>=l))p.sk[k]=l;};
   if(def.kind==="allq")p.quests=QREAL.map(q=>q.n);
@@ -4475,7 +4482,7 @@ function goalPlan(def){def=def||goalDef();if(!def)return null;
   if(p.qp&&qpNow()<p.qp&&nx.length<3)nx.push(`${p.qp-qpNow()} more quest points`);
   if(p.diary.length&&nx.length<3){const left=p.diary.filter(id=>!on(id)).length;if(left)nx.push(plural(left,"diary task")+" left");}
   if(p.boss&&!bossDone(p.boss)&&nx.length<3&&!skk.some(k=>lvl(k)<p.sk[k]))nx.push("Fight "+p.boss.n);
-  p.next=nx;GOAL_MEMO={k:key,v:p};return p;}
+  p.next=nx;GOAL_MEMO={k:key,v:p,t:now};return p;}
 /* does this board candidate move the goal forward? */
 function goalWants(slot,c){const p=goalPlan();if(!p||p.complete||c===undefined||c===null)return false;
   if(slot==="quest")return typeof c==="string"&&p.quests.includes(c)&&!on("q:"+c);
@@ -4499,17 +4506,21 @@ function goalPanel(){const def=goalDef();
     <button class="btn" data-goal="open">${p.complete?"Next goal":"Change"}</button></div>`;}
 function openGoal(){let d=document.getElementById("goal");if(!d){d=document.createElement("dialog");d.id="goal";d.setAttribute("aria-labelledby","goalT");document.body.appendChild(d);
     d.addEventListener("click",e=>{const b=e.target.closest("[data-goalset]");
-      if(b){const g=G(),id=b.dataset.goalset;if(id)g.flags.goal=id;else delete g.flags.goal;delete g.flags.goalDone;GOAL_MEMO={k:"",v:null};
-        /* open slots are dealt again for the new goal; anything ticked today stays as it is */
-        const td=TD();["quest","skill","diary","bounty"].forEach(k=>{if(!td.done[k]&&td.p[k]!==undefined){td.n[k]=0;const keep=td.p[k];td.p[k]=undefined;tdPick(k);if(td.p[k]===undefined)td.p[k]=keep;}});
-        save();d.close();render(true);return;}
+      if(b){const g=G(),id=b.dataset.goalset,old=g.flags.goal||"";
+        if(old!==id){if(id)g.flags.goal=id;else delete g.flags.goal;delete g.flags.goalDone;GOAL_MEMO={k:"",v:null};
+          const np=goalPlan();if(np&&np.complete)g.flags.goalDone=id; /* picking a goal that is already done is not news */
+          /* open slots the player has not rerolled are dealt again for the new goal; ticked or rerolled ones stay */
+          const td=TD();["quest","skill","diary","bounty"].forEach(k=>{if(!td.done[k]&&td.p[k]!==undefined&&!td.n[k]){const keep=td.p[k];td.p[k]=undefined;tdPick(k);if(td.p[k]===undefined)td.p[k]=keep;}});
+          save();}
+        d.close();render(true);const o=document.querySelector("[data-goal=open]");if(o)o.focus({preventScroll:true});return;}
       if(e.target===d||e.target.closest("[data-goalclose]"))d.close();});}
   const cur=goalDef();
   d.innerHTML=deEmo(`<div class="goalbody"><h2 id="goalT">Pick a goal</h2><p>The board deals tasks that move you toward it. Story and Wildcard stay as they are.</p><div class="goallist">${GOALS.map(g=>{const p=goalPlan(g);
       return `<button class="goalopt${cur&&cur.id===g.id?" on":""}" data-goalset="${g.id}" aria-pressed="${!!(cur&&cur.id===g.id)}">${oi(g.ico,"px")}<span><b>${esc(g.n)}</b><small>${esc(g.d)}</small></span><em>${p.complete?"Done":p.done+" / "+p.total}</em></button>`;}).join("")}</div>
     <div class="goalfoot">${cur?`<button class="btn" data-goalset="">No goal</button>`:""}<button class="btn" data-goalclose="1">Close</button></div></div>`);
-  if(!d.open)d.showModal();}
+  if(!d.open)d.showModal();const f=d.querySelector(".goalopt.on")||d.querySelector(".goalopt");if(f)f.focus();}
 document.addEventListener("click",e=>{if(e.target.closest("[data-goal=open]"))openGoal();});
+document.addEventListener("close",e=>{if(e.target&&(e.target.id==="rc"||e.target.id==="goal"))showFx();},true);
 /* @slot pwa-js */
 /* ---- installable, offline app: sw.js keeps a copy of the Log on this device (only when served over http/https) ---- */
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){

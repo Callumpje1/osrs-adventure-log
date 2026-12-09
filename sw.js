@@ -138,6 +138,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (/^data\/[^/]+\.json$/.test(path)) { e.respondWith(data(e, req)); return; }
+  if (path === "icons.js") { e.respondWith(data(e, req)); return; } /* network first, like the page, so the two never fall out of step after an update */
   if (path === "sw.js") return;
   if (/\.(js|woff2|png|webmanifest|ttf)$/.test(path)) e.respondWith(stale(e, req));
 });
