@@ -488,6 +488,7 @@ dialog#ask::backdrop{background:#0b0906e6}
 .ob .res.warn{background:var(--amber-bg);color:var(--ink);border-left-color:var(--amber);font-size:16px;line-height:1.5}
 .ob .obhelp ol{margin:8px 0;padding-left:22px}.ob .obhelp li{margin:4px 0;font-size:16px}.ob .obhelp a{color:inherit;font-weight:600;text-decoration:underline}
 .obacct{display:block;font-size:16px;font-weight:600;margin:0 0 4px}.obacct select{margin-top:6px;font-weight:400}.ob .obacctnote{font-size:15px;color:var(--dim);margin:0 0 14px}
+.chall{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.chall .note{font-size:14px;margin:0}
 .obmile{border:1px solid var(--dim);border-radius:6px;padding:10px 14px 12px;margin:0 0 14px}.obmile legend{font-family:var(--display);font-size:19px;padding:0 6px}.obmile p{font-size:15px;margin:0 0 6px}
 .obmile label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}.obmile input{width:22px;height:22px;flex:none;accent-color:var(--green)}
 .ways.helped{grid-template-columns:minmax(0,1fr)}.ways.helped .w-paste{order:-2}.ways.helped .w-auto{display:none}
@@ -2533,7 +2534,7 @@ async function applyFetched(f){let r1=null,r2=null;
   if(f.hs){if(!f.ws)takeSnap("Before sync");r2=quiet(()=>applySync(f.hs));}
   if(!r1&&!r2)return null;
   const who=S.rsn||"this account";
-  const note=!f.ws?(f.nows?"WikiSync has no data for "+who+", so quests and diaries weren't loaded. Tick them by hand, or turn on the WikiSync plugin in RuneLite, log in once and load again.":"Quests and diaries can't be read from this page for "+who+" yet. Use the quick list in the next step, or paste your WikiSync data under Sync and backup.")+staleNote(f.hs):(!f.hs?"":staleNote(f.hs).trim());
+  const note=!f.ws?(f.nows?"WikiSync has no data for "+who+", so quests and diaries weren't loaded. Tick them by hand, or turn on the WikiSync plugin in RuneLite, log in once and load again.":"No quest data was found for "+who+". Quests and diaries only come from the WikiSync plugin in RuneLite; the Hiscores don't list them. Use the quick list in the next step, or tick them in the Quest book.")+staleNote(f.hs):(!f.hs?"":staleNote(f.hs).trim());
   return {res:addRes(r1,r2),note};}
 const hsUrl=n=>"https://secure.runescape.com/m=hiscore_oldschool/index_lite.json?player="+encodeURIComponent(n);
 /* Applies WikiSync JSON (quests, levels, diaries) or Hiscores JSON (skills). Only adds ticks; never removes one. */
@@ -2901,9 +2902,14 @@ function storyLi(x){if(x.startsWith("Q:"))return qli(QN[x.slice(2)]);const [id,t
 /* the score of a missing requirement: XP for a level, a rough weight for quest points, otherwise unknown */
 const missScore=m=>{let r=/^(.+) (\d+)$/.exec(m);if(r&&SK[r[1]]!==undefined)return XP[+r[2]]-XP[lvl(r[1])];r=/^(\d+) quest points$/.exec(m);if(r)return (+r[1]-qpNow())*1e4;return Infinity;};
 /* chapter state: done | next (first chapter with a ready step) | prog | open | lock (with the closest missing requirement) */
-function chStates(noq){let nextSet=false;return CH.map(c=>{const ids=c.steps.map(stepId),d=ids.filter(on).length;
+/* "Next for you" is where the account really is: the first chapter with something ready that is not already nearly finished.
+   A chapter with only a few stragglers left stays "In progress" and does not hold the story back. */
+function chStates(noq){const st=chStates0(noq),rdy=st.map((x,i)=>x.k==="rdy"?i:-1).filter(i=>i>=0);
+  let nx=rdy.find(i=>st[i].d/st[i].n<0.85);if(nx===undefined)nx=rdy[0];
+  return st.map((x,i)=>x.k!=="rdy"?x:{k:i===nx?"next":x.d?"prog":"open",d:x.d,n:x.n});}
+function chStates0(noq){return CH.map(c=>{const ids=c.steps.map(stepId),d=ids.filter(on).length;
   if(d===ids.length)return {k:"done",d,n:ids.length};
-  if(c.steps.some(x=>stepReady(x,noq))){if(!nextSet){nextSet=true;return {k:"next",d,n:ids.length};}return {k:d?"prog":"open",d,n:ids.length};}
+  if(c.steps.some(x=>stepReady(x,noq)))return {k:"rdy",d,n:ids.length};
   const miss=[],unk=[],rc=[],add=(a,m)=>{if(!a.includes(m))a.push(m);};
   c.steps.forEach(x=>{if(on(stepId(x))||(noq&&x.startsWith("Q:")))return;const r=stepReq(x);missing(r).forEach(m=>{if(!(noq&&(QN[m]||/quest points$/.test(m))))add(miss,m);});unknown(r).forEach(m=>add(unk,m));recMiss(stepRec(x)).forEach(m=>add(rc,`${m.k} ${m.n} (you have ${m.have})`));});
   const best=miss.map((m,i)=>[m,missScore(m),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2])[0];
@@ -2919,8 +2925,9 @@ function storyTab(){const noq=!!logGoal().noq,st=chStates(noq);
   h+=`<div class="grid">${CH.map((c,i)=>{const s=st[i];return `<div class="card chap st-${s.k}" data-jump="ch${i}"><h3>${esc(c.t)}</h3><p class="chst">${chBadge(s)}</p><p>${esc(c.goal)}</p><div class="pbar"><i style="width:${s.d/s.n*100}%"></i></div><p>${s.d} of ${s.n} steps</p></div>`}).join("")}</div>`;
   let oi=st.findIndex(s=>s.k==="next");if(oi<0)oi=st.findIndex(s=>s.k!=="done");
   CH.forEach((c,i)=>{const ids=c.steps.map(stepId);
-    h+=`<div id="ch${i}">`+sec(esc(c.t),ids,`<p class="note">${esc(c.goal)}</p><p class="chst">${chBadge(st[i])}</p><div class="reward"><b>Reward:</b> ${esc(c.reward)}</div>${qxpLine(c)}<ul class="cl">${c.steps.map(storyLi).join("")}</ul>`,i===oi)+`</div>`;});
+    h+=`<div id="ch${i}">`+sec(esc(c.t),ids,`<p class="note">${esc(c.goal)}</p><p class="chst">${chBadge(st[i])}</p><div class="reward"><b>Reward:</b> ${esc(c.reward)}</div>${qxpLine(c)}<ul class="cl">${c.steps.map(storyLi).join("")}</ul>${c.steps.some(x=>!x.startsWith("Q:")&&!on(stepId(x)))?`<p class="chall"><button class="btn" data-chdone="${i}">Mark this chapter's non-quest steps as done</button> <span class="note">For steps the game can't report. No points are given.</span></p>`:""}`,i===oi)+`</div>`;});
   return h+earlierSec(CH_OLD);}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-chdone]");if(!b)return;const c=CH[+b.dataset.chdone];if(!c)return;takeSnap("Before marking "+c.t+" as done");quiet(()=>{c.steps.forEach(x=>{if(!x.startsWith("Q:"))S.c[stepId(x)]=true;});});save();render(true);});
 /* setup's quick list from a card or banner (the shared data-obopen handler opens setup first) */
 document.addEventListener("click",e=>{if(e.target.closest("[data-obquick]")&&S.rsn)setTimeout(()=>{OB.step=2;OB.msg="";openOb();});});
 
@@ -3684,7 +3691,7 @@ document.addEventListener("click",e=>{const t=e.target;
 const OB={step:0,msg:"",bad:false,help:"",note:"",fresh:false};
 const obGuess=()=>{for(let c=0;c<CH.length;c++){if(CH[c].steps.some(x=>x.startsWith("Q:")&&!on(stepId(x))))return c;}return CH.length;};
 /* design pass: setup dialog markup (same data-ob actions and ids as before; wording from Batch 2) */
-const OB_STEPS=["Name","Your data","Story","Done"];
+const OB_STEPS=["Name","Your data","Details","Done"];
 function obHTML(){
   const n=S.rsn||"";
   const dots=`<ol class="obsteps" aria-label="Step ${OB.step+1} of 4: ${OB_STEPS[OB.step]}">${OB_STEPS.map((x,i)=>`<li class="${i<OB.step?"done":i===OB.step?"on":""}" ${i===OB.step?'aria-current="step"':""}><span>${x}</span></li>`).join("")}</ol>`;
@@ -3721,14 +3728,13 @@ function obHTML(){
       <p>Type your levels on the Skills tab and tick what you've done as you go.</p>
       <div class="acts"><button class="btn" data-ob="next">${OB.msg&&!OB.bad?"Continue":"Skip, I’ll fill it in by hand"}</button></div></section>
     </div>`;}
-  if(OB.step===2){const g=obGuess(),had=Object.keys(S.c||{}).some(k=>k.startsWith("q:"))||Object.keys(S.lv||{}).length>0;return dots+`<h2>Where are you in the story?</h2>
+  if(OB.step===2){const had=Object.keys(S.c||{}).some(k=>k.startsWith("q:"))||Object.keys(S.lv||{}).length>0;return dots+`<h2>A few details</h2>
     <p class="obledger"><span><b>${Object.keys(SK).reduce((a,k)=>a+lvl(k),0)}</b>total level</span><span><b>${cbLevel()}</b>combat</span><span><b>${qpNow()}</b>quest points</span></p>
-    <p>${had?"Quests are ticked from your data.":"You skipped the data, so nothing is ticked yet. Pick the chapter you're on and everything before it is ticked."} The story also has steps the game can’t report, like unlocks, gear and bosses. Pick the first chapter you still have work in and everything before it is ticked as done. You can untick anything later.</p>
+    <p>${(()=>{const noq=!QREAL.some(x=>on("q:"+x.n)),st=chStates(noq),i=st.findIndex(x=>x.k==="next");return noq?"The Log works out where you are in the story from your quests and levels. It has no quests for this account yet, so tick what you have finished below.":i>=0?`The Log works out where you are from your quests and levels. Right now that is <b>${esc(CH[i].t)}</b>, and it moves on by itself as you progress.`:"The Log works out where you are from your quests and levels, and it moves on by itself as you progress.";})()}</p>
     <label class="obacct">Account type <select id="obAcct" aria-label="Account type">${Object.entries(ACCT_LBL).map(([k,v])=>`<option value="${k}" ${acct()===k?"selected":""}>${v}</option>`).join("")}</select></label>
     <p class="obacctnote">Ironman accounts get advice without the Grand Exchange.</p>
     ${QREAL.some(x=>on("q:"+x.n))?"":`<fieldset class="obmile"><legend>Quests you have finished</legend><p>The Log has no quests for this account. Tick what you have done and the Log also ticks every quest it requires. Add the rest in the Quest book later. Not sure? Skip it. Every tab works from your levels; quests only unlock more.</p>
      ${MILE.map((m,i)=>`<label><input type="checkbox" data-mile="${i}"> ${esc(m[1])}</label>`).join("")}<label><input type="checkbox" data-mile="all"> Quest cape: I have finished every quest</label></fieldset>`}
-    <select id="obCh" aria-label="First chapter with work left">${CH.map((c,i)=>`<option value="${i}" ${i===g?"selected":""}>${esc(c.t)}</option>`).join("")}<option value="${CH.length}" ${g===CH.length?"selected":""}>I’ve done all of it</option></select>
     <div class="acts"><button class="btn on" data-ob="story">Continue</button><button class="skip" data-ob="back">Back</button></div>`;}
   return dots+`<div class="obhead"><span class="seal" aria-hidden="true"><b>${cbLevel()}</b><span>combat</span></span><div><h2>You’re set, ${esc(n)}</h2><p class="obsub">Everything adapts to your levels and ticks. Locked things show what you still need.</p></div></div>
     <ul class="oblegend">
@@ -3761,9 +3767,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-ob]"
   else if(a==="next"){OB.msg="";OB.bad=false;OB.help="";OB.note="";OB.step=2;}
   else if(a==="back"){OB.msg="";OB.bad=false;OB.step=1;}
   else if(a==="story"){const oa=d.querySelector("#obAcct");if(oa)quiet(()=>{if(oa.value==="main")delete S.acct;else S.acct=oa.value;});
-    const c=+d.querySelector("#obCh").value;const ms=[...d.querySelectorAll("[data-mile]:checked")].map(x=>x.dataset.mile);
+    const ms=[...d.querySelectorAll("[data-mile]:checked")].map(x=>x.dataset.mile);
     if(ms.length)quiet(()=>{const set=new Set();if(ms.includes("all"))QUESTS.forEach(q=>set.add(q.n));else ms.forEach(i=>{if(MILE[+i])questClosure(MILE[+i][0],set);});set.forEach(n=>{S.c["q:"+n]=true;});});
-    quiet(()=>{for(let i=0;i<c&&i<CH.length;i++)CH[i].steps.forEach(x=>{if(!x.startsWith("Q:"))S.c[stepId(x)]=true;});});save();render(true);OB.step=3;}
+    /* chapters whose quests are all finished: their other steps (unlocks, gear, bosses) are taken as done too; nothing is assumed without quest data */
+    quiet(()=>{if(QREAL.some(x=>on("q:"+x.n))){const c=obGuess();for(let i=0;i<c&&i<CH.length;i++)CH[i].steps.forEach(x=>{if(!x.startsWith("Q:"))S.c[stepId(x)]=true;});}});save();render(true);OB.step=3;}
   else if(a==="done"){OB.step=0;OB.msg="";if(OB.fresh){delete S.td;delete S.g;delete S.wk;FX.length=0;OB.fresh=false;quiet(()=>{});}S.tab="today";save();d.close();render();return;}
   openOb();});
 document.addEventListener("click",e=>{if(e.target.closest("[data-obopen]")){OB.step=0;OB.msg="";OB.bad=false;OB.paste="";openOb();}});
