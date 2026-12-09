@@ -955,6 +955,36 @@ th{background:var(--stone2);color:var(--orange);font-family:var(--display);font-
 /* . */
 /* . */
 /* @slot goals-css */
+.goalbar{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px 14px;background-color:var(--paper-lift);border:2px solid #000;box-shadow:inset 1px 1px 0 #ffffff59,inset -1px -1px 0 #0000004d}
+.goalbar.none{justify-content:space-between;color:var(--dim);font-size:15px}
+.goalbar>.oi{width:40px;height:40px}
+.goalmid{flex:1;min-width:0}
+.goalbar p{margin:0}
+.goalhd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px}
+.goalhd b{font-family:var(--display);font-weight:400;font-size:18px;color:#5c0d05;white-space:nowrap}
+.goalhd span{flex:none;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+.goalmeter{position:relative;height:10px;margin:6px 0;overflow:hidden;background:#1c1812;border:1px solid #000}
+.goalmeter i{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(#22d12c,#0a8f12);transition:transform var(--dur-2) var(--ease-out)}
+.goalnext{font-size:14.5px;line-height:1.35;color:var(--dim);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.goalbar.won .goalhd span{color:var(--green);font-weight:600}
+.goalbar .btn{flex:none;min-height:44px}
+.tag.goal{background:var(--amber-bg);color:#3a2800}
+dialog#goal{padding:0;border:0;background:none;color:#000;width:min(520px,calc(100vw - 24px));max-width:none}
+dialog#goal::backdrop{background:#0b0906c9}
+.goalbody{padding:18px;max-height:calc(100dvh - 32px);overflow:auto;background-color:var(--paper);border:2px solid #000;box-shadow:inset 1px 1px 0 #ffffff59,inset -1px -1px 0 #00000066,0 0 0 4px var(--stone2),0 0 0 6px #000}
+.goalbody h2{font-size:24px;margin:0 0 4px;color:#5c0d05}.goalbody>p{margin:0 0 14px;font-size:15px}
+.goallist{display:grid;gap:6px;margin-bottom:16px}
+.goalopt{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;cursor:pointer;background:var(--paper-lift);border:2px solid #000;box-shadow:inset 1px 1px 0 #ffffff59,inset -1px -1px 0 #0000004d}
+.goalopt .oi{width:32px;height:32px}
+.goalopt span{flex:1;min-width:0;display:grid}
+.goalopt b{font-family:var(--display);font-weight:400;font-size:17px;color:#000}
+.goalopt small{font-size:14px;color:var(--dim)}
+.goalopt em{flex:none;font-style:normal;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+.goalopt.on{background:#6b1a12}.goalopt.on b{color:var(--rs-yellow)}.goalopt.on small,.goalopt.on em{color:#fff}
+.goalopt:focus-visible{outline:2px solid #ff0;outline-offset:2px}
+.goalfoot{display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:600px){.goalbar{flex-wrap:wrap}.goalbar .btn{margin-left:auto}.goalbar.none .btn{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.goalmeter i{transition:none}}
 /* . */
 /* . */
 /* @slot pwa-css */
@@ -3404,6 +3434,7 @@ function tdCands(slot){
 const caMonOk=m=>caBossOk(m)&&caBossOk("The "+m);
 function tdPick(slot){const td=S.td,c=tdCands(slot);if(!c.length){delete td.p[slot];return;}
   const cur=JSON.stringify(td.p[slot]);let pool=c.filter(x=>JSON.stringify(x)!==cur);if(!pool.length)pool=c;
+  pool=goalPool(slot,pool,td.n[slot]||0);
   td.p[slot]=slot==="story"?{c:pool[0].c,i:pool[0].i,id:stepId(pool[0].x)}:pool[hash(td.day+slot+(td.n[slot]||0))%pool.length];}
 /* the weekly boss comes from the account's boss tier (the closest tier below when that tier has none); the same all week */
 function WK(){const k=weekKey();if(!isObj(S.wk)||S.wk.id!==k||!WBOSS[S.wk.boss]){const wi=Math.floor(new Date(k).getTime()/6048e5);let T=acctTier(),pool=[];
@@ -3595,13 +3626,14 @@ function todayTab(){
   let h=tdHero({td,g,wk,B,slots,n,need,rk});
   h+=`<div class="tdtop"><svg class="ring" viewBox="0 0 64 64" width="64" role="img" aria-label="${n} of ${slots.length} done"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--paper3)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${frac===1?"var(--green)":"var(--rust)"}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*frac} ${C}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)" font-family="Figtree,sans-serif">${n}/${slots.length}</text></svg>
      <div><h2>${new Date().toLocaleDateString("en-GB",{weekday:"long"})}'s board</h2><p class="note">${esc((()=>{let gr=GREET[hash(today)%GREET.length];const gl=logGoal();if(/Three keeps/.test(gr)&&(need<3||n>=need))gr=GREET[0];return gr.includes("{goal}")?(gl.done||gl.noq?"Small steps today.":gr.replace("{goal}",gl.label)):gr;})())} ${td.pts?`${td.pts} points today.`:""}</p></div><span class="count">${td.rr} reroll${td.rr===1?"":"s"} left</span></div>`;
+  h+=goalPanel();
   if(td.bonus)h+=`<div class="tdclear ${just==="all"?"pop":""}"><b>Board cleared</b> +25 bonus points. A new board goes up at midnight.</div>`;
   if(!slots.length)h+=`<div class="reward endstate" style="--i:0"><b>Nothing left on today's board.</b> Everything the board can pick is done or locked. <button class="btn" data-tab="ca">Combat tasks</button> <button class="btn" data-tab="skills">Skills</button></div>`;
   const noqCard=logGoal().noq?`<article class="tdq t-noq" style="--i:1"><header><span class="tdcat"><span class="tdico">📜</span>Quests</span></header><div class="tdmain"><span></span><div><h3>Your quests aren't in the Log yet</h3><p>Tick them with the quick list. Then the board can pick story steps and quests for you.</p></div></div><footer><button class="btn on" data-obopen="1" data-obquick="1">Open the quick list</button></footer></article>`:"";
   h+=`<div class="tdgrid">`+noqCard+slots.map((k,ix)=>{const f=tdInfo(k),d=!!td.done[k],miss=!d&&f.req?missing(f.req):[];
     return `<article class="tdq t-${k} ${d?"done":""} ${just===k?"pop":""}" style="--i:${k==="bounty"?0:ix+1}"><header><span class="tdcat"><span class="tdico">${TDICO[k]}</span>${TDLBL[k]}</span><span class="tdpts">+${d?doneOf(td.done[k],wk).p:f.pts}</span></header>
       <div class="tdmain"><label class="hit"><input type="checkbox" ${f.id?`data-id="${esc(f.id)}"`:`data-tdm="${f.manual}"`} ${d||f.ok?"checked":""} aria-label="Done: ${esc(TDLBL[k])}, ${esc(f.title)}"></label>
-      <div><h3>${f.link?`<a href="${f.link}" target="_blank" rel="noopener">${esc(f.title)}</a>`:esc(f.title)}</h3>${f.sub?`<p>${esc(f.sub)}</p>`:""}<p class="tdmeta"><span>${esc(f.meta)}</span>${f.extra?`<span>${esc(f.extra)}</span>`:""}${miss.length?`<span class="tag no">Needs ${esc(miss.join(", "))}</span>`:""}</p></div></div>
+      <div><h3>${f.link?`<a href="${f.link}" target="_blank" rel="noopener">${esc(f.title)}</a>`:esc(f.title)}</h3>${f.sub?`<p>${esc(f.sub)}</p>`:""}<p class="tdmeta"><span>${esc(f.meta)}</span>${f.extra?`<span>${esc(f.extra)}</span>`:""}${!d&&goalWants(k,td.p[k])?`<span class="tag goal">Goal</span>`:""}${miss.length?`<span class="tag no">Needs ${esc(miss.join(", "))}</span>`:""}</p></div></div>
       <footer>${f.guide?`<button class="btn" data-guide="${f.guide}">Open guide</button>`:""}${k==="farm"?`<button class="btn" data-tab="farm">Open Farming</button>`:""}${!d&&["quest","skill","diary","wild","bounty"].includes(k)?(tdAlts(k).length?`<button class="btn" data-tdrr="${k}" ${td.rr?"":"disabled"}>Reroll</button>`:`<button class="btn" disabled>No other option</button>`):""}${d?`<span class="tdstamp">Done</span>`:""}</footer></article>`;}).join("")+`</div>`;
   /* lifetime strip */
   h+=`<div class="tdstats">${[["tasks done",g.tasks],["boards cleared",g.boards],["best streak",g.best||0],["points on your best day",g.bestDay||0],["bosses beaten",g.kills]].map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}</div>`;
@@ -4284,6 +4316,83 @@ document.getElementById("ob").addEventListener("close",()=>{if(!S.rsn&&!S._bad)s
 /* . */
 /* . */
 /* @slot goals-js */
+/* ===== goal planner: one chosen goal steers the daily board =====
+   Every requirement comes from data already in the Log (quest "req" strings, the boss list, the diary lists).
+   The goal id lives in G().flags.goal so it is saved and synced with the rest. */
+const GOALS=[
+  {id:"qcape",n:"Quest point cape",ico:"questPointCape",d:"Finish every quest.",kind:"allq"},
+  {id:"bgloves",n:"Barrows gloves",ico:"barrowsGloves",d:"Finish Recipe for Disaster.",kind:"quest",q:"RFD: Culinaromancer"},
+  {id:"firecape",n:"Fire cape",ico:"fireCape",d:"Beat TzTok-Jad in the Fight Caves.",kind:"boss",b:"b15"},
+  {id:"ds2",n:"Dragon Slayer II",ico:"dragonKiteshield",d:"Vorkath, Ava's assembler and the Myths' Guild.",kind:"quest",q:"Dragon Slayer II"},
+  {id:"sote",n:"Song of the Elves",ico:"teleportCrystal",d:"Open Prifddinas.",kind:"quest",q:"Song of the Elves"},
+  {id:"base70",n:"Base 70 in every skill",ico:"skillsIcon",d:"Every skill at level 70 or higher.",kind:"base",lv:70},
+  {id:"diaryE",n:"All Easy diaries",ico:"achievementDiaryCape",d:"Every Easy achievement diary task.",kind:"diary",t:["e"]},
+  {id:"diaryM",n:"All Medium diaries",ico:"achievementDiaryCape",d:"Every Easy and Medium diary task.",kind:"diary",t:["e","m"]},
+  {id:"diaryH",n:"All Hard diaries",ico:"achievementDiaryCape",d:"Every Easy, Medium and Hard diary task.",kind:"diary",t:["e","m","h"]}
+].filter(g=>g.kind!=="quest"||QN[g.q]).filter(g=>g.kind!=="boss"||BOSS_BY[g.b]);
+const goalDef=()=>{const id=S.g&&isObj(S.g.flags)?S.g.flags.goal:null;return GOALS.find(g=>g.id===id)||null;};
+/* quests and skill levels named in a requirement string, read the same way missing() reads it */
+function goalReq(req){let r=String(req||"");const qs=[],sk={};
+  for(const n of QNAMES){if(r.includes(n)){r=r.split(n).join("");qs.push(n);}}
+  for(const k in SK){const m=r.match(new RegExp(k+" (\\d+)"));if(m)sk[k]=+m[1];}
+  const qp=r.match(/(\d+) QP/);return {qs,sk,qp:qp?+qp[1]:0};}
+let GOAL_MEMO={k:"",v:null};
+/* what the goal still needs: {quests:[names, everything the goal quest rests on], sk:{skill:level}, qp, diary:[ids], boss} and progress */
+function goalPlan(def){def=def||goalDef();if(!def)return null;
+  const key=def.id+"|"+Object.keys(S.c||{}).length+"|"+Object.values(S.lv||{}).join(",");if(GOAL_MEMO.k===key)return GOAL_MEMO.v;
+  const p={def,quests:[],sk:{},qp:0,diary:[],boss:null,total:0,done:0};
+  const need=(k,l)=>{if(!(p.sk[k]>=l))p.sk[k]=l;};
+  if(def.kind==="allq")p.quests=QREAL.map(q=>q.n);
+  if(def.kind==="quest"){const seen=new Set(),walk=n=>{if(seen.has(n)||!QN[n])return;seen.add(n);const r=goalReq(QN[n].req);for(const k in r.sk)need(k,r.sk[k]);if(r.qp>p.qp)p.qp=r.qp;r.qs.forEach(walk);};walk(def.q);p.quests=[...seen];}
+  if(def.kind==="boss"){const b=BOSS_BY[def.b];p.boss=b;const r=goalReq((b.req||"")+", "+((b.rec&&b.rec[0])||""));for(const k in r.sk)need(k,r.sk[k]);r.qs.forEach(n=>p.quests.push(n));}
+  if(def.kind==="base")Object.keys(SK).forEach(k=>need(k,def.lv));
+  if(def.kind==="diary")p.diary=Object.keys(DI).flatMap(a=>def.t.flatMap(t=>diIds(a,t)));
+  const qd=p.quests.filter(n=>on("q:"+n)).length,skk=Object.keys(p.sk),sd=skk.filter(k=>lvl(k)>=p.sk[k]).length,dd=p.diary.filter(on).length;
+  p.total=p.quests.length+skk.length+p.diary.length+(p.boss?1:0)+(p.qp?1:0);
+  p.done=qd+sd+dd+(p.boss&&bossDone(p.boss)?1:0)+(p.qp&&qpNow()>=p.qp?1:0);
+  p.complete=p.total>0&&p.done>=p.total;
+  /* next steps the account can do now: open quests first, then the skill gaps, then the kill */
+  const nx=[];
+  p.quests.filter(n=>!on("q:"+n)&&qOpen(QN[n])).slice(0,3).forEach(n=>nx.push(n));
+  skk.filter(k=>lvl(k)<p.sk[k]).sort((a,b)=>(p.sk[a]-lvl(a))-(p.sk[b]-lvl(b))).forEach(k=>{if(nx.length<3)nx.push(`${k} ${lvl(k)} to ${p.sk[k]}`);});
+  if(p.qp&&qpNow()<p.qp&&nx.length<3)nx.push(`${p.qp-qpNow()} more quest points`);
+  if(p.diary.length&&nx.length<3){const left=p.diary.filter(id=>!on(id)).length;if(left)nx.push(plural(left,"diary task")+" left");}
+  if(p.boss&&!bossDone(p.boss)&&nx.length<3&&!skk.some(k=>lvl(k)<p.sk[k]))nx.push("Fight "+p.boss.n);
+  p.next=nx;GOAL_MEMO={k:key,v:p};return p;}
+/* does this board candidate move the goal forward? */
+function goalWants(slot,c){const p=goalPlan();if(!p||p.complete||c===undefined||c===null)return false;
+  if(slot==="quest")return typeof c==="string"&&p.quests.includes(c)&&!on("q:"+c);
+  if(slot==="skill")return p.sk[c]!==undefined&&lvl(c)<p.sk[c];
+  if(slot==="diary")return isObj(c)&&p.diary.includes(c.id);
+  if(slot==="bounty")return isObj(c)&&!!p.boss&&c.id===p.boss.id;
+  return false;}
+/* the board asks this before it picks: goal tasks first; every second reroll of a slot looks outside the goal again.
+   Story and Wildcard are never steered, so the board keeps at least one normal pick. */
+function goalPool(slot,pool,n){if(!goalDef()||!["quest","skill","diary","bounty"].includes(slot))return pool;
+  const y=pool.filter(c=>goalWants(slot,c));if(!y.length||y.length===pool.length)return pool;
+  if(n%2===1){const rest=pool.filter(c=>!goalWants(slot,c));return rest.length?rest:pool;}
+  return y;}
+function goalPanel(){const def=goalDef();
+  if(!def)return `<div class="goalbar none"><span>No goal set.</span><button class="btn" data-goal="open">Pick a goal</button></div>`;
+  const p=goalPlan(def),pct=p.total?Math.round(p.done/p.total*100):0,g=G();
+  if(p.complete&&g.flags.goalDone!==def.id){g.flags.goalDone=def.id;fx("ach","Goal complete",def.n);}
+  return `<div class="goalbar ${p.complete?"won":""}">${oi(def.ico,"px")}<div class="goalmid"><p class="goalhd"><b>${esc(def.n)}</b><span>${p.complete?"Complete":`${p.done} of ${p.total} steps`}</span></p>
+    <div class="goalmeter" role="img" aria-label="${pct} percent of the goal done"><i style="transform:scaleX(${(p.total?p.done/p.total:0).toFixed(4)})"></i></div>
+    <p class="goalnext">${p.complete?"Done. Pick your next goal.":p.next.length?"Next: "+esc(p.next.join(", ")):"Nothing open right now. Train the levels the board suggests."}</p></div>
+    <button class="btn" data-goal="open">${p.complete?"Next goal":"Change"}</button></div>`;}
+function openGoal(){let d=document.getElementById("goal");if(!d){d=document.createElement("dialog");d.id="goal";d.setAttribute("aria-labelledby","goalT");document.body.appendChild(d);
+    d.addEventListener("click",e=>{const b=e.target.closest("[data-goalset]");
+      if(b){const g=G(),id=b.dataset.goalset;if(id)g.flags.goal=id;else delete g.flags.goal;delete g.flags.goalDone;GOAL_MEMO={k:"",v:null};
+        /* open slots are dealt again for the new goal; anything ticked today stays as it is */
+        const td=TD();["quest","skill","diary","bounty"].forEach(k=>{if(!td.done[k]&&td.p[k]!==undefined){td.n[k]=0;const keep=td.p[k];td.p[k]=undefined;tdPick(k);if(td.p[k]===undefined)td.p[k]=keep;}});
+        save();d.close();render(true);return;}
+      if(e.target===d||e.target.closest("[data-goalclose]"))d.close();});}
+  const cur=goalDef();
+  d.innerHTML=deEmo(`<div class="goalbody"><h2 id="goalT">Pick a goal</h2><p>The board deals tasks that move you toward it. Story and Wildcard stay as they are.</p><div class="goallist">${GOALS.map(g=>{const p=goalPlan(g);
+      return `<button class="goalopt${cur&&cur.id===g.id?" on":""}" data-goalset="${g.id}" aria-pressed="${!!(cur&&cur.id===g.id)}">${oi(g.ico,"px")}<span><b>${esc(g.n)}</b><small>${esc(g.d)}</small></span><em>${p.complete?"Done":p.done+" / "+p.total}</em></button>`;}).join("")}</div>
+    <div class="goalfoot">${cur?`<button class="btn" data-goalset="">No goal</button>`:""}<button class="btn" data-goalclose="1">Close</button></div></div>`);
+  if(!d.open)d.showModal();}
+document.addEventListener("click",e=>{if(e.target.closest("[data-goal=open]"))openGoal();});
 /* . */
 /* . */
 /* @slot pwa-js */
