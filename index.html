@@ -462,7 +462,6 @@ nav .ti{flex:none;width:1.35em;text-align:center}
  .trophy,.trophy.got{grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;padding:0 0 10px;scroll-snap-align:start}
  .xpgo{white-space:normal} /* same as B3-3; without it the Skills tab widens the page at 360 and the fixed dock with it */
  .tdq .btn{min-height:44px}
- .tdstreak p,.tdboss:not(.dead) .bossmid p{display:none}
  .tdweek{margin-top:6px}
  .tdq.t-bounty h3{font-size:21px}
 }
@@ -679,6 +678,133 @@ h3.gslot{font-size:18px;margin:16px 0 4px}
 .top h1 .tag.acct{display:inline-block;vertical-align:middle;margin-left:8px;font-size:14px;color:var(--on-stone);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28)}
 .noqst .btn{margin:10px 0 0;display:inline-flex}
 .tdq.t-noq footer{justify-content:flex-start}
+
+/* === HERO PASS: board rank, day streak, boss of the week === */
+.tdhero{position:relative}
+.tdhero .tdbody,.tdboss .bossmid{min-width:0;flex:1}
+.tdrank,.tdstreak{align-items:flex-start}
+.tdrank .shieldsvg,.tdflame,.bossico{margin-top:2px}
+.tdhd{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+.tdhd h2,.tdhd h3{min-width:0}
+.tdhero h2 .tdk{white-space:nowrap}
+.tdchip{flex:none;display:inline-flex;align-items:center;gap:6px;font:600 14px/1 var(--body);color:var(--on-stone);background:var(--stone3);box-shadow:inset 0 0 0 1px var(--stone-edge);border-radius:999px;padding:6px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tdchip.gold{color:#2a1c00;background:var(--gold);box-shadow:none}
+.tdchip.ok{color:#0c2a12;background:#8fd39b;box-shadow:none}
+.tdchip.ok::before{content:"\2713";font-weight:700}
+.tdchip.bad{color:#fff;background:#93271a;box-shadow:none}
+.tdhero p.tdhint{display:block;margin:6px 0 0;font-size:14.5px;line-height:1.4;color:var(--on-stone-dim);text-wrap:pretty}
+.pips{display:inline-flex;gap:3px}
+.pips i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--on-stone-dim)}
+.pips i.on{background:var(--orange);box-shadow:none}
+.tdchip.bad .pips i{box-shadow:inset 0 0 0 1.5px #fff}.tdchip.bad .pips i.on{background:#fff}
+
+/* rank ladder: one pip per rank, the wide one is the rank you are filling; its gold end is today */
+.ladder{display:flex;gap:3px;height:12px;margin-top:8px}
+.ladder>i{flex:0 0 9px;background:var(--c);box-shadow:inset 0 0 0 1px #fff3;opacity:.3}
+.ladder>i.got{opacity:1}
+.ladder .cur{flex:1;position:relative;overflow:hidden;background:var(--stone);box-shadow:inset 0 0 0 1px var(--stone-edge)}
+.ladder .cur i{position:absolute;inset:0;transform-origin:0 50%}
+.ladder .tdy{background:var(--gold);transform:scaleX(var(--f))}
+.ladder .fill{background:var(--c);box-shadow:inset 0 0 0 1px #fff5;transform:scaleX(var(--b))}
+.tdrank.gain .ladder .tdy{animation:barup 420ms var(--ease-out) both}
+.tdgain{color:var(--gold);font-weight:600;white-space:nowrap}
+@keyframes barup{from{transform:scaleX(var(--f0))}to{transform:scaleX(var(--f))}}
+.tdhint .pips{margin-right:7px;vertical-align:1px}
+.tdhero p.tdhint.ok{color:#8fd39b}.tdhint.ok::before{content:"\2713\00a0";font-weight:700}
+.tdhero p.tdhint.bad{color:#ff8a70;font-weight:600}
+
+/* flame: one drawing, six heats */
+.tdflame,.tdflame.lit{position:relative;flex:none;width:56px;height:66px;display:grid;place-items:center;background:none;box-shadow:none;border-radius:0}
+.tdflame svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tdflame b{position:relative;margin-top:26px;font:700 22px/1 var(--display);color:#2a1200;font-variant-numeric:tabular-nums}
+.flame .fo{fill:var(--stone3);stroke:var(--stone-edge);stroke-width:2}
+.flame .fi{fill:none;transform-origin:32px 70px}
+.tdflame.t0 b{color:var(--on-stone-dim)}
+.f1 .fo{fill:#a8480d;stroke:none}.f1 .fi{fill:#e8801c}
+.f2 .fo{fill:#e8590c;stroke:none}.f2 .fi{fill:#ffb13b}
+.f3 .fo{fill:#ff7a1a;stroke:none}.f3 .fi{fill:#ffe08a}
+.f4 .fo{fill:#ff4d1a;stroke:none}.f4 .fi{fill:#fff1c2}
+.f5 .fo{fill:#2f7fe0;stroke:none}.f5 .fi{fill:#d7f3ff}
+.flame.f3{filter:drop-shadow(0 0 8px #ff7a1a88)}
+.flame.f4{filter:drop-shadow(0 0 12px #ff4d1aaa)}
+.flame.f5{filter:drop-shadow(0 0 14px #4aa3ffcc)}
+.tdflame.t5 b{color:#06224a}
+.flame:not(.f0) .fi{animation:flick 1.7s ease-in-out infinite alternate}
+@keyframes flick{0%{transform:scale(1,1)}40%{transform:scale(.94,1.06)}100%{transform:scale(1.04,.95)}}
+.tdstreak.up .tdflame{animation:ignite 460ms var(--ease-out)}
+@keyframes ignite{0%{transform:scale(.9)}55%{transform:scale(1.14)}100%{transform:none}}
+.tdstreak.risk .flame{opacity:.72}
+.tdweek{margin-top:8px}
+
+/* boss: the fill is its health, the pale bar behind it is the hit draining away, the striped end is in reach today */
+.tdboss{align-items:start;background:radial-gradient(150px 110px at 42px 44px,#3a1410,#3a141000 100%),var(--stone2)}
+.tdboss.dead{background:radial-gradient(150px 110px at 42px 44px,#12301b,#12301b00 100%),var(--stone2)}
+.bossico{position:relative;width:56px;height:56px;font-size:30px}
+.tdboss.ph3 .bossico{box-shadow:inset 0 0 0 2px #e2513c,0 0 16px #e2513c88}
+.tdboss.ph3 .bossico::after{content:"";position:absolute;inset:-5px;border-radius:50%;box-shadow:0 0 0 2px #e2513c;animation:rage 1.2s ease-in-out infinite alternate}
+@keyframes rage{from{opacity:.15;transform:scale(.96)}to{opacity:.9;transform:scale(1.05)}}
+.hp{position:relative;height:16px;border-radius:0;background:#0b0705;box-shadow:inset 0 0 0 1px #5a241c;overflow:hidden}
+.hp i{position:absolute;inset:0;display:block;height:auto;border-radius:0;transition:none;background-image:none;transform-origin:0 50%}
+.hp .ghost{background:#ffd9a0;transform:scaleX(var(--f))}
+.hp .fill{background:linear-gradient(#f0624c,#a32c1c);transform:scaleX(var(--f))}
+.hp .reach{inset:0 auto 0 auto;background:repeating-linear-gradient(135deg,#0b070500 0 4px,#0b0705b0 4px 7px);box-shadow:inset 1px 0 0 #ffd9a0}
+.hp::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 2px),#0b0705 calc(10% - 2px) 10%);pointer-events:none}
+.tdboss.ph3 .hp .fill{background:linear-gradient(#ff8a4c,#c2410c)}
+.tdboss.dead .hp{box-shadow:inset 0 0 0 1px #2c7a3e}
+.tdboss.hit .hp .ghost{animation:hpdrain 480ms 240ms var(--ease-in-out,ease-in-out) both}
+.tdboss.hit .hp .fill{animation:hpcut 140ms linear both}
+@keyframes hpdrain{from{transform:scaleX(var(--f0))}to{transform:scaleX(var(--f))}}
+@keyframes hpcut{from{transform:scaleX(var(--f0))}to{transform:scaleX(var(--f))}}
+.tdboss.hit .bossico>span{display:block;animation:reel 380ms var(--ease-out)}
+@keyframes reel{0%{transform:none}20%{transform:translateX(-5px) rotate(-8deg)}50%{transform:translateX(4px) rotate(6deg)}100%{transform:none}}
+.splat{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;display:grid;place-items:center;font:700 16px/1 var(--body);color:#fff;background:#b3160d;clip-path:polygon(50% 0,61% 18%,82% 8%,80% 31%,100% 38%,84% 54%,96% 76%,73% 76%,66% 100%,50% 84%,34% 100%,27% 76%,4% 76%,16% 54%,0 38%,20% 31%,18% 8%,39% 18%);animation:splat 1100ms var(--ease-out) both;pointer-events:none;font-variant-numeric:tabular-nums}
+@keyframes splat{0%{opacity:0;transform:scale(.5)}14%{opacity:1;transform:scale(1.15)}26%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(1) translateY(-6px)}}
+.bosshp{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+.bosshp b{font-size:24px}
+.bosshp .bstate{margin-left:auto;font-size:14px;font-weight:600;color:#ff8a70}
+.tdboss.ph0 .bstate{color:var(--on-stone-dim)}
+.tdboss.dead .bstate{color:#8fd39b}
+.tdboss .tdhd{margin-bottom:6px}
+
+/* how this works */
+.tdhowrow{grid-column:1/-1;border-top:1px solid var(--stone-edge)}
+.tdhow{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:10px 18px;font:600 15px/1.2 var(--body);color:var(--on-stone);cursor:pointer}
+.tdhow:focus-visible{outline:2px solid var(--orange);outline-offset:-3px}
+.tdhow i{width:9px;height:9px;border-right:2px solid var(--on-stone-dim);border-bottom:2px solid var(--on-stone-dim);transform:rotate(45deg) translate(-2px,-2px);transition:transform var(--dur-2) var(--ease-out)}
+.tdhow[aria-expanded="true"] i{transform:rotate(225deg) translate(-2px,-2px)}
+@media (hover:hover) and (pointer:fine){.tdhow:hover{background:var(--stone3)}}
+.tdhowbox{grid-column:1/-1;padding:6px 18px 18px;color:var(--on-stone-dim);font-size:15px;animation:post 320ms var(--ease-out) both}
+.tdloop{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px}
+.tdloop li{counter-increment:s;position:relative;padding-left:38px;line-height:1.45}
+.tdloop li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 var(--display);color:#2a1c00;background:var(--gold)}
+.tdloop b{display:block;color:var(--on-stone);font-family:var(--display);font-size:17px;font-weight:600;line-height:1.25;margin-bottom:2px}
+.tdkey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 22px;margin:18px 0 16px;padding-top:16px;border-top:1px solid var(--stone-edge)}
+.tdkey h4{margin:0 0 8px;font:600 15px/1.2 var(--body);color:var(--on-stone)}
+.tdhero .tdkey p{margin:0;font-size:14px}
+.rkchips{display:flex;flex-wrap:wrap;gap:6px}
+.rkchips span{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--stone-edge);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rkchips span.cur{color:var(--on-stone);box-shadow:inset 0 0 0 1.5px var(--on-stone)}
+.rkchips i{width:10px;height:10px;border-radius:2px;background:var(--c);box-shadow:inset 0 0 0 1px #fff3}
+.tdkey ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px;line-height:1.35}
+.tdkey li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center}
+.tdkey .tdd{width:26px;height:26px}.tdkey .tdd i{font-size:14px}
+.hpkey,.barkey{width:26px;height:12px;box-shadow:inset 0 0 0 1px var(--stone-edge)}
+.hpkey{background:repeating-linear-gradient(135deg,#a32c1c 0 4px,#3a1410 4px 7px)}
+.barkey{background:linear-gradient(90deg,var(--metal) 0 55%,var(--gold) 55%);box-shadow:inset 0 0 0 1px #fff5}
+.tdhowbox .btn{color:#2a1c00;background:var(--gold);border-color:var(--gold);min-height:44px;padding:8px 18px}
+@media (min-width:861px){.bossico{width:60px;height:60px;font-size:32px}}
+@media (max-width:860px){
+ .tdflame,.tdflame.lit{width:48px;height:58px}.tdflame b{font-size:20px;margin-top:23px}
+ .bossico{width:48px;height:48px;font-size:26px}
+ .tdboss{background:radial-gradient(130px 100px at 38px 38px,#3a1410,#3a141000 100%),var(--stone2)}
+ .tdboss.dead{background:radial-gradient(130px 100px at 38px 38px,#12301b,#12301b00 100%),var(--stone2)}
+ .tdhow{padding:10px 14px}.tdhowbox{padding:4px 14px 16px}
+ .tdloop,.tdkey{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+ .flame .fi,.tdboss.ph3 .bossico::after,.tdstreak.up .tdflame,.tdrank.gain .ladder .tdy,.tdboss.hit .hp .ghost,.tdboss.hit .hp .fill,.tdboss.hit .bossico>span,.tdhowbox{animation:none!important}
+ .splat{animation:none!important;opacity:0}
+}
 </style>
 </head>
 <body>
@@ -3249,15 +3375,73 @@ function showFx(){
       if(matchMedia("(max-width:600px)").matches&&e.isTrusted){const u=document.elementFromPoint(e.clientX,e.clientY);if(u&&!u.closest("#fx")&&u!==document.body&&u!==document.documentElement)u.click();}});box.appendChild(el);while(box.children.length>maxT)box.firstChild.remove();
     setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),400);},ph?2500+i*400:3500+i*500);});
 }
+/* ===== the board hero: board rank, day streak, boss of the week =====
+   One loop, shown three ways: a ticked task gives points; points fill the rank bar and hit the boss; enough tasks in a day grow the streak.
+   HERO_PREV remembers what the hero last showed, so a change (a hit, a gain, a new streak day) can animate once. */
+let HERO_PREV=null,HERO_OPEN=null;
+const FLAMES=[[0,"Unlit"],[1,"Ember"],[3,"Flame"],[7,"Blaze"],[14,"Inferno"],[30,"Dragonfire"]];
+const flameTier=s=>{let t=0;FLAMES.forEach((f,i)=>{if(s>=f[0])t=i;});return t;};
+const flameSVG=t=>`<svg class="flame f${t}" viewBox="0 0 64 76" aria-hidden="true"><path class="fo" d="M33 2c3 13 20 21 20 43 0 16-9 29-21 29S11 61 11 45c0-9 4-15 8-21 1 6 3 9 6 10C24 22 28 11 33 2z"/><path class="fi" d="M33 27c4 8 14 13 14 25 0 11-6 19-15 19s-15-8-15-19c0-6 3-10 6-14 1 4 3 6 5 7 0-7 2-12 5-18z"/></svg>`;
+const bossPhase=(hp,max,dead)=>dead||hp<=0?[4,"Defeated"]:hp>=max?[0,"Untouched"]:hp/max>=.66?[1,"Scratched"]:hp/max>=.33?[2,"Wounded"]:[3,"Enraged"];
+function tdHero(o){
+  const {td,g,wk,B,slots,n,need,rk}=o,pl=(x,w)=>x+" "+w+(x===1?"":"s");
+  /* rank */
+  const span=rk.next?rk.next[1]-rk.cur[1]:1,into=rk.next?rk.p-rk.cur[1]:1,f=Math.min(1,into/span),tdy=Math.min(into,td.pts||0),fb=rk.next?Math.max(0,(into-tdy)/span):1;
+  /* streak */
+  const st=g.streak||0,safe=!!need&&g.last===today,got=Math.min(n,need),left=Math.max(0,need-got),hrs=24-new Date().getHours(),risk=st>0&&!safe&&!!need&&hrs<=6,ft=flameTier(st);
+  const nextF=FLAMES[ft+1],toShield=7-(st%7);
+  const sHint=!need?"There's nothing on today's board."
+    :safe?(nextF&&nextF[0]-st<=toShield||g.shields>=2?(nextF?`Safe for today. ${pl(nextF[0]-st,"more day")} to ${nextF[1]}.`:"Safe for today. The hottest flame there is."):`Safe for today. ${pl(toShield,"more day")} to a shield.`)
+    :st?(risk?`Ends at midnight. ${pl(left,"task")} to go.`:`${pl(left,"task")} to go today.`)
+    :`${pl(left,"task")} today lights it.`;
+  const days=[...Array(7)].map((x,i)=>{const k=dkey(i-6),d=new Date(Date.now()+(i-6)*864e5),c=g.hist[k]||0;return `<span class="tdd ${c>=3?"hit":c?"some":""} ${k===today?"now":""}" title="${d.toLocaleDateString("en-GB",{weekday:"long"})}: ${c} done"><i>${d.toLocaleDateString("en-GB",{weekday:"short"}).slice(0,2)}</i></span>`;}).join("");
+  /* boss */
+  const max=B[3],hp=Math.max(0,max-wk.dmg),dead=!!wk.dead,[ph,phName]=bossPhase(hp,max,dead),dl=(8-new Date().getDay())%7||7;
+  const reach=dead?0:Math.min(hp,slots.filter(k=>!td.done[k]).reduce((a,k)=>a+(tdInfo(k).pts||0),0)),pace=Math.ceil(hp/dl);
+  const bHint=dead?"Defeated. +100 points banked. A new boss arrives on Monday."
+    :reach>=hp?"Today's open tasks can finish it. The kill is worth +100 points."
+    :`Each point is 1 damage. About ${pace} a day wins +100 by Sunday.`;
+  /* what changed since the hero was last shown */
+  const P=HERO_PREV&&HERO_PREV.wk===wk.id&&HERO_PREV.rsn===S.rsn?HERO_PREV:null;
+  const hit=P&&P.hp>hp?P.hp-hp:0,gain=P&&P.pts<rk.p&&P.ri===rk.i,up=P&&P.st<st,f0=gain?Math.min(1,Math.max(0,(P.pts-rk.cur[1])/span)):f;
+  HERO_PREV={wk:wk.id,rsn:S.rsn,hp,pts:rk.p,ri:rk.i,st};
+  const open=HERO_OPEN===null?!g.flags.tip:HERO_OPEN;
+  return `<section class="tdhero" style="--metal:${rk.cur[2]}" aria-label="Your board: rank, streak and boss of the week">
+    <div class="tdrank ${gain?"gain":""}">${shieldSVG(rk.cur[2],rk.i+1)}<div class="tdbody">
+      <div class="tdhd"><h2>${rk.cur[0]} <span class="tdk">board rank ${rk.i+1} of ${RANKS.length}</span></h2></div>
+      <div class="ladder" role="img" aria-label="${rk.next?`${into} of ${span} points to ${rk.next[0]}`:"Top rank"}">${RANKS.map((r,i)=>i===rk.i&&rk.next?`<span class="cur" style="--c:${r[2]};--f:${f.toFixed(4)};--f0:${f0.toFixed(4)};--b:${fb.toFixed(4)}"><i class="tdy"></i><i class="fill"></i></span>`:`<i class="${i<=rk.i?"got":""}" style="--c:${r[2]}"></i>`).join("")}</div>
+      <p class="tdhint">${rk.next?`${rk.p.toLocaleString()} points${td.pts?` <b class="tdgain">+${td.pts} today</b>`:""}. ${(rk.next[1]-rk.p).toLocaleString()} more for ${rk.next[0]}.`:`${rk.p.toLocaleString()} points. Dragon is the top rank.`}</p></div></div>
+    <div class="tdstreak ${risk?"risk":""} ${safe?"safe":""} ${up?"up":""}"><div class="tdflame t${ft}">${flameSVG(ft)}<b>${st}</b></div><div class="tdbody">
+      <div class="tdhd"><h3>${st?`${st}-day streak`:"No streak yet"}${g.shields?` <span class="tdsh">${"🛡️".repeat(g.shields)} ${pl(g.shields,"shield")}</span>`:""}</h3></div>
+      <div class="tdweek">${days}</div>
+      <p class="tdhint ${safe?"ok":risk?"bad":""}">${need&&!safe?`<span class="pips" role="img" aria-label="${got} of ${need} done today">${[...Array(need)].map((x,i)=>`<i class="${i<got?"on":""}"></i>`).join("")}</span>`:""}${sHint}</p></div></div>
+    <div class="tdboss ph${ph} ${dead?"dead":""} ${hit?"hit":""}"><div class="bossico"><span>${B[2]}</span>${hit?`<b class="splat" aria-hidden="true">${hit}</b>`:""}</div><div class="bossmid">
+      <div class="tdhd"><h3>${esc(B[0])}</h3><span class="tdchip">${dead?"Back Monday":dl===1?"Last day":dl+" days left"}</span></div>
+      <div class="hp" role="img" aria-label="${hp} of ${max} hit points left" style="--f:${(hp/max).toFixed(4)};--f0:${(hit?(hp+hit)/max:hp/max).toFixed(4)}"><i class="ghost"></i><i class="fill"></i>${reach?`<i class="reach" style="left:${((hp-reach)/max*100).toFixed(2)}%;width:${(reach/max*100).toFixed(2)}%"></i>`:""}</div>
+      <div class="bosshp"><b>${hp}</b><span>of ${max} HP</span><span class="bstate">${phName}</span></div>
+      <p class="tdhint">${bHint}</p></div></div>
+    <div class="tdhowrow"><button class="tdhow" data-tdhow="toggle" aria-expanded="${open}" aria-controls="tdHow">How this works<i aria-hidden="true"></i></button></div>
+    ${open?`<div class="tdhowbox" id="tdHow">
+      <ol class="tdloop">
+        <li><b>Tick a task on the board.</b> Each is worth 15 to 60 points.</li>
+        <li><b>Points raise your board rank.</b> Eight ranks, Bronze to Dragon. It counts this board, not your account's levels.</li>
+        <li><b>The same points hit the boss.</b> 1 point is 1 damage. Kill it before Monday for +100 points. A new one arrives each week.</li>
+        <li><b>${need&&need<3?pl(need,"task"):"3 tasks"} in a day grow the streak.</b> A missed day resets it, unless a shield covers it. Every 7 streak days earn one.</li>
+      </ol>
+      <div class="tdkey">
+        <div><h4>Ranks</h4><p class="rkchips">${RANKS.map((r,i)=>`<span class="${i===rk.i?"cur":""}"><i style="--c:${r[2]}"></i>${r[0]} ${r[1].toLocaleString()}</span>`).join("")}</p></div>
+        <div><h4>Flames</h4><p class="rkchips">${FLAMES.slice(1).map((x,i)=>`<span class="${i+1===ft?"cur":""}">${x[1]} ${x[0]}${x[0]===1?" day":" days"}</span>`).join("")}</p></div>
+        <div><h4>Reading it</h4><ul><li><span class="tdd hit"><i>Mo</i></span> A streak day</li><li><span class="tdd some"><i>Tu</i></span> Some tasks, not enough</li><li><span class="hpkey"></span> Striped HP: what today's open tasks can take off</li><li><span class="barkey"></span> Gold on the rank bar: earned today</li></ul></div>
+      </div>
+      <button class="btn on" data-tdhow="close">Got it</button></div>`:""}
+  </section>`;
+}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tdhow]");if(!t)return;const g=G(),was=HERO_OPEN===null?!g.flags.tip:HERO_OPEN;HERO_OPEN=t.dataset.tdhow==="close"?false:!was;if(!g.flags.tip){g.flags.tip=1;save();}render(true);
+  const b=document.querySelector(".tdhow");if(b)b.focus({preventScroll:true});});
 function todayTab(){
   const td=TD(),g=G(),wk=WK(),B=WBOSS[wk.boss],slots=tdSlots(),n=slots.filter(k=>td.done[k]).length,need=Math.min(3,slots.length),rk=tdRank(),just=td.just;td.just=null;
-  const span=rk.next?rk.next[1]-rk.cur[1]:1,into=rk.next?rk.p-rk.cur[1]:1,hpLeft=Math.max(0,B[3]-wk.dmg),C=2*Math.PI*26,frac=slots.length?n/slots.length:0;
-  const days=[...Array(7)].map((x,i)=>{const k=dkey(i-6),d=new Date(Date.now()+(i-6)*864e5),c=g.hist[k]||0;return `<span class="tdd ${c>=3?"hit":c?"some":""} ${k===today?"now":""}" title="${d.toLocaleDateString("en-GB",{weekday:"long"})}: ${c} done"><i>${d.toLocaleDateString("en-GB",{weekday:"short"}).slice(0,2)}</i></span>`;}).join("");
-  let h=`<section class="tdhero" style="--metal:${rk.cur[2]}"><div class="tdrank">${shieldSVG(rk.cur[2],rk.i+1)}<div><h2>${rk.cur[0]} <span class="tdk">adventurer</span></h2>
-     <div class="tdbar"><i style="width:${Math.min(100,into/span*100)}%;background:${rk.next?rk.next[2]:rk.cur[2]}"></i></div><p>${rk.next?`${rk.p.toLocaleString()} points, ${(rk.next[1]-rk.p).toLocaleString()} to ${rk.next[0]}`:`${rk.p.toLocaleString()} points, the top rank`}</p></div></div>
-    <div class="tdstreak"><div class="tdflame ${g.streak?"lit":""}">${g.streak||0}</div><div><h3>${g.streak?"Day streak":"No streak yet"}${g.shields?` <span class="tdsh">${"🛡️".repeat(g.shields)} ${g.shields} shield${g.shields===1?"":"s"}</span>`:""}</h3><p>${!need?"There's nothing on today's board.":g.streak?`Best ${g.best}. Finish ${need} of today's tasks to keep it.`:`Finish ${need} of today's tasks to start one.`}</p><div class="tdweek">${days}</div></div></div>
-    <div class="tdboss ${wk.dead?"dead":""}"><div class="bossico">${B[2]}</div><div class="bossmid"><h3>${esc(B[0])}</h3><p>${wk.dead?"Defeated. +100 points banked. A new boss arrives on Monday.":"Boss of the week. "+esc(B[1])+". Every point you earn on the board is damage."}</p>
-      <div class="hp"><i style="width:${hpLeft/B[3]*100}%"></i></div></div><div class="bosshp"><b>${wk.dead?"0":hpLeft}</b><span>of ${B[3]} HP</span></div></div></section>`;
+  const C=2*Math.PI*26,frac=slots.length?n/slots.length:0;
+  let h=tdHero({td,g,wk,B,slots,n,need,rk});
   h+=`<div class="tdtop"><svg class="ring" viewBox="0 0 64 64" width="64" role="img" aria-label="${n} of ${slots.length} done"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--paper3)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${frac===1?"var(--green)":"var(--rust)"}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*frac} ${C}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)" font-family="Figtree,sans-serif">${n}/${slots.length}</text></svg>
      <div><h2>${new Date().toLocaleDateString("en-GB",{weekday:"long"})}'s board</h2><p class="note">${esc((()=>{let gr=GREET[hash(today)%GREET.length];const gl=logGoal();if(/Three keeps/.test(gr)&&(need<3||n>=need))gr=GREET[0];return gr.includes("{goal}")?(gl.done||gl.noq?"Small steps today.":gr.replace("{goal}",gl.label)):gr;})())} ${td.pts?`${td.pts} points today.`:""}</p></div><span class="count">${td.rr} reroll${td.rr===1?"":"s"} left</span></div>`;
   if(td.bonus)h+=`<div class="tdclear ${just==="all"?"pop":""}"><b>Board cleared</b> +25 bonus points. A new board goes up at midnight.</div>`;
