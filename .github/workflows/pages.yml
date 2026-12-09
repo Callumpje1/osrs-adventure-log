@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"
 
 permissions:
   contents: read
@@ -28,6 +30,21 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+
+      # WikiSync refuses requests from other websites, so the site fetches the data for the
+      # players listed in players.txt here and serves it beside the page (data/<name>.json).
+      - name: Fetch WikiSync data for listed players
+        run: |
+          mkdir -p data
+          while IFS= read -r name || [ -n "$name" ]; do
+            name="$(printf '%s' "$name" | tr -d '\r' | sed 's/^ *//;s/ *$//')"
+            [ -z "$name" ] && continue
+            slug="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/_/g')"
+            enc="$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))' "$name")"
+            curl -fsS --max-time 30 -A "osrs-adventure-log (github.com/Callumpje1/osrs-adventure-log)" \
+              "https://sync.runescape.wiki/runelite/player/$enc/STANDARD" -o "data/$slug.json" \
+              || { echo "No WikiSync data for $name"; rm -f "data/$slug.json"; }
+          done < players.txt
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
