@@ -4316,7 +4316,8 @@ const asRead=()=>{try{const o=JSON.parse(localStorage.getItem(ASK));return isObj
 const asWrite=(n,v)=>{try{const o=asRead();o[norm(n)]=v;localStorage.setItem(ASK,JSON.stringify(o));}catch(e){}};
 const asOn=()=>S.autoSync!==false;
 let AS_BUSY=false;
-const asDlg=()=>["ob","ask","dlg","rk","av"].some(i=>{const d=document.getElementById(i);return d&&d.open;});
+/* any open dialog, or a field being typed in, means: not now */
+const asDlg=()=>!!document.querySelector("dialog[open]")||!!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&document.activeElement.type!=="checkbox");
 const asBusy=()=>!S.rsn||S._bad||ghS.applying||ghS.busy||ghS.blocked||asDlg();
 const asBlocked=()=>asBusy()||!navigator.onLine||document.hidden||AS_BUSY;
 const asBox=()=>`<label class="pref"><input type="checkbox" id="asOn" ${asOn()?"checked":""}> Load my data automatically when I open the Log</label>`;
