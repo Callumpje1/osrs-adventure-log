@@ -184,7 +184,6 @@ dialog#dlg::backdrop{background:#0b0906c9}
 .tdd i{font-style:normal;font-size:14px;color:var(--on-stone-dim)}
 .tdd.some{box-shadow:inset 0 0 0 2px var(--gold)}
 .tdd.hit{background:var(--orange);box-shadow:none}.tdd.hit i{color:#2a1200;font-weight:700}
-.tdd.now{outline:2px solid var(--on-stone);outline-offset:2px}
 .tdboss{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:16px 22px 18px;border-top:1px solid var(--stone-edge);background:linear-gradient(90deg,#3a1410 0,var(--stone2) 55%)}
 .bossico{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:radial-gradient(circle at 35% 30%,#5a241c,#1c0b08);box-shadow:inset 0 0 0 2px #93271a,0 0 18px #93271a66}
 .tdboss h3{font-size:22px;color:var(--on-stone)}
@@ -941,6 +940,11 @@ th{background:var(--stone2);color:var(--orange);font-family:var(--display);font-
 @keyframes sheetup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes scrimin{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){nav:has(.navcb:checked),nav:has(.navcb:checked) .navscrim{animation:none}}
+
+/* === TODAY TILE: same size as the other days, fills up as today's tasks are ticked === */
+.tdd.today{outline:0;box-shadow:inset 0 0 0 2px var(--rs-yellow);background:linear-gradient(to top,var(--orange) calc(var(--p,0)*100%),#1c1812 calc(var(--p,0)*100%));transition:background var(--dur-2) var(--ease-out)}
+.tdd.today i{color:var(--rs-yellow);font-weight:700;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.tdd.today.hit{background:var(--orange)}
 </style>
 </head>
 <body>
@@ -3526,7 +3530,7 @@ function tdHero(o){
     :safe?(nextF&&nextF[0]-st<=toShield||g.shields>=2?(nextF?`Safe for today. ${pl(nextF[0]-st,"more day")} to ${nextF[1]}.`:"Safe for today. The hottest flame there is."):`Safe for today. ${pl(toShield,"more day")} to a shield.`)
     :st?(risk?`Ends at midnight. ${pl(left,"task")} to go.`:`${pl(left,"task")} to go today.`)
     :`${pl(left,"task")} today lights it.`;
-  const days=[...Array(7)].map((x,i)=>{const k=dkey(i-6),d=new Date(Date.now()+(i-6)*864e5),c=g.hist[k]||0;return `<span class="tdd ${c>=3?"hit":c?"some":""} ${k===today?"now":""}" title="${d.toLocaleDateString("en-GB",{weekday:"long"})}: ${c} done"><i>${d.toLocaleDateString("en-GB",{weekday:"short"}).slice(0,2)}</i></span>`;}).join("");
+  const days=[...Array(7)].map((x,i)=>{const k=dkey(i-6),d=new Date(Date.now()+(i-6)*864e5),c=g.hist[k]||0;const now=k===today;return `<span class="tdd ${c>=3?"hit":c?"some":""} ${now?"today":""}" ${now?`style="--p:${need?Math.min(1,got/need).toFixed(3):0}" aria-label="Today: ${got} of ${need} done"`:""} title="${now?"Today":d.toLocaleDateString("en-GB",{weekday:"long"})}: ${now?got+" of "+need:c} done"><i>${d.toLocaleDateString("en-GB",{weekday:"short"}).slice(0,2)}</i></span>`;}).join("");
   /* boss */
   const max=B[3],hp=Math.max(0,max-wk.dmg),dead=!!wk.dead,[ph,phName]=bossPhase(hp,max,dead),dl=(8-new Date().getDay())%7||7;
   const reach=dead?0:Math.min(hp,slots.filter(k=>!td.done[k]).reduce((a,k)=>a+(tdInfo(k).pts||0),0)),pace=Math.ceil(hp/dl);
@@ -3563,7 +3567,7 @@ function tdHero(o){
       <div class="tdkey">
         <div><h4>Ranks</h4><p class="rkchips">${RANKS.map((r,i)=>`<span class="${i===rk.i?"cur":""}"><i style="--c:${r[2]}"></i>${r[0]} ${r[1].toLocaleString()}</span>`).join("")}</p></div>
         <div><h4>Flames</h4><p class="rkchips">${FLAMES.slice(1).map((x,i)=>`<span class="${i+1===ft?"cur":""}">${x[1]} ${x[0]}${x[0]===1?" day":" days"}</span>`).join("")}</p></div>
-        <div><h4>Reading it</h4><ul><li><span class="tdd hit"><i>Mo</i></span> A streak day</li><li><span class="tdd some"><i>Tu</i></span> Some tasks, not enough</li><li><span class="hpkey"></span> Striped HP: what today's open tasks can take off</li><li><span class="barkey"></span> Gold on the rank bar: earned today</li></ul></div>
+        <div><h4>Reading it</h4><ul><li><span class="tdd hit"><i>Mo</i></span> A streak day</li><li><span class="tdd some"><i>Tu</i></span> Some tasks, not enough</li><li><span class="tdd today" style="--p:.34"><i>We</i></span> Today, fills up as you tick</li><li><span class="hpkey"></span> Striped HP: what today's open tasks can take off</li><li><span class="barkey"></span> Gold on the rank bar: earned today</li></ul></div>
       </div>
       <button class="btn on" data-tdhow="close">Got it</button></div>`:""}
   </section>`;
