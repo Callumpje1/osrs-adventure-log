@@ -2954,8 +2954,8 @@ async function doSync(){
 function syncTab(){
   const n=S.rsn||"",sy=S.sync;
   return sec("🔄 Pull levels and quests from the game",null,`<p class="note">Pulls your real levels, finished quests and diary progress into the Log. Quests, diaries and combat tasks come from the WikiSync plugin in RuneLite, so they're as fresh as your last login with the plugin on. Levels and boss kills come from the Hiscores, read through Wise Old Man, a public tracker. Syncing only adds ticks and updates levels. It never unticks anything.</p>
-   <div class="frow"><label>Account name <input id="rsn" class="lvin" style="width:190px;text-align:left" value="${esc(n)}" maxlength="12"></label><button class="btn on" id="bSync">Load my data</button><button class="btn" data-obopen="1">Run setup again</button></div>${RSN_MSG?`<p class="note" id="rsnMsg" role="alert" style="color:var(--red)">${esc(RSN_MSG)}</p>`:""}
-   ${sy?`<div class="reward"><b>${sy.ok===null?"Working":sy.ok?"Synced":"Not synced"}:</b> ${esc(sy.msg)} <small>(${new Date(sy.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})})</small></div>`:""}`)+
+   <div class="frow"><label>Account name <input id="rsn" class="lvin" style="width:190px;text-align:left" value="${esc(n)}" maxlength="12"></label><button class="btn on" id="bSync">Load my data</button><button class="btn" data-obopen="1">Run setup again</button></div><div class="frow">${asBox()}</div>${RSN_MSG?`<p class="note" id="rsnMsg" role="alert" style="color:var(--red)">${esc(RSN_MSG)}</p>`:""}
+   ${sy?`<div class="reward"><b>${sy.ok===null?"Working":sy.ok?"Synced":"Not synced"}:</b> ${esc(sy.msg)} <small>(${new Date(sy.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})})</small></div>`:""}<p class="note" id="asLine" ${asLine()?"":"hidden"}>${esc(asLine())}</p>`)+
   sec("📋 If loading fails: paste it in",null,`<p class="note">A fallback for when the button can't reach the sites:</p>
    <ol class="steps"><li>Open <a href="${wsUrl(n)}" target="_blank" rel="noopener">your WikiSync data</a> in a new tab (<a href="${hsUrl(n)}" target="_blank" rel="noopener">your Hiscores data</a> works too, for levels and boss kill counts).</li><li>Select everything on that page and copy it.</li><li>Paste it below and press Apply.</li></ol>
    <textarea id="syncPaste" class="short" placeholder="Paste the text from that page here" aria-label="Pasted account data"></textarea>
@@ -4275,6 +4275,42 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-obopen]")){OB.s
 document.getElementById("ob").addEventListener("cancel",e=>{if(!S.rsn)e.preventDefault();});
 document.getElementById("ob").addEventListener("close",()=>{if(!S.rsn&&!S._bad)setTimeout(()=>{if(!S.rsn)openOb();});});
 /* @slot autosync-js */
+/* ---- load my data automatically ----
+   Runs the same load as the "Load my data" button (fetchAccount + applyFetched), quietly, when the Log opens or comes back to the screen.
+   The switch is S.autoSync (false = off; missing = on), so it saves and syncs between devices with the rest of the log.
+   The time of the last try is kept per device and per account name in its own localStorage key, outside S, so it never causes a save or a GitHub push. */
+const ASK=KEY+"-autosync",AS_GAP=6*36e5;
+const asRead=()=>{try{const o=JSON.parse(localStorage.getItem(ASK));return isObj(o)?o:{};}catch(e){return {};}};
+const asWrite=(n,v)=>{try{const o=asRead();o[norm(n)]=v;localStorage.setItem(ASK,JSON.stringify(o));}catch(e){}};
+const asOn=()=>S.autoSync!==false;
+let AS_BUSY=false;
+const asDlg=()=>["ob","ask","dlg","rk","av"].some(i=>{const d=document.getElementById(i);return d&&d.open;});
+const asBusy=()=>!S.rsn||S._bad||ghS.applying||ghS.busy||ghS.blocked||asDlg();
+const asBlocked=()=>asBusy()||!navigator.onLine||document.hidden||AS_BUSY;
+const asBox=()=>`<label class="pref"><input type="checkbox" id="asOn" ${asOn()?"checked":""}> Load my data automatically when I open the Log</label>`;
+const asLine=()=>{const r=asRead()[norm(S.rsn||"")];return r&&r.at?`Last automatic load: ${hhmm(r.at)}${r.ok?"":", no answer"}.`:"";};
+const asPaint=()=>{const el=document.getElementById("asLine");if(el){const t=asLine();el.textContent=t;el.hidden=!t;}};
+async function autoSync(){
+  if(!asOn()||asBlocked())return;const n=(S.rsn||"").trim(),prev=asRead()[norm(n)];
+  if(prev&&Date.now()-prev.at<AS_GAP&&prev.at<=Date.now())return;
+  AS_BUSY=true;asWrite(n,{at:Date.now(),ok:false}); /* the try is recorded first, so a failure waits for the next window */
+  try{
+    const f=await fetchAccount(n);
+    /* anything that needs a decision (another account's data, setup, a gist sync) means: do nothing, say nothing */
+    if(S.rsn!==n||asBusy())return;
+    if(![f.ws,f.hs].every(d=>{const w=dataName(d);return !d||!w||norm(w)===norm(n);}))return;
+    if(!f.ws&&!f.hs)return;
+    const r=await applyFetched(f);
+    if(!r||r.cancel)return;
+    asWrite(n,{at:Date.now(),ok:true});
+    const x=r.res,parts=[x.lv&&plural(x.lv,"level")+" raised",x.q&&plural(x.q,"quest")+" ticked",x.d&&plural(x.d,"diary task")+" ticked",x.ca&&plural(x.ca,"combat task")+" ticked",x.b&&plural(x.b,"boss step")+" ticked"].filter(Boolean);
+    if(parts.length){fx("info","Synced from the game",parts.join(", ")+".");save();render(true);}
+  }catch(e){}
+  finally{AS_BUSY=false;asPaint();}
+}
+document.addEventListener("change",e=>{if(e.target.id!=="asOn")return;if(e.target.checked)delete S.autoSync;else S.autoSync=false;save();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoSync,1200);});
+setTimeout(autoSync,2500);
 /* . */
 /* . */
 /* @slot recap-js */
