@@ -200,7 +200,7 @@ dialog#dlg::backdrop{background:#0b0906c9}
 .tdclear{background:var(--amber-bg);border-left:4px solid var(--gold);padding:12px 16px;margin:0 0 14px;font-size:16px}
 .tdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:0 0 22px}
 .tdq{--c:var(--rust);background:var(--paper-lift);border:1px solid var(--paper-edge);border-top:5px solid var(--c);border-radius:4px;padding:12px 16px 12px;display:flex;flex-direction:column;gap:10px;position:relative;transition:transform var(--dur-2) var(--ease-out),box-shadow var(--dur-2)}
-.tdq.t-story{--c:#84370f}.tdq.t-quest{--c:#2b5d8a}.tdq.t-skill{--c:#1d6529}.tdq.t-diary{--c:#674700}.tdq.t-wild{--c:#4a2d7a}.tdq.t-farm{--c:#5d7a1c}.tdq.t-bounty{--c:#93271a}
+.tdq.t-story{--c:#84370f}.tdq.t-quest{--c:#2b5d8a}.tdq.t-skill{--c:#155a20}.tdq.t-diary{--c:#674700}.tdq.t-wild{--c:#4a2d7a}.tdq.t-farm{--c:#4a6114}.tdq.t-bounty{--c:#93271a}
 .tdq header{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tdcat{font-size:14px;font-weight:700;color:var(--c);display:flex;align-items:center;gap:7px}
 .tdico{font-size:18px;line-height:1}
@@ -917,6 +917,29 @@ th{background:var(--stone2);color:var(--orange);font-family:var(--display);font-
 .qpbar,.scale{border:1px solid #000}
 @media (max-width:860px){.rkshield{width:52px;height:52px}.rkshield .oi{width:52px;height:52px}.bossico .oi{width:36px;height:36px}}
 @media (prefers-reduced-motion:reduce){.xpdrop{animation:none!important;opacity:0}}
+
+/* === A11Y AND MENU PASS === */
+:root{--green:#155a20}
+.trophies:focus-visible{outline:2px solid #ff0;outline-offset:2px}
+@media (max-width:860px){
+ html.navopen,html.navopen body{overflow:hidden}
+ nav:has(.navcb:checked){overscroll-behavior:contain;animation:sheetup 260ms var(--ease-out) both;border-top:2px solid #000;box-shadow:inset 0 1px 0 #ffffff1f,0 -20px 60px #000c}
+ nav:has(.navcb:checked) .navscrim{animation:scrimin 200ms linear both}
+ nav:has(.navcb:checked) button.tab{padding:8px 12px;gap:6px}
+ nav:has(.navcb:checked){grid-template-columns:minmax(0,1fr);gap:4px}
+ nav:has(.navcb:checked) button.tab{min-height:48px}
+ nav:has(.navcb:checked) button.tab .tn{white-space:nowrap;font-size:16px}
+ nav:has(.navcb:checked) .tools{grid-template-columns:1fr 1fr}
+ nav:has(.navcb:checked) button.tab small{font-size:14px;flex:none}
+ nav:has(.navcb:checked) button.tab .ti{flex:none}
+ nav:has(.navcb:checked) .navmore{font-family:var(--display);font-size:18px;color:var(--rs-yellow);background:var(--stone);border-top:2px solid #000}
+}
+#nav .tools .btn,#nav .tools .btn:hover{color:#000;background:var(--gold)}
+#nav .tools .btn[data-io=reset],#nav .tools .btn[data-io=reset]:hover{color:var(--rs-yellow);background:#6b1a12}
+@media (min-width:600px) and (max-width:860px){nav:has(.navcb:checked){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@keyframes sheetup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes scrimin{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){nav:has(.navcb:checked),nav:has(.navcb:checked) .navscrim{animation:none}}
 </style>
 </head>
 <body>
@@ -2422,7 +2445,7 @@ function slayerTab(){
    ${nx?`<p><b>Next Slayer unlock:</b> level ${nx[0]}, ${esc(nx[1])}.</p>`:""}</div>`;
   h+=sec("🧑‍🏫 All Slayer masters",null,(SLM_MSG?`<p class="note" role="alert" data-slm-msg>${esc(SLM_MSG)}</p>`:"")+`<div data-slm-masters>`+table(["Master","Needs","Points a task","Status",""],SLM.map(x=>{const e=slmEligible(x);
     const st=e.ok?(e.check.length?`<span class="tag chk">Check in game: ${esc(e.check.join(" · "))}</span>`:`<span class="tag ok">Eligible</span>`):`<span class="tag no">Needs ${esc(e.miss.join(" · "))}</span>`;
-    const btn=S.slm===x.id?`<button class="btn on" data-slm="auto" aria-pressed="true">Chosen: back to automatic</button>`:`<button class="btn" data-slm="${x.id}" aria-label="Use ${esc(x.n)}">Use this master</button>`;
+    const btn=S.slm===x.id?`<button class="btn on" data-slm="auto" aria-pressed="true">Chosen: back to automatic</button>`:`<button class="btn" data-slm="${x.id}" aria-label="Use this master: ${esc(x.n)}">Use this master</button>`;
     return [`<b>${esc(slmName(x))}</b>${x.id===m.id?` <span class="tag qp">Shown below</span>`:""}${x.note?`<span class="d">${esc(x.note)}</span>`:""}`,esc([x.req,...(x.chk||[])].filter(Boolean).join(", ")||"Nothing"),esc(x.pts),st,btn];}))+`</div><p class="note">From the wiki's Slayer master pages. A combat requirement doesn't apply at Slayer 99.</p>`,!!S.slm&&S.slm!=="auto");
   const list=SLT[m.same||m.id];let body;
   if(!list)body=`<p class="note">The task list for ${esc(m.n)} isn't in the Log yet. <a href="${esc(m.url)}" target="_blank" rel="noopener">See ${esc(m.n)} on the wiki</a>.</p>`;
@@ -2751,7 +2774,7 @@ function farmTab(){
   const fr=FR(),F=lvl("Farming"),all=fPatches(),open=all.filter(p=>!p.miss.length),locked=all.filter(p=>p.miss.length);
   const selT=FTYPES.filter(t=>fr.sel[t.k]);
   const openBy=k=>open.filter(p=>p.t===k).length;
-  let h=`<p class="note">Farming level <input type="number" min="1" max="99" data-skill="Farming" value="${F}" class="lvin"> · <b>${open.length}</b> of ${all.length} patches you can reach. What you can plant depends on your Farming level. Tick the run types you want. One type = a solo run, several = a combined route.</p>${FARM_MSG?`<p class="note" role="status">${esc(FARM_MSG)}</p>`:""}`;FARM_MSG="";
+  let h=`<p class="note">Farming level <input type="number" min="1" max="99" data-skill="Farming" value="${F}" class="lvin" aria-label="Farming level"> · <b>${open.length}</b> of ${all.length} patches you can reach. What you can plant depends on your Farming level. Tick the run types you want. One type = a solo run, several = a combined route.</p>${FARM_MSG?`<p class="note" role="status">${esc(FARM_MSG)}</p>`:""}`;FARM_MSG="";
   h+=`<div class="frow"><button class="btn" data-fpre="herb">Herb run</button><button class="btn" data-fpre="trees">Tree + fruit tree run</button><button class="btn" data-fpre="farm">Herb + allotment + flower</button><button class="btn" data-fpre="all">Everything I can plant</button><button class="btn" data-fpre="none">Clear</button></div>`;
   h+=`<div class="grid">`+FTYPES.map(t=>{
     const c=fCrop(t),tm=fTimer(t),n=openBy(t.k),can=c[1]<=F;
@@ -3564,7 +3587,7 @@ function todayTab(){
   h+=`<div class="tdstats">${[["tasks done",g.tasks],["boards cleared",g.boards],["best streak",g.best||0],["points on your best day",g.bestDay||0],["bosses beaten",g.kills]].map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}</div>`;
   /* trophy shelf */
   const got=ACH.filter(a=>{const u=achOf(g.ach[a[0]]);return u&&u.src!=="data";}).length,dat=ACH.filter(a=>{const u=achOf(g.ach[a[0]]);return u&&u.src==="data";}).length;
-  h+=sec(`🏅 Trophy shelf <span class="count">${got} earned${dat?`, ${dat} already reached from your data`:""} · ${ACH.length} in all</span>`,null,`<div class="trophies">${ACH.map(a=>{const u=achOf(g.ach[a[0]]),[c,t]=a[4]();return `<div class="trophy ${u?"got":""}"><div class="medal">${u?a[1]:"?"}</div><div><b>${esc(a[2])}</b><span>${esc(a[3])}</span>${u?(u.src==="data"?`<small>Already reached (from your data)</small>`:`<small>Unlocked ${parseDay(u.d).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</small>`):`<div class="tbar"><i style="width:${Math.min(100,c/t*100)}%"></i></div><small>${Math.min(c,t).toLocaleString()} of ${t.toLocaleString()}</small>`}</div></div>`;}).join("")}</div>`);
+  h+=sec(`🏅 Trophy shelf <span class="count">${got} earned${dat?`, ${dat} already reached from your data`:""} · ${ACH.length} in all</span>`,null,`<div class="trophies" tabindex="0" role="region" aria-label="Trophy shelf">${ACH.map(a=>{const u=achOf(g.ach[a[0]]),[c,t]=a[4]();return `<div class="trophy ${u?"got":""}"><div class="medal">${u?a[1]:"?"}</div><div><b>${esc(a[2])}</b><span>${esc(a[3])}</span>${u?(u.src==="data"?`<small>Already reached (from your data)</small>`:`<small>Unlocked ${parseDay(u.d).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</small>`):`<div class="tbar"><i style="width:${Math.min(100,c/t*100)}%"></i></div><small>${Math.min(c,t).toLocaleString()} of ${t.toLocaleString()}</small>`}</div></div>`;}).join("")}</div>`);
   /* closest unlocks and next quests */
   const close=SKL.filter(x=>!lvUnk(x.k)).map(x=>{const L=lvl(x.k),nx=nextGate(x.k);return nx?{k:x.k,nx,xp:XP[nx[0]]-XP[L]}:null;}).filter(Boolean).sort((a,b)=>a.xp-b.xp).slice(0,4);
   const rq=QREAL.filter(qOpen).sort((a,b)=>b.qp-a.qp).slice(0,4);
@@ -3894,6 +3917,11 @@ function openAv(){let d=document.getElementById("av");if(!d){d=document.createEl
   d.innerHTML=`<div class="avbody"><h2>Choose your item</h2><p>It sits next to your name. Pick the one you're proudest of, or the one you're chasing.</p><div class="avgrid">${AVATARS.map(n=>`<button class="avopt${n===cur?" on":""}" data-avset="${n}" aria-label="${avLabel(n)}" aria-pressed="${n===cur}" title="${avLabel(n)}">${oi(n,"px")}</button>`).join("")}</div><button class="btn" data-avclose="1">Close</button></div>`;
   if(!d.open)d.showModal();}
 document.addEventListener("click",e=>{if(e.target.closest("[data-av=open]"))openAv();});
+/* All tabs menu (phones): Escape closes it; focus goes to the open tab and back to the menu button */
+document.addEventListener("change",e=>{if(e.target.id!=="navMore")return;const on=e.target.checked;document.documentElement.classList.toggle("navopen",on);
+  if(on){const t=document.querySelector("#nav .tab.on")||document.querySelector("#nav .tab");if(t)t.focus({preventScroll:true});}});
+document.addEventListener("keydown",e=>{const cb=document.getElementById("navMore");if(e.key!=="Escape"||!cb||!cb.checked)return;cb.checked=false;document.documentElement.classList.remove("navopen");cb.focus({preventScroll:true});});
+document.addEventListener("click",e=>{if(e.target.closest("#nav .tab")){document.documentElement.classList.remove("navopen");}});
 function deEmo(h){
   const keep=[];h=h.replace(/<textarea[\s\S]*?<\/textarea>/g,m=>{keep.push(m);return "\u0000"+(keep.length-1)+"\u0000";});
   h=h.replace(/\u26A1\s*/g,"Get there: ").replace(/\u{1F512}\s*/gu,"Needs ")
@@ -3950,7 +3978,7 @@ function render(keepScroll){
   $("#sNow").innerHTML=nowLine();
   const fk=focusKey(document.activeElement)||FOCUS;FOCUS=null;
   const PIN=["today","story","quests","skills"],pinned=PIN.includes(tab[0]),parts=x=>{const i=x.indexOf(" ");return [x.slice(0,i),x.slice(i+1)];},[ci,cn]=parts(tab[1]);
-  $("#nav").innerHTML=`<input type="checkbox" id="navMore" class="navcb" aria-label="Show all tabs">`+deEmo(TABS.map(t=>{if(t.length===1)return `<div class="grp">${t[0]}</div>`;const ids=t[2]();const d=ids.filter(on).length,[ti,tn]=parts(t[1]);return `<button class="tab ${t[0]===tab[0]?"on":""} ${PIN.includes(t[0])?"pin":""}" data-tab="${t[0]}" ${t[0]===tab[0]?'aria-current="page"':""}><span class="tl"><span class="ti" aria-hidden="true">${ti}</span><span class="tn">${tn}</span>${t[0]==="quests"?'<span class="ts" aria-hidden="true">Quests</span>':""}</span><small>${ids.length?d+"/"+ids.length:""}</small></button>`}).join("")+
+  $("#nav").innerHTML=`<input type="checkbox" id="navMore" class="navcb" aria-label="Show all tabs">`+deEmo(TABS.map(t=>{if(t.length===1)return `<div class="grp">${t[0]}</div>`;const ids=t[2]();const d=ids.filter(on).length,[ti,tn]=parts(t[1]);return `<button class="tab ${t[0]===tab[0]?"on":""} ${PIN.includes(t[0])?"pin":""}" data-tab="${t[0]}" ${t[0]===tab[0]?'aria-current="page"':""}><span class="tl"><span class="ti" aria-hidden="true">${ti}</span><span class="tn">${tn}</span>${t[0]==="quests"?'<span class="ts">Quests</span>':""}</span><small>${ids.length?d+"/"+ids.length:""}</small></button>`}).join("")+
    `<div class="tools"><button class="btn" data-io="export">Export</button><button class="btn" data-io="import">Import</button><button class="btn" data-io="reset" style="grid-column:1/-1">Reset everything</button></div>`)+
    `<label for="navMore" class="navmore ${pinned?"":"on"}"><span class="ti" aria-hidden="true">${pinned?'<i class="burger"></i>':emoIcons(ci)}</span><span class="tn shut">${pinned?"All tabs":esc(({ca:"Combat",sync:"Sync",gear:"Gear"})[tab[0]]||cn)}</span><span class="tn open">Close</span></label><label for="navMore" class="navscrim" aria-hidden="true"></label>`+
    `<button class="navalt ${pinned?"":"on"}" data-goto="sync"><span class="ti" aria-hidden="true"><i class="burger"></i></span><span class="tn">All tabs</span></button>`;
