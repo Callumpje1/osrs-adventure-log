@@ -949,6 +949,22 @@ th{background:var(--stone2);color:var(--orange);font-family:var(--display);font-
 /* . */
 /* . */
 /* @slot recap-css */
+dialog#rc{padding:0;border:0;max-width:min(480px,calc(100vw - 24px));width:100%;background:none;color:#000}
+dialog#rc::backdrop{background:#0b0906c9}
+.rcbody{padding:14px;max-height:calc(100dvh - 24px);overflow:auto;background-color:var(--paper);border:2px solid #000;box-shadow:inset 1px 1px 0 #ffffff59,inset -1px -1px 0 #00000066,0 0 0 4px var(--stone2),0 0 0 6px #000,0 24px 60px #000c}
+.rccard{background:linear-gradient(#3a342b,#26221c);border:2px solid #000;box-shadow:inset 1px 1px 0 #ffffff40,inset -1px -1px 0 #0008;color:#f3e8c8;padding:16px 14px;text-align:center}
+.rckick{margin:0;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#e9ba54;font-weight:700}
+.rccard h2{margin:2px 0 0;font-size:28px;color:var(--rs-yellow);font-family:var(--display);overflow-wrap:anywhere}
+.rcdates{margin:0 0 8px;font-size:16px}
+.rcrank{display:grid;justify-items:center;gap:2px;margin:6px 0 10px}.rcrank>span:last-child{font-size:15px;color:#f3e8c8}
+.rcnums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px;padding:10px 0;border-block:2px solid #6b5d44}
+.rcnums b{display:block;font:600 52px/1 var(--display);color:var(--rs-yellow);font-variant-numeric:tabular-nums}.rcnums span{font-size:15px;color:#e0d4b0}
+.rcboss{display:flex;align-items:center;gap:12px;text-align:left;justify-content:center}.rcboss .oi{width:56px;height:56px}
+.rcboss span{display:block;font-size:14px;color:#e9ba54;text-transform:uppercase;letter-spacing:.08em}.rcboss b{display:block;font:600 20px var(--display)}.rcboss em{font-style:normal;font-size:15px;color:#e0d4b0}
+.rcmore{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:15px}
+.rcact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.rcact .btn{flex:1 1 auto;min-height:44px}
+.rcmsg{margin:8px 0 0;min-height:1.2em;font-size:14px}
+.rclink{margin:10px 0 0}.rclink .btn{min-height:44px}
 /* . */
 /* . */
 /* @slot friends-css */
@@ -2612,7 +2628,7 @@ function sanitize(o){
     if(k==="c"){r.c={};if(isObj(v))for(const [id,x] of Object.entries(v))if(x===true)r.c[id]=true;}
     else if(k==="lv"){r.lv={};if(isObj(v))for(const [s,x] of Object.entries(v)){if(!Object.prototype.hasOwnProperty.call(SK,s))continue;const n=typeof x==="number"||(typeof x==="string"&&x.trim())?+x:NaN;if(isFinite(n))r.lv[s]=clampLv(s,n);}}
     else if(k==="rsn"||k==="notes"||k==="day"||k==="seed"){if(typeof v==="string")r[k]=v;}
-    else if(["g","td","wk","fr","mg","sync","dc","wc"].includes(k)){if(isObj(v))r[k]=v;}
+    else if(["g","td","wk","fr","mg","sync","dc","wc","wr"].includes(k)){if(isObj(v))r[k]=v;}
     else if(k==="tab")r.tab=TAB_IDS.includes(v)?v:"today";
     else if(k==="flt"){const ok=x=>x==="ready"||x==="locked";r.flt={};
       if(typeof v==="string"){if(ok(v))r.flt={story:v,quests:v};}
@@ -2628,6 +2644,7 @@ function sanitize(o){
   }
   if(r.td){if(typeof r.td.day!=="string")delete r.td;else ["p","done","m","n","lv0"].forEach(x=>{if(!isObj(r.td[x]))r.td[x]={};});}
   if(r.wk&&!(typeof r.wk.id==="string"&&Number.isInteger(r.wk.boss)&&r.wk.boss>=0&&typeof r.wk.dmg==="number"&&isFinite(r.wk.dmg)))delete r.wk;
+  if(r.wr)r.wr=wrClean(r.wr);
   if(r.g){if(!isObj(r.g.hist))r.g.hist={};if(!isObj(r.g.ach))r.g.ach={};if(!isObj(r.g.flags))r.g.flags={};}
   const out=Object.assign(defaults(),r);if(!("gen" in r))delete out.gen;return out;
 }
@@ -3437,9 +3454,9 @@ function tdPick(slot){const td=S.td,c=tdCands(slot);if(!c.length){delete td.p[sl
   pool=goalPool(slot,pool,td.n[slot]||0);
   td.p[slot]=slot==="story"?{c:pool[0].c,i:pool[0].i,id:stepId(pool[0].x)}:pool[hash(td.day+slot+(td.n[slot]||0))%pool.length];}
 /* the weekly boss comes from the account's boss tier (the closest tier below when that tier has none); the same all week */
-function WK(){const k=weekKey();if(!isObj(S.wk)||S.wk.id!==k||!WBOSS[S.wk.boss]){const wi=Math.floor(new Date(k).getTime()/6048e5);let T=acctTier(),pool=[];
+function WK(){const k=weekKey();if(!isObj(S.wk)||S.wk.id!==k||!WBOSS[S.wk.boss]){recUpd();const wi=Math.floor(new Date(k).getTime()/6048e5);let T=acctTier(),pool=[];
     for(;T>=1&&!pool.length;T--)pool=WBOSS.map((w,i)=>w[4]===T?i:-1).filter(i=>i>=0);if(!pool.length)pool=WBOSS.map((w,i)=>i);
-    S.wk={id:k,boss:pool[wi%pool.length],dmg:0,dead:false};}return S.wk;}
+    S.wk={id:k,boss:pool[wi%pool.length],dmg:0,dead:false};recUpd();}return S.wk;}
 /* is a stored board entry still something the Log knows? (data changes can rename or remove things) */
 function tdValid(k,p){
   if((k==="story"||k==="quest")&&logGoal().noq&&!(S.td&&S.td.done&&S.td.done[k]))return false;
@@ -3535,6 +3552,7 @@ function tdSync(opt){
   if(qm){if(r1.i>g.rkSeen){g.rkSeen=r1.i;ch=true;}}
   else if(r1.i>g.rkSeen&&ch){fx("rank",r1.cur[0],r1.cur[2]);g.rkSeen=r1.i;}
   const keep=Object.keys(g.hist).sort().slice(-30);if(keep.length<Object.keys(g.hist).length)g.hist=Object.fromEntries(keep.map(k=>[k,g.hist[k]]));
+  if(recUpd())ch=true;
   if(ch)save();
 }
 const shieldSVG=(c,n,size)=>`<span class="rkshield${size?" big":""}" role="img" aria-label="Rank ${n}">${oi(RKI[n-1],"px")}</span>`;
@@ -3636,7 +3654,7 @@ function todayTab(){
       <div><h3>${f.link?`<a href="${f.link}" target="_blank" rel="noopener">${esc(f.title)}</a>`:esc(f.title)}</h3>${f.sub?`<p>${esc(f.sub)}</p>`:""}<p class="tdmeta"><span>${esc(f.meta)}</span>${f.extra?`<span>${esc(f.extra)}</span>`:""}${!d&&goalWants(k,td.p[k])?`<span class="tag goal">Goal</span>`:""}${miss.length?`<span class="tag no">Needs ${esc(miss.join(", "))}</span>`:""}</p></div></div>
       <footer>${f.guide?`<button class="btn" data-guide="${f.guide}">Open guide</button>`:""}${k==="farm"?`<button class="btn" data-tab="farm">Open Farming</button>`:""}${!d&&["quest","skill","diary","wild","bounty"].includes(k)?(tdAlts(k).length?`<button class="btn" data-tdrr="${k}" ${td.rr?"":"disabled"}>Reroll</button>`:`<button class="btn" disabled>No other option</button>`):""}${d?`<span class="tdstamp">Done</span>`:""}</footer></article>`;}).join("")+`</div>`;
   /* lifetime strip */
-  h+=`<div class="tdstats">${[["tasks done",g.tasks],["boards cleared",g.boards],["best streak",g.best||0],["points on your best day",g.bestDay||0],["bosses beaten",g.kills]].map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}</div>`;
+  h+=`<div class="tdstats">${[["tasks done",g.tasks],["boards cleared",g.boards],["best streak",g.best||0],["points on your best day",g.bestDay||0],["bosses beaten",g.kills]].map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}</div>`+recapBtn();
   /* trophy shelf */
   const got=ACH.filter(a=>{const u=achOf(g.ach[a[0]]);return u&&u.src!=="data";}).length,dat=ACH.filter(a=>{const u=achOf(g.ach[a[0]]);return u&&u.src==="data";}).length;
   h+=sec(`🏅 Trophy shelf <span class="count">${got} earned${dat?`, ${dat} already reached from your data`:""} · ${ACH.length} in all</span>`,null,`<div class="trophies" tabindex="0" role="region" aria-label="Trophy shelf">${ACH.map(a=>{const u=achOf(g.ach[a[0]]),[c,t]=a[4]();return `<div class="trophy ${u?"got":""}"><div class="medal">${u?a[1]:"?"}</div><div><b>${esc(a[2])}</b><span>${esc(a[3])}</span>${u?(u.src==="data"?`<small>Already reached (from your data)</small>`:`<small>Unlocked ${parseDay(u.d).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</small>`):`<div class="tbar"><i style="width:${Math.min(100,c/t*100)}%"></i></div><small>${Math.min(c,t).toLocaleString()} of ${t.toLocaleString()}</small>`}</div></div>`;}).join("")}</div>`);
@@ -3843,6 +3861,7 @@ function merge(L0,R){const lt=GH.dirtyAt||0,rt=R.mod||0,newer=lt>rt?L0:R,M=Objec
   M.lv={};new Set([...Object.keys(L0.lv||{}),...Object.keys(R.lv||{})]).forEach(k=>{M.lv[k]=Math.max(L0.lv[k]||0,R.lv[k]||0);});
   const gp=o=>(isObj(o.g)&&+o.g.pts)||0,gs=gp(L0)>gp(R)?L0:gp(R)>gp(L0)?R:newer;
   ["g","td","wk"].forEach(k=>{if(gs[k]!==undefined)M[k]=gs[k];else delete M[k];});
+  M.wr=wrMerge(L0.wr,R.wr);if(!Object.keys(M.wr).length)delete M.wr;
   const tr=(...xs)=>{const o={};xs.forEach(x=>{if(isObj(x))for(const k in x)if(x[k]===true)o[k]=true;});return o;};
   M.dc=tr(L0.day===today?L0.dc:null,R.day===today?R.dc:null);M.day=today;M.wc=tr(L0.wc,R.wc);
   {const at=tr(L0.at,R.at);for(const k in at)if(!M.c[k]||(L0.c[k]&&!(L0.at||{})[k])||(R.c&&R.c[k]&&!(R.at||{})[k]))delete at[k];if(Object.keys(at).length)M.at=at;else delete M.at;
@@ -4347,6 +4366,78 @@ setTimeout(autoSync,2500);
 /* . */
 /* . */
 /* @slot recap-js */
+/* ---- weekly recap: S.wr = {weekId: record}, the last 8 weeks. record: a=[tasks,points,boards at week start], t,p,b = this week's, bi boss index, dmg, dead, st streak, l0/l1 total level at start/end (0 = unknown), pe points at end ---- */
+function wrClean(w){const o={};if(!isObj(w))return o;const num=x=>typeof x==="number"&&isFinite(x)&&x>=0?Math.floor(x):0;
+  Object.keys(w).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-8).forEach(k=>{const r=w[k];if(!isObj(r))return;
+    o[k]={a:[0,1,2].map(i=>num(Array.isArray(r.a)?r.a[i]:0)),t:num(r.t),p:num(r.p),b:num(r.b),bi:num(r.bi),dmg:num(r.dmg),dead:r.dead===true,st:num(r.st),l0:num(r.l0),l1:num(r.l1),pe:num(r.pe)};});
+  return o;}
+function wrMerge(a,b){const o=Object.assign({},wrClean(a));const B=wrClean(b);for(const k in B)if(!o[k]||B[k].t+B[k].p>o[k].t+o[k].p)o[k]=B[k];return wrClean(o);}
+const wrLv=()=>{try{return Object.keys(SK).some(k=>lvUnk(k))?0:totLv();}catch(e){return 0;}};
+/* keep the current week's record in step with G() and WK(); returns true when something changed */
+function recUpd(){const wk=S.wk;if(!isObj(wk)||typeof wk.id!=="string")return false;const g=G();if(!isObj(S.wr))S.wr={};
+  let r=S.wr[wk.id],ch=false;if(!r){const l=wrLv();r=S.wr[wk.id]={a:[g.tasks,g.pts,g.boards],t:0,p:0,b:0,bi:wk.boss,dmg:wk.dmg,dead:!!wk.dead,st:g.streak,l0:l,l1:l,pe:g.pts};ch=true;}
+  const n={t:Math.max(0,g.tasks-r.a[0]),p:Math.max(0,g.pts-r.a[1]),b:Math.max(0,g.boards-r.a[2]),bi:wk.boss,dmg:wk.dmg,dead:!!wk.dead,st:g.streak,l1:wrLv(),pe:g.pts};
+  for(const k in n)if(r[k]!==n[k]){r[k]=n[k];ch=true;}
+  const ks=Object.keys(S.wr).sort();if(ks.length>8){ks.slice(0,ks.length-8).forEach(k=>delete S.wr[k]);ch=true;}
+  return ch;}
+const rcRange=id=>{const s=parseDay(id),e=new Date(s);e.setDate(s.getDate()+6);const m=d=>d.toLocaleDateString("en-GB",{month:"short"});
+  return s.getMonth()===e.getMonth()?`${s.getDate()} to ${e.getDate()} ${m(e)}`:`${s.getDate()} ${m(s)} to ${e.getDate()} ${m(e)}`;};
+/* the latest finished week with activity, or null */
+function recapPick(){const wr=wrClean(S.wr),cur=weekKey();const id=Object.keys(wr).sort().reverse().find(k=>k<cur&&(wr[k].t>0||wr[k].p>0));return id?id:null;}
+function recapData(id){const r=wrClean(S.wr)[id];if(!r)return null;const B=WBOSS[r.bi]||WBOSS[0],ri=RANKS.reduce((a,x,i)=>r.pe>=x[1]?i:a,0);
+  return {id,name:(S.rsn||"").trim()||"Adventurer",range:rcRange(id),t:r.t,p:r.p,b:r.b,boss:B[0],bossIcon:WBI[B[0]]||"",dead:r.dead,left:Math.max(0,B[3]-r.dmg),max:B[3],st:r.st,lv:r.l0>0&&r.l1>r.l0?r.l1-r.l0:0,ri,rank:RANKS[ri][0]};}
+const rcBoss=d=>d.dead?"Defeated":`${d.left} of ${d.max} HP left`;
+function recapText(d){return [`${d.name}: week of ${d.range}`,`Tasks done: ${d.t}`,`Points: ${d.p}`,d.b?`Boards cleared: ${d.b}`:"",`Boss: ${d.boss}, ${rcBoss(d).toLowerCase()}`,d.st?`Streak: ${d.st} day${d.st===1?"":"s"}`:"",d.lv?`Levels gained: +${d.lv}`:"",`Rank: ${d.rank}`].filter(Boolean).join("\n");}
+function recapCard(d){return `<div class="rccard"><p class="rckick">Weekly recap</p><h2 id="rcT">${esc(d.name)}</h2><p class="rcdates">${esc(d.range)}</p>
+  <div class="rcrank">${shieldSVG(0,d.ri+1,1)}<span>${esc(d.rank)} rank</span></div>
+  <div class="rcnums"><div><b>${d.t}</b><span>tasks done</span></div><div><b>${d.p}</b><span>points</span></div></div>
+  <div class="rcboss">${d.bossIcon?oi(d.bossIcon):""}<div><span>Weekly boss</span><b>${esc(d.boss)}</b><em>${d.dead?"Defeated":esc(rcBoss(d))}</em></div></div>
+  <ul class="rcmore">${d.b?`<li>${d.b} board${d.b===1?"":"s"} cleared</li>`:""}${d.st?`<li>${d.st}-day streak</li>`:""}${d.lv?`<li>+${d.lv} level${d.lv===1?"":"s"} gained</li>`:""}</ul></div>`;}
+let RC_FROM=null;
+function openRecap(id){const d=recapData(id||recapPick());if(!d)return;let dl=document.getElementById("rc");
+  if(!dl){dl=document.createElement("dialog");dl.id="rc";dl.setAttribute("aria-labelledby","rcT");document.body.appendChild(dl);
+    dl.addEventListener("click",e=>{if(e.target===dl||e.target.closest("[data-rcclose]"))dl.close();});
+    dl.addEventListener("close",()=>{const f=RC_FROM;RC_FROM=null;if(f&&f.isConnected)f.focus({preventScroll:true});});}
+  RC_FROM=document.activeElement;dl.dataset.id=d.id;
+  dl.innerHTML=`<div class="rcbody">${recapCard(d)}<div class="rcact"><button class="btn on" data-rcshare="1">Share</button><button class="btn" data-rccopy="1">Copy as text</button><button class="btn" data-rcclose="1">Close</button></div><p class="rcmsg" role="status" aria-live="polite"></p></div>`;
+  if(!dl.open)dl.showModal();const b=dl.querySelector("[data-rcshare]");if(b)b.focus();}
+const rcMsg=t=>{const m=document.querySelector("#rc .rcmsg");if(m)m.textContent=t;};
+const rcImg=n=>new Promise(res=>{if(!OI[n])return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src="data:image/png;base64,"+OI[n];});
+async function recapCanvas(d){const cs=getComputedStyle(document.documentElement),DF=cs.getPropertyValue("--display").trim()||"Georgia,serif",BF=cs.getPropertyValue("--body").trim()||"sans-serif",Y=cs.getPropertyValue("--rs-yellow").trim()||"#ffff00";
+  try{await Promise.all(['700 64px "Fraunces"','600 40px "Figtree"'].map(f=>document.fonts.load(f)));await document.fonts.ready;}catch(e){}
+  const [sh,bi]=await Promise.all([rcImg(RKI[d.ri]),rcImg(d.bossIcon)]);
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");x.imageSmoothingEnabled=false;
+  const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,"#3a342b");g.addColorStop(1,"#211d18");x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  x.strokeStyle="#000";x.lineWidth=12;x.strokeRect(6,6,1068,1338);x.strokeStyle="#6b5d44";x.lineWidth=4;x.strokeRect(26,26,1028,1298);
+  x.textAlign="center";x.textBaseline="alphabetic";const T=(s,px,y,col,fam,xx,w)=>{x.font=`${w||600} ${px}px ${fam||DF}`;x.fillStyle=col;x.fillText(s,xx||540,y);};
+  T("WEEKLY RECAP",34,110,"#e9ba54",BF);T(d.name,76,200,Y);T(d.range,40,258,"#f3e8c8",BF);
+  if(sh)x.drawImage(sh,412,300,256,256);
+  T(d.rank+" rank",40,610,"#f3e8c8",BF);
+  T(String(d.t),150,820,Y,DF,320);T("tasks done",38,876,"#d9cdaa",BF,320);T(String(d.p),150,820,Y,DF,760);T("points",38,876,"#d9cdaa",BF,760);
+  x.fillStyle="#6b5d44";x.fillRect(100,930,880,4);
+  if(bi)x.drawImage(bi,130,980,128,128);
+  x.textAlign="left";T("WEEKLY BOSS",30,1010,"#e9ba54",BF,290);T(d.boss,52,1070,"#f3e8c8",DF,290);T(rcBoss(d),40,1120,d.dead?"#7fe08a":"#d9cdaa",BF,290);
+  const more=[d.b?`${d.b} board${d.b===1?"":"s"} cleared`:"",d.st?`${d.st}-day streak`:"",d.lv?`+${d.lv} level${d.lv===1?"":"s"} gained`:""].filter(Boolean);
+  x.textAlign="center";more.forEach((s,i)=>T(s,38,1178+i*46,"#f3e8c8",BF));
+  T("OSRS Adventure Log",28,1324,"#a89c7e",BF);return c;}
+async function recapShare(){const dl=document.getElementById("rc"),d=recapData(dl&&dl.dataset.id);if(!d)return;rcMsg("Drawing the card...");
+  try{const c=await recapCanvas(d);window.__rcCanvas=c;const blob=await new Promise(r=>c.toBlob(r,"image/png"));if(!blob){rcMsg("Could not draw the card.");return;}
+    const file=new File([blob],`recap-${d.id}.png`,{type:"image/png"});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:`${d.name}: week of ${d.range}`});rcMsg("Shared.");}catch(e){rcMsg(e&&e.name==="AbortError"?"":"Sharing failed. Try Copy as text.");}return;}
+    const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);rcMsg("Saved the card as a PNG.");
+  }catch(e){rcMsg("Could not draw the card.");}}
+async function recapCopy(){const dl=document.getElementById("rc"),d=recapData(dl&&dl.dataset.id);if(!d)return;const t=recapText(d);let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true;}catch(e){try{const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("aria-hidden","true");ta.style.cssText="position:fixed;opacity:0;top:0";document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove();}catch(_){}}
+  rcMsg(ok?"Copied.":"Could not copy. Select the card text by hand.");}
+const recapBtn=()=>{const id=recapPick();if(!id)return "";return `<p class="rclink"><button class="btn" data-rcopen="1">${id===(wrKeyPrev())?"Last week's recap":"Latest weekly recap"}</button></p>`;};
+const wrKeyPrev=()=>{const d=parseDay(weekKey());d.setDate(d.getDate()-7);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+document.addEventListener("click",e=>{if(e.target.closest("[data-rcopen]"))openRecap();else if(e.target.closest("[data-rcshare]"))recapShare();else if(e.target.closest("[data-rccopy]"))recapCopy();});
+/* once per week, on the first open after the week rolled over; never during setup */
+function recapAuto(){try{if(S._bad||!S.rsn||document.querySelector("dialog[open]"))return;WK();let ch=recUpd();const id=recapPick(),g=G();
+    if(id&&g.flags.rcSeen!==id&&id>=wrKeyPrevN(2)){g.flags.rcSeen=id;ch=true;openRecap(id);}
+    if(ch)save();}catch(e){}}
+const wrKeyPrevN=n=>{const d=parseDay(weekKey());d.setDate(d.getDate()-7*n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+setTimeout(recapAuto,400);
 /* . */
 /* . */
 /* @slot friends-js */
