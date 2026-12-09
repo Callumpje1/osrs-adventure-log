@@ -487,6 +487,8 @@ dialog#ask::backdrop{background:#0b0906e6}
 .ob .res{border-radius:4px;border-left:4px solid currentColor}
 .ob .res.warn{background:var(--amber-bg);color:var(--ink);border-left-color:var(--amber);font-size:16px;line-height:1.5}
 .ob .obhelp ol{margin:8px 0;padding-left:22px}.ob .obhelp li{margin:4px 0;font-size:16px}.ob .obhelp a{color:inherit;font-weight:600;text-decoration:underline}
+.obmile{border:1px solid var(--dim);border-radius:6px;padding:10px 14px 12px;margin:0 0 14px}.obmile legend{font-family:var(--display);font-size:19px;padding:0 6px}.obmile p{font-size:15px;margin:0 0 6px}
+.obmile label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}.obmile input{width:22px;height:22px;flex:none;accent-color:var(--green)}
 .ways.helped{grid-template-columns:minmax(0,1fr)}.ways.helped .w-paste{order:-2}.ways.helped .w-auto{display:none}
 .ways .w-auto{order:-3;grid-column:1/-1}
 .obledger{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 14px!important;padding:10px 0;border-top:1px solid var(--paper-edge);border-bottom:1px solid var(--paper-edge)}
@@ -999,6 +1001,11 @@ Vale Totems|0|Children of the Sun, Fletching 20|Start: Ranulph in north-west Aub
 /* Quests the first account had already finished; older saves get these ticked once. */
 const LEGACY=["Cook's Assistant", "Sheep Shearer", "The Restless Ghost", "Rune Mysteries", "Romeo & Juliet", "Imp Catcher", "Doric's Quest", "Ernest the Chicken", "Vampyre Slayer", "Demon Slayer", "Goblin Diplomacy", "Pirate's Treasure", "X Marks the Spot", "Misthalin Mystery", "Learning the Ropes", "Black Knights' Fortress", "Dragon Slayer I", "Druidic Ritual", "Priest in Peril", "Waterfall Quest", "Witch's House", "Tree Gnome Village", "Fight Arena", "The Grand Tree", "Plague City", "Biohazard", "Dwarf Cannon", "Gertrude's Cat", "Death Plateau", "Murder Mystery", "Merlin's Crystal", "Holy Grail", "Lost City", "Nature Spirit", "Fairytale I - Growing Pains", "Jungle Potion", "Shilo Village", "The Dig Site", "Bone Voyage", "The Tourist Trap", "Big Chompy Bird Hunting", "Underground Pass", "Monkey Madness I", "The Fremennik Trials", "The Fremennik Isles", "The Golem", "Shadow of the Storm", "Animal Magnetism", "One Small Favour", "King's Ransom", "A Porcine of Interest", "Daddy's Home", "Children of the Sun", "Twilight's Promise", "Perilous Moons", "RFD: Another Cook's Quest", "RFD: Wartface & Bentnoze", "RFD: Pirate Pete", "RFD: Lumbridge Guide"];
 const QN=Object.fromEntries(QUESTS.map(q=>[q.n,q]));
+/* every quest a quest needs, directly or further back */
+const reqQuests=req=>{let r=req||"";const out=[];for(const n of QUESTS.map(q=>q.n).sort((a,b)=>b.length-a.length)){if(r.includes(n)){out.push(n);r=r.split(n).join("");}}return out;};
+function questClosure(n,seen){seen=seen||new Set();if(seen.has(n)||!QN[n])return seen;seen.add(n);reqQuests(QN[n].req).forEach(x=>questClosure(x,seen));return seen;}
+/* big quests a player knows they have done; ticking one ticks everything it requires */
+const MILE=[["RFD: Culinaromancer","Recipe for Disaster (I have Barrows gloves)"],["Dragon Slayer II","Dragon Slayer II"],["Monkey Madness II","Monkey Madness II"],["Desert Treasure I","Desert Treasure I (Ancient Magicks)"],["Lunar Diplomacy","Lunar Diplomacy (Lunar spells)"],["Legends' Quest","Legends' Quest"],["Sins of the Father","Sins of the Father"],["Song of the Elves","Song of the Elves (Prifddinas)"],["Bone Voyage","Bone Voyage (Fossil Island)"],["Animal Magnetism","Animal Magnetism (Ava's device)"]].filter(m=>QN[m[0]]);
 const QNAMES=QUESTS.map(q=>q.n).sort((a,b)=>b.length-a.length);
 /* real quests (miniquests give no quest points and stay out of the quest counts and picks) */
 const QREAL=QUESTS.filter(q=>!q.mini),QMINI=QUESTS.filter(q=>q.mini);
@@ -2126,6 +2133,7 @@ const XP=(()=>{const a=[0,0];let p=0;for(let l=1;l<99;l++){p+=Math.floor(l+300*M
 /* the next big goal for this account: first match wins */
 const MAXTOT=()=>Object.keys(SK).length*99;
 function logGoal(){const q=qpNow();
+  if(!QREAL.some(x=>on("q:"+x.n))&&Object.keys(SK).reduce((a,k)=>a+lvl(k),0)>=400)return {label:"Add your finished quests",now:0,target:1,noq:true,text:"The Log has no quests for this account yet. Tick them in the Quest book, or run setup again for the quick list."};
   if(!on("q:RFD: Culinaromancer"))return {label:"Barrows gloves",now:Math.min(q,175),target:175,text:q>=175?"175 quest points reached: finish Recipe for Disaster for Barrows gloves":`${q} / 175 quest points for Barrows gloves · ${175-q} to go`};
   if(!on("q:Dragon Slayer II"))return {label:"Dragon Slayer II",now:Math.min(q,200),target:200,text:q>=200?"200 quest points reached: Dragon Slayer II is next":`${q} / 200 quest points for Dragon Slayer II · ${200-q} to go`};
   const d=QREAL.filter(x=>on("q:"+x.n)).length,n=QREAL.length;
@@ -2330,7 +2338,9 @@ const womToHs=j=>{const d=j&&j.latestSnapshot&&j.latestSnapshot.data;if(!d||!d.s
   return {name:j.displayName,at:j.latestSnapshot.createdAt,skills:Object.entries(d.skills).map(([k,v])=>({name:k==="runecrafting"?"Runecraft":k,level:v&&v.level})),activities:Object.entries(d.bosses||{}).map(([k,v])=>({name:k,score:v&&v.kills}))};};
 /* One call that gathers everything reachable for a name: WikiSync (quests, diaries, combat tasks, levels) and the Hiscores (levels, boss kills). */
 async function fetchAccount(n){const out={ws:null,hs:null,nows:false,blocked:true};
-  try{const r=await fetch(wsUrl(n));out.blocked=false;if(r.ok)out.ws=await r.json();else{let x=null;try{x=await r.json();}catch(e){}if(x&&x.code==="NO_USER_DATA")out.nows=true;}}catch(e){}
+  /* On the hosted page, WikiSync data for listed players is fetched by the site itself (see players.txt in the repository) and kept beside the page, because WikiSync refuses requests from other websites. */
+  if(/^https?:$/.test(location.protocol)){try{const r=await fetch("data/"+n.trim().toLowerCase().replace(/[^a-z0-9]/g,"_")+".json?t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&j.quests&&norm(j.username||n)===norm(n)){out.ws=j;out.blocked=false;}}}catch(e){}}
+  if(!out.ws)try{const r=await fetch(wsUrl(n));out.blocked=false;if(r.ok)out.ws=await r.json();else{let x=null;try{x=await r.json();}catch(e){}if(x&&x.code==="NO_USER_DATA")out.nows=true;}}catch(e){}
   let j=null;
   try{const r=await fetch(womUrl(n),{method:"POST"});out.blocked=false;if(r.ok)j=await r.json();}catch(e){}
   if(!womToHs(j)){try{const r=await fetch(womUrl(n));out.blocked=false;if(r.ok)j=await r.json();}catch(e){}}
@@ -2345,7 +2355,7 @@ async function applyFetched(f){let r1=null,r2=null;
   if(f.hs){if(!f.ws)takeSnap("Before sync");r2=quiet(()=>applySync(f.hs));}
   if(!r1&&!r2)return null;
   const who=S.rsn||"this account";
-  const note=!f.ws?(f.nows?"WikiSync has no data for "+who+", so quests and diaries weren't loaded. Tick them by hand, or turn on the WikiSync plugin in RuneLite, log in once and load again.":"WikiSync couldn't be reached, so quests and diaries weren't loaded. Try again later.")+staleNote(f.hs):(!f.hs?"":staleNote(f.hs).trim());
+  const note=!f.ws?(f.nows?"WikiSync has no data for "+who+", so quests and diaries weren't loaded. Tick them by hand, or turn on the WikiSync plugin in RuneLite, log in once and load again.":"Quests and diaries can't be read from this page for "+who+" yet. Use the quick list in the next step, or paste your WikiSync data under Sync and backup.")+staleNote(f.hs):(!f.hs?"":staleNote(f.hs).trim());
   return {res:addRes(r1,r2),note};}
 const hsUrl=n=>"https://secure.runescape.com/m=hiscore_oldschool/index_lite.json?player="+encodeURIComponent(n);
 /* Applies WikiSync JSON (quests, levels, diaries) or Hiscores JSON (skills). Only adds ticks; never removes one. */
@@ -3191,7 +3201,7 @@ setInterval(()=>{if(dayCheck()){save();render(true);}},60000);
 let LASTTAB=null; /* design pass: the Today board is posted (animated) only when the tab is opened */
 /* the sentence under the scale bar */
 const goalUnit=g=>/quest cape/i.test(g.label)?"quests":/total/i.test(g.label)?"total level":"quest points";
-const goalLine=g=>g.done?"Nothing left to measure.":g.now>=g.target?g.text:`${g.now.toLocaleString("en-GB")} of ${g.target.toLocaleString("en-GB")} ${goalUnit(g)}, ${(g.target-g.now).toLocaleString("en-GB")} to go`;
+const goalLine=g=>g.noq?g.text:g.done?"Nothing left to measure.":g.now>=g.target?g.text:`${g.now.toLocaleString("en-GB")} of ${g.target.toLocaleString("en-GB")} ${goalUnit(g)}, ${(g.target-g.now).toLocaleString("en-GB")} to go`;
 /* B3-6: filters are per tab */
 const fltOf=t=>(S.flt&&typeof S.flt==="object"&&S.flt[t])||"all";
 /* B3-6: what has focus, so a re-render can put it back */
@@ -3443,6 +3453,8 @@ function obHTML(){
   if(OB.step===2){const g=obGuess(),had=Object.keys(S.c||{}).some(k=>k.startsWith("q:"))||Object.keys(S.lv||{}).length>0;return dots+`<h2>Where are you in the story?</h2>
     <p class="obledger"><span><b>${Object.keys(SK).reduce((a,k)=>a+lvl(k),0)}</b>total level</span><span><b>${cbLevel()}</b>combat</span><span><b>${qpNow()}</b>quest points</span></p>
     <p>${had?"Quests are ticked from your data.":"You skipped the data, so nothing is ticked yet. Pick the chapter you're on and everything before it is ticked."} The story also has steps the game can’t report, like unlocks, gear and bosses. Pick the first chapter you still have work in and everything before it is ticked as done. You can untick anything later.</p>
+    ${QREAL.some(x=>on("q:"+x.n))?"":`<fieldset class="obmile"><legend>Quests you have finished</legend><p>The Log has no quests for this account. Tick what you have done and the Log also ticks every quest it requires. Add the rest in the Quest book later.</p>
+     ${MILE.map((m,i)=>`<label><input type="checkbox" data-mile="${i}"> ${esc(m[1])}</label>`).join("")}<label><input type="checkbox" data-mile="all"> Quest cape: I have finished every quest</label></fieldset>`}
     <select id="obCh" aria-label="First chapter with work left">${CH.map((c,i)=>`<option value="${i}" ${i===g?"selected":""}>${esc(c.t)}</option>`).join("")}<option value="${CH.length}" ${g===CH.length?"selected":""}>I’ve done all of it</option></select>
     <div class="acts"><button class="btn on" data-ob="story">Continue</button><button class="skip" data-ob="back">Back</button></div>`;}
   return dots+`<div class="obhead"><span class="seal" aria-hidden="true"><b>${cbLevel()}</b><span>combat</span></span><div><h2>You’re set, ${esc(n)}</h2><p class="obsub">Everything adapts to your levels and ticks. Locked things show what you still need.</p></div></div>
@@ -3475,7 +3487,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-ob]"
     render(true);}
   else if(a==="next"){OB.msg="";OB.bad=false;OB.help="";OB.note="";OB.step=2;}
   else if(a==="back"){OB.msg="";OB.bad=false;OB.step=1;}
-  else if(a==="story"){const c=+d.querySelector("#obCh").value;quiet(()=>{for(let i=0;i<c&&i<CH.length;i++)CH[i].steps.forEach(x=>{if(!x.startsWith("Q:"))S.c[stepId(x)]=true;});});save();render(true);OB.step=3;}
+  else if(a==="story"){const c=+d.querySelector("#obCh").value;const ms=[...d.querySelectorAll("[data-mile]:checked")].map(x=>x.dataset.mile);
+    if(ms.length)quiet(()=>{const set=new Set();if(ms.includes("all"))QUESTS.forEach(q=>set.add(q.n));else ms.forEach(i=>{if(MILE[+i])questClosure(MILE[+i][0],set);});set.forEach(n=>{S.c["q:"+n]=true;});});
+    quiet(()=>{for(let i=0;i<c&&i<CH.length;i++)CH[i].steps.forEach(x=>{if(!x.startsWith("Q:"))S.c[stepId(x)]=true;});});save();render(true);OB.step=3;}
   else if(a==="done"){OB.step=0;OB.msg="";if(OB.fresh){delete S.td;delete S.g;delete S.wk;FX.length=0;OB.fresh=false;quiet(()=>{});}S.tab="today";save();d.close();render();return;}
   openOb();});
 document.addEventListener("click",e=>{if(e.target.closest("[data-obopen]")){OB.step=0;OB.msg="";OB.bad=false;OB.paste="";openOb();}});
