@@ -575,6 +575,9 @@ details.later>summary::-webkit-details-marker{display:none}
 details.later>summary::before{content:"";flex:none;width:0;height:0;border-left:6px solid var(--dim);border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform var(--dur-1) var(--ease-out)}
 details.later[open]>summary::before{transform:rotate(90deg)}
 details.later ul.cl li{background:none}
+details.later.how>summary{color:var(--ink)}
+.howb{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0 2px 12px}.howt{flex:1 1 280px;min-width:0}.howt p{margin:0 0 6px;font-size:15px;max-width:70ch}
+.howi{margin:0;flex:0 1 220px;min-width:0}.howi img{display:block;max-width:100%;max-height:220px;height:auto;border-radius:4px}.howi figcaption{font-size:14px;color:var(--dim);margin-top:4px}
 .endstate .btn{margin:12px 8px 0 0}
 .endstate b:first-child{margin:0 0 6px}
 .tag.chk{color:var(--amber);background:var(--amber-bg)}
@@ -2467,7 +2470,7 @@ function gStyleSec(style,title){const rows=[],all=[];
   const ids=[...new Set(GEAR_P.filter(t=>t.s===style).map(t=>t.id))];
   return sec(title,ids,table(["Slot","You have","Next upgrade","Status"],rows)+`<details class="later"><summary>Every tier, slot by slot (${GEAR_P.filter(t=>t.s===style).length})</summary>${all.join("")}</details>`,style==="melee");}
 function gearTab(){const leg=liveRows(GEAR_LEG);
-  return `<p class="note" data-gear-note>Tick what you own; the Log can't read your bank. Each slot shows the best item ticked and the next upgrade this account meets the requirements for.${noGE()?" Ironman account: every row shows where the item comes from.":""}</p>`+
+  return `<p class="note" data-gear-note>Tick what you own; the Log can't read your bank. Each slot shows the best item ticked and the next upgrade this account meets the requirements for.${noGE()?" Ironman account: every row shows where the item comes from.":""}</p>`+budSec()+
     GSTY.map(([s,t])=>gStyleSec(s,t)).join("")+
     sec("🗝️ Combat unlocks",[...new Set([...liveRows(GEAR_LEG).map(rowId),...GEAR_U.map(u=>u.id)])],`<p class="note">Prayers, capes, defenders and other things that are not one slot's upgrade.</p><ul class="cl">${leg.map(r=>{const [id,n,req]=r.split("|");return gLi({id,n,req},"Prayer unlock");}).join("")}${GEAR_U.map(u=>gLi(u,gSrc(u.src))).join("")}</ul>`,false)+
     earlierSec(GEAR_LEG)+`<p class="note">Tiers, requirements and sources from the OSRS wiki gear progression guides and equipment tables, read on 9 December 2026. Rows marked "see the wiki" had no requirement on the pages read.</p>`;}
@@ -3241,6 +3244,226 @@ const gIn=(g,r,L)=>L>=r[0]&&(g.cb?L<=r[1]:(L<r[1]||(r[1]===99&&L<=99)));
 function gNow(k){const g=GUIDE[k];if(!g)return [];const L=gLevel(k);return g.f.filter(r=>gIn(g,r,L)&&!missing(r[5]).length).sort((a,b)=>b[0]-a[0]);}
 function gAlt(k){const g=GUIDE[k];if(!g)return null;const L=lvl(k);return g.a.find(r=>L>=r[0]&&!missing(r[4]).length)||null;}
 /* an icon per skill and four groups, so the Skills tab reads by kind of skill */
+/* ===================== HOW TO DO EACH TRAINING METHOD =====================
+   Per skill: [start of the method's name in GUIDE, where, what you need, how, wiki page].
+   Text is from the wiki's training guides, read on 11 December 2026; a part the guide doesn't state is left empty, never guessed.
+   The wiki page is linked and, when online, its picture is shown (fetched from the wiki when a row is opened). */
+const HOW_LINE=["East side of the Grand Exchange, one tile from the bank. Varrock fountain also works, banking at Varrock west bank.","Logs and a tinderbox. Bringing the logs noted and unnoting them at the banker saves bank trips.","Light a log, step to a free tile and light the next one, about every 4 ticks. The easy way is a straight row, burning from east to west."];
+const HOW_POT="Buy the unfinished potion and the secondary, use one on the other, and bank after every inventory (about 2,500 potions an hour). An amulet of chemistry or an alchemist's amulet cuts the cost.";
+const HOW_FLETCH="Buy the parts on the Grand Exchange and use one stack on the other. No banking: everything stacks. About 3,000 actions an hour for arrows and darts; javelins make 15 per action.";
+const HOW_MELEE=[
+ ["Early quests","","None of the four has requirements.","Waterfall Quest gives 13,750 Attack and 13,750 Strength XP. Fight Arena gives 12,175 Attack XP and Tree Gnome Village 11,450; their bosses can be safespotted with Magic. Witch's House gives 6,325 Hitpoints XP: do it first for the extra Hitpoints.","Waterfall Quest"],
+ ["Gemstone Crab","Tlati Rainforest.","Children of the Sun.","Attack the crab and leave it. It has endless health and low Attack and Defence, so you need no food. It burrows every 10 minutes; two clicks get you back on it. The 16 players who dealt the most damage can mine gems from it.","Gemstone Crab"],
+ ["Scurrius","Varrock Sewers.","40 Prayer. Combat level 60 to 90 is the recommended range.","Fight it solo or in a group. The bone mace, from Scurrius' spine (a 1 in 33 drop), gives the best XP here. The fight teaches prayer switching and dodging.","Scurrius"],
+ ["Sulphur Naguas","Neypotzli.","Perilous Moons partly done, 48 Slayer, 43 Prayer for Protect from Melee, and 55 Attack for the glacial temotli or sulphur blades.","Use weapons that hit twice: naguas have negative flat armour. Restore prayer inside Neypotzli with moonlight potions. About 75k XP/hr at 60 Strength.","Sulphur Nagua"],
+ ["Maniacal monkeys","The north-west part of Ape Atoll.","Monkey Madness II partly done. A crystal or dragon halberd is recommended.","Stack the monkeys, keep Auto Retaliate on and use halberd special attacks. 200k+ XP/hr. A bonecrusher necklace can keep Protect from Melee up for longer.","Maniacal monkey"],
+ ["Nightmare Zone","North of Yanille, north-west of the bank.","At least 5 of the quests Nightmare Zone uses, and coins for the fee. Absorption potions for a normal rumble.","Start a rumble and click once every 20 minutes to stay in. Hard mode gives more points. Points buy overloads and absorptions.","Nightmare Zone"],
+ ["Gargoyles","Slayer Tower. It's a long way from a bank without a Slayer ring or the 61 and 81 Agility shortcuts.","75 Slayer, a rock hammer and Priest in Peril.","Good money (700k+ gp/hr) but clearly less XP per hour than the fastest path.","Gargoyle"]];
+const HOWTO={
+Attack:HOW_MELEE,Strength:HOW_MELEE,Defence:HOW_MELEE,Hitpoints:HOW_MELEE,
+Agility:[
+ ["Quests","","Low requirements, but all four involve some combat.","Together they give 19,700 XP and reach level 33. The Tourist Trap alone reaches 26.","The Tourist Trap"],
+ ["Brimhaven Agility Arena","Brimhaven Agility Arena. The floor spikes are just south-west of the entrance.","200 coins to enter, level 20 for the spikes, some food. Karamja gloves 2 or better add 10%.","Pay the fee, then cross the floor spikes back and forth. Tag the pillars when they're active.","Brimhaven Agility Arena"],
+ ["Wilderness Agility Course","Deep Wilderness. Break an Ice Plateau teleport tablet and run slightly south-east. The nearest bank is at the Mage Arena.","Level 52 to enter (a summer pie boosts from 47), a knife or Wilderness sword for the webs, stamina potions.","Do every obstacle in order for the lap bonus. If you fail the log balance, cross the stepping stones and try again. Watch for player killers.","Wilderness Agility Course"],
+ ["Prison of R","Prison of Ræun.","The Graveyard done. For the chest: 65 Thieving and a lockpick.","Follow the high-intensity path with quick, precise clicks; a lap takes about two minutes. Loot or skip the chest near the end. The loot trades to Volf Olafson for marks of grace.","Prison of Ræun"],
+ ["Hallowed Sepulchre","Hallowed Sepulchre.","Sins of the Father. Floor 3 at 72, floor 4 at 77, floor 5 at 87. Stamina potions.","Run each floor and time the traps. Looting coffins is optional. After 200 hallowed marks the Mysterious Stranger gives you a private instance where the traps always move the same way.","Hallowed Sepulchre"],
+ ["Rooftop courses","Draynor from 1, Al Kharid 20, Varrock 30, Canifis 40, Falador 50, Seers' Village 60, Pollnivneach 70, Rellekka 80, Ardougne 90.","","Run laps at your own pace and pick up marks of grace: they vanish after 10 minutes.","Rooftop Agility Courses"],
+ ["Agility Pyramid","","","Reach the top for a pyramid top and sell it to Simon Templeton for 10,000 coins. About 13 laps an hour at 30 to 50, and 26 or more from 70.","Agility Pyramid"],
+ ["Colossal Wyrm","Varlamore.","50 for the basic route, 62 for the advanced one.","The basic route gives up to 31k XP/hr. The advanced one gives up to 42k with 6 clicks a lap.","Colossal Wyrm Agility Course"],
+ ["Prifddinas course","Prifddinas.","75 Agility and Song of the Elves.","A low-click course. Run through the portals that appear to collect crystal shards.","Prifddinas Agility Course"]],
+Mining:[
+ ["Quests","","","The six quests give 27,525 XP and reach level 37.","Doric's Quest"],
+ ["Copper or tin","Anywhere. The wiki suggests Lumbridge Swamp as the easiest.","Any pickaxe.","Mine and drop the ore.","Copper rocks"],
+ ["Iron at a three-rock spot","A tile with three iron rocks around it, for example in the Legends' Guild mine, the Al Kharid mine or the Lovakengj mine.","Any pickaxe.","Stand in the middle, mine the three rocks in turn and drop the ore while they respawn.","Iron rocks"],
+ ["3-tick granite","The Bandit Camp Quarry (bring desert heat protection), or the Cape Conch mine (Troubled Tortugans partly done), which is the better one.","A pickaxe, swamp tar and a clean herb.","Use the tar on the herb to start the 3-tick cycle, mine granite moving between four rocks, and drop it as you go.","Granite rocks"],
+ ["Motherlode Mine","Motherlode Mine. A skills necklace to the Mining Guild puts you a short run from the entrance.","Level 30 and a pickaxe.","Mine ore veins, put the pay-dirt in the hopper, and when the sack is full, empty it and bank the ore.","Motherlode Mine"],
+ ["Gem rocks","The underground part of the Shilo Village mine. A bank deposit box is next to it.","Medium Karamja Diary. A charged amulet of glory gives the best rates; a gem bag helps.","Mine the gem rocks. Without tick manipulation the wiki rates this mostly for ironmen who need opals, jades and red topazes.","Gem rocks"],
+ ["Calcified rocks","Cam Torum mine.","Perilous Moons started.","Mine the calcified rocks; a rock lasts about 70 seconds. Rocks that ooze water give better success.","Calcified rocks"],
+ ["Crashed stars","Stars land at fixed spots around the world. Skip the Wilderness ones.","Any pickaxe.","Mine the star and click again each time it shrinks; one star lasts 42 to 63 minutes. Hop worlds to find the next. A telescope in your house's study helps you find them.","Shooting Stars"]],
+Fishing:[
+ ["Quests","","","Sea Slug, Fishing Contest and Freeing Pirate Pete give 10,612 XP (level 27); Sea Slug alone goes from 1 to 24. Tai Bwo Wannai Trio and The Fremennik Trials add 7,812 XP (level 33).","Sea Slug"],
+ ["3-tick fly fishing","Shilo Village (needs the quest; the best spot if you bank), or south-east of Prifddinas' southern gate (Regicide partly done).","A fly fishing rod, feathers, a clean herb and swamp tar.","Use the herb on the tar, then click the fishing spot: timed right, you catch every 3 ticks. Drop the fish between catches.","Fly fishing rod"],
+ ["Drift net fishing","Underwater at Fossil Island. Talk to Ceto to enter the northern area.","47 Fishing, 44 Hunter and Bone Voyage. Drift nets, a fishbowl helmet, diving apparatus and flippers. Entry is 200 numulites a day, or 20,000 once.","Set nets on the two anchors, click each fish shoal once to chase it into a net, and reset the nets after 10 shoals. Annette stores nets for you.","Drift net fishing"],
+ ["3-tick barbarian fishing","The pond next to Otto's Grotto. Take a games necklace to Barbarian Assault and run south-west.","A barbarian rod (from Otto), feathers or other bait. 30 Agility and Strength for leaping salmon, 45 for sturgeon. A herb and swamp tar for the 3-tick cycle.","Start the 3-tick cycle and shift-drop the fish between catches. Or cut them with a knife and eat the roe.","Barbarian rod"],
+ ["2-tick harpooning","The shore west of the Port Piscarilius bank.","A harpoon (crystal is best), a shortbow with no ammo, and Auto Retaliate on.","Lure two rats so they hit you on alternate ticks, then click the fishing spot on the tick a hitsplat appears.","Port Piscarilius"],
+ ["Leechfin fishing","Vampyrium, through the blood portal at Castle Drakan. The spots are just below the Ruined Village.","78 Fishing (72 with a super fishing potion), The Blood Moon Rises and a big fishing net.","Click the spot, then angle your net at each leechfin by clicking one of the three tiles in front of you. Drop the fish between waves.","Leechfin"],
+ ["Tempoross","","","Fight Tempoross on a mass world or start it solo. Leaving the harpoonfish raw gives more Fishing XP; cooking them gives more points and loot.","Tempoross"],
+ ["Cave eels","The cave eel spot in the Dorgesh-Kaan South Dungeon. Fairy ring AJQ takes you back to it.","Death to the Dorgeshuun. A fish barrel helps.","The spot never moves, so a trip is about 6 minutes of waiting. Teleport to a bank, then come back by fairy ring AJQ.","Raw cave eel"],
+ ["Aerial fishing","The island in the middle of Lake Molch. Fairy ring DJR, run south-west and take the boat.","43 Fishing and 35 Hunter. King worms or fish offcuts as bait.","Fish with the cormorant, using king worms or fish offcuts.","Aerial fishing"],
+ ["Monkfish","Piscatoris Fishing Colony.","Swan Song and a small fishing net.","Net the monkfish spots. Dropping the fish gives slightly more XP per hour than banking.","Raw monkfish"]],
+Cooking:[
+ ["Fish in order","A range or fire next to a bank. Rogues' Den and the Myths' Guild have one right beside the banker.","Raw fish for your level. Expect a lot of burns at low levels, so buy extra.","Cook an inventory, bank, repeat.","Raw trout"],
+ ["1-tick karambwan","A fire or range right next to a bank: Rogues' Den (under the Burthorpe pub), the Myths' Guild, or inner Mor Ul Rek.","Tai Bwo Wannai Trio. Raw karambwan: buy them, or fish them just north of fairy ring DKP on Karamja with a karambwan vessel and raw karambwanji (65 Fishing). Karambwanji are netted north-east of fairy ring CKR.","Hold 1 or space and keep using a raw karambwan on the fire as fast as you can: each one cooks in a single tick. Bank and repeat. It takes accurate clicking.","Raw karambwan"],
+ ["Jugs of wine","Next to any bank.","Grapes and jugs of water.","Use grapes on a jug of water. After 14 wines, bank them, then wait 12 seconds without making any so they ferment (200 XP each). Below 68 some go bad and give no XP.","Jug of wine"],
+ ["Karambwan without tick manipulation","Hosidius kitchen, south-east of the Mess Hall, about 6 tiles from the bank.","Tai Bwo Wannai Trio, and the easy Kourend & Kebos Diary to use the kitchen. Raw karambwan: buy them, or fish them just north of fairy ring DKP on Karamja with a karambwan vessel and raw karambwanji (65 Fishing).","Cook on the kitchen range, bank, repeat. This is the best spot up to 96; after that a fire beside a bank is better.","Cooked karambwan"],
+ ["Bake Pie","Anywhere, next to a bank.","Lunar Diplomacy, 65 Magic, uncooked pies, and water and fire runes (a steam battlestaff covers both).","Fill your inventory with 27 pies and cast Bake Pie. It cooks one pie every 3 ticks and never burns.","Bake Pie"],
+ ["Anglerfish","Hosidius kitchen from 84 to 93, then the fire in Rogues' Den, one step from the banker.","Raw anglerfish, cooking gauntlets, and the easy Kourend & Kebos Diary for the kitchen.","Cook an inventory, bank, repeat.","Raw anglerfish"]],
+Firemaking:[
+ ["Normal logs",...HOW_LINE,"Logs"],["Willow logs",...HOW_LINE,"Willow logs"],["Teak logs",...HOW_LINE,"Teak logs"],["Arctic pine logs",...HOW_LINE,"Arctic pine logs"],["Maple logs",...HOW_LINE,"Maple logs"],["Mahogany logs",...HOW_LINE,"Mahogany logs"],["Yew logs",...HOW_LINE,"Yew logs"],["Magic logs",...HOW_LINE,"Magic logs"],["Redwood logs",...HOW_LINE,"Redwood logs"],
+ ["Wintertodt","Wintertodt. Worlds 307, 309, 311, 389 and 402 have the fastest games.","50 Firemaking. The pyromancer outfit adds 2.5% XP.","Light a brazier at the start, chop bruma roots until your inventory is full, burn them in the brazier, and relight it when it goes out.","Wintertodt"],
+ ["Forester's campfire","Right beside a bank: the Grand Exchange, Rogues' Den or the Crafting Guild.","Logs and a tinderbox.","Light a campfire by the bank and add an inventory of logs (about 150 seconds). Left to add logs by itself it burns about 665 an hour; tended by hand, up to 975.","Forester's Campfire"]],
+Woodcutting:[
+ ["Quests","","","The four give 9,000 XP and reach level 26.","Monk's Friend"],
+ ["Regular trees","Anywhere with a bank nearby.","Any axe.","Cut and drop. About 97 logs reach level 15.","Tree"],
+ ["Oak trees","By Hosidius bank, south of Seers' Village bank, outside the Castle Wars lobby, or east of Draynor bank.","Any axe.","Cut and drop. About 534 logs reach level 35.","Oak tree"],
+ ["Teaks with","1.5-tick: teaks you planted in the Fossil Island hardwood patches. 2-tick: Ape Atoll, Isle of Souls or Prifddinas.","Your best felling axe and forester's rations. For 2-tick: a shortbow or similar and Auto Retaliate.","1.5-tick: step between two tiles on a 3-tick cycle and click the teaks. 2-tick: get two birds or rabbits to attack you and click the teak on each hitsplat. Up to 255k XP/hr at 99.","Teak tree"],
+ ["Teaks without","South of Civitas illa Fortis, north Isle of Souls, north-east Prifddinas, or Ape Atoll. The Hardwood Grove costs 100 trading sticks.","Any axe.","Cut and drop. 34k XP/hr at 35, rising to 93k. Forestry events add about 20k.","Teak tree"],
+ ["Sulliusceps","Tar Swamp, south-west Fossil Island. World 321 is the usual one.","Bone Voyage and antipoison.","Only one sulliuscep can be chopped at a time. Chop it, then move to the next one in the fixed cycle.","Sulliuscep"],
+ ["Bloodwood","Vampyrium: the Apsul Hunting Ground, or south of the Ruined Village.","The Blood Moon Rises and a dragon felling axe or better.","You fill buckets with bloodwood sap, working three trees at a time. The bucket dealer hands out free buckets.","Bloodwood tree"],
+ ["Blisterwood","The blisterwood tree in Darkmeyer, with a bank nearby.","Sins of the Father partly done, and level 62.","Click the tree. About 1 time in 10 you stop, with a sound; click again.","Blisterwood tree"],
+ ["Forestry events","Yews at Seers' Village church, the Woodcutting Guild, the south-east Prifddinas bank, or Mistrock south of Aldarin. Forestry worlds: 388, 444, 487, 510.","Any axe.","Cut yews and join the forestry events as they appear. About 80k to 90k XP/hr at 99.","Forestry"],
+ ["Redwoods","Woodcutting Guild, with a bank chest nearby.","","Cut and drop. About 55k to 65k XP/hr with a dragon axe.","Redwood tree"]],
+Herblore:[
+ ["Quests","","","Druidic Ritual gives 250 XP, Jungle Potion 775, Recruitment Drive 1,000 and The Dig Site 2,000. Druidic Ritual unlocks the skill.","Druidic Ritual"],
+ ["Attack potions","Next to any bank.","Guam potion (unf) and eye of newt.",HOW_POT,"Attack potion"],
+ ["Antipoison","Next to any bank.","Marrentill potion (unf) and unicorn horn dust.",HOW_POT,"Antipoison"],
+ ["Strength potions","Next to any bank.","Tarromin potion (unf) and limpwurt root.",HOW_POT,"Strength potion"],
+ ["Serum 207","Next to any bank.","Tarromin potion (unf) and ashes.",HOW_POT,"Serum 207"],
+ ["Restore potions","Next to any bank.","Harralander potion (unf) and red spiders' eggs.",HOW_POT,"Restore potion"],
+ ["Energy potions","Next to any bank.","Harralander potion (unf) and chocolate dust.",HOW_POT,"Energy potion"],
+ ["Defence potions","Next to any bank.","Ranarr potion (unf) and white berries.",HOW_POT,"Defence potion"],
+ ["Agility potions","Next to any bank.","Toadflax potion (unf) and toad's legs.",HOW_POT,"Agility potion"],
+ ["Prayer potions","Next to any bank.","Ranarr potion (unf) and snape grass.",HOW_POT,"Prayer potion"],
+ ["Super attack","Next to any bank.","Super attack: irit potion (unf) and eye of newt. Hunter potion: avantoe potion (unf) and kebbit teeth dust.",HOW_POT,"Super attack"],
+ ["Super strength","Next to any bank.","Kwuarm potion (unf) and limpwurt root.",HOW_POT,"Super strength"],
+ ["Super fishing","Next to any bank.","Super fishing: pillar potion (unf) and haddock eye. Super defence: cadantine potion (unf) and white berries. Antifire: lantadyme potion (unf) and dragon scale dust.",HOW_POT,"Super defence"],
+ ["Ranging potions","Next to any bank.","Ranging potion: dwarf weed potion (unf) and wine of Zamorak. Magic potion: lantadyme potion (unf) and potato cactus.",HOW_POT,"Ranging potion"],
+ ["Cleaning grimy herbs","Next to any bank.","Grimy herbs you have the level to clean.","Click each grimy herb to clean it. Slow XP, but it makes money.","Grimy ranarr weed"]],
+Runecraft:[
+ ["Quests","","","Do them in order. Rune Mysteries has no requirements. Enter the Abyss gives 1,000 XP and a small pouch. Temple of the Eye needs 10 Runecraft, gives a medium pouch and unlocks Guardians of the Rift.","Temple of the Eye"],
+ ["Talisman tiaras","The altar that matches your talismans. A ring of the elements gets you to the elemental altars quickly.","Talismans and plain tiaras, and an amulet of glory for banking.","With tiaras in your inventory, use a talisman on the altar. About 1,450 tiaras an hour.","Tiara"],
+ ["Solo lava runes","The Fire Altar.","Pure essence and the same number of earth runes, binding necklaces, essence pouches and stamina potions.","Carry essence and earth runes to the Fire Altar and craft. The binding necklace makes every combination succeed. Teleport to a bank and repeat.","Lava rune"],
+ ["Guardians of the Rift","","Temple of the Eye.","A minigame. Its rewards include the colossal pouch and the Raiments of the Eye outfit.","Guardians of the Rift"],
+ ["Lava runes with a partner","The Fire Altar.","","Runners bring you essence so you never leave the altar. Four runners give about 280k XP/hr; paid runners cost roughly 12 to 15 million coins an hour each.","Lava rune"],
+ ["Daeyalt essence","The Daeyalt essence mine.","Sins of the Father and 60 Mining.","Mine daeyalt shards to get daeyalt essence (untradeable) and craft with it in place of pure essence for 50% more XP.","Daeyalt essence"]],
+Thieving:[
+ ["Quests","","","Biohazard, Hazeel Cult, Fight Arena, Tower of Life and Tribal Totem give 7,200 XP (level 24). The Queen of Thieves, The Giant Dwarf, Death to the Dorgeshuun, The Golem and others add 41,500 more (level 42).","Biohazard"],
+ ["Aldarin Villas","The chests in the Aldarin Villas. The western villa's chest has the shortest run back.","A lockpick and stamina or super energy potions.","Pick the chest for 200 XP. A failed pick can throw you outside: run back in and repeat.","Aldarin"],
+ ["Blackjacking Pollnivnian","Pollnivneach. Lure a bandit into an empty house, such as Ali the Dyer's in the north.","The Feud partly done, any blackjack, and food.","Knock the bandit out and pickpocket twice while it's down. If the knock-out fails, knock out again straight away.","Blackjacking"],
+ ["Stealing artefacts","Port Piscarilius. Captain Khaled names the house.","A lockpick, stamina potions, and a Book of the Dead or Kharedst's memoirs to teleport back.","Steal the artefact from the drawers in the house, carry it past the guards to Captain Khaled, and repeat.","Stealing artefacts"],
+ ["Blackjacking Menaphite","Southern Pollnivneach. Lure a Menaphite thug into the south part of Ali the Dyer's house, next to the bar.","Any blackjack and food.","Knock the thug out and pickpocket twice while it's down, the same way as the bandits.","Menaphite Thug"],
+ ["Rogues' Castle","Rogues' Castle in the deep Wilderness; the chest is by the north wall. Get there by Wilderness Obelisk or the lever teleport (bring a knife for the lever route).","Protect from Melee, and only items you can afford to lose.","Search the chest for traps first, then loot it. Looting makes the rogues attack, so turn on Protect from Melee beforehand.","Rogues' Castle"],
+ ["Pyramid Plunder","Sophanem, reached through Icthlarin's Little Helper or a pharaoh's sceptre teleport.","Strong food such as Saradomin brews, stamina potions and antipoison.","Loot the golden chest and the urns in the last room, and the golden chests on the way there.","Pyramid Plunder"],
+ ["Stealing valuables","The bazaar in Civitas illa Fortis.","Children of the Sun.","Pickpocket wealthy citizens for house keys, then enter one of the three houses when its door is closed and the owner is out. Steal from the furniture, leave through the window when the owner comes back, and trade the valuables to Oriana.","Stealing valuables"],
+ ["Knights of Ardougne","Ardougne marketplace. Players usually trap a knight in the building north of the market.","A dodgy necklace. The medium Ardougne Diary is recommended.","Stand next to the trapped knight and keep clicking to pickpocket. Open the coin pouches as they build up.","Knight of Ardougne"],
+ ["Sorceress's Garden","Al Kharid. Ask Osman in front of the palace about sq'irk juice to unlock it.","A pestle and mortar and beer glasses. 65 Thieving for the summer garden.","Get through the maze without touching a guardian, pick the sq'irk fruit, squeeze it into a glass and give the juice to Osman for XP.","Sorceress's Garden"],
+ ["Dorgesh-Kaan rich chests","Dorgesh-Kaan. Go into one of the two houses that have two rich chests.","Death to the Dorgeshuun and a lockpick.","Open both chests and hop worlds: the chests take 5 minutes to refill.","Dorgesh-Kaan"]],
+Fletching:[
+ ["Quests","","","Big Chompy Bird Hunting gives 262 XP, Animal Magnetism 1,000 and Zogre Flesh Eaters 2,000.","Animal Magnetism"],
+ ["Headless arrows","Anywhere.","Arrow shafts and feathers.",HOW_FLETCH,"Headless arrow"],
+ ["Bronze javelins","Anywhere.","Javelin shafts and bronze javelin tips.",HOW_FLETCH,"Bronze javelin"],
+ ["Iron arrows","Anywhere.","Headless arrows and iron arrowtips.",HOW_FLETCH,"Iron arrow"],
+ ["Iron darts","Anywhere.","Iron dart tips and feathers. No quest is needed to fletch darts.",HOW_FLETCH,"Iron dart"],
+ ["Steel arrows","Anywhere.","Headless arrows and steel arrowtips.",HOW_FLETCH,"Steel arrow"],
+ ["Steel javelins","Anywhere.","Javelin shafts and steel javelin tips.",HOW_FLETCH,"Steel javelin"],
+ ["Mithril javelins","Anywhere.","Javelin shafts and mithril javelin tips.",HOW_FLETCH,"Mithril javelin"],
+ ["Adamant arrows","Anywhere.","Headless arrows and adamant arrowtips.",HOW_FLETCH,"Adamant arrow"],
+ ["Rune arrows","Anywhere.","Headless arrows and rune arrowtips.",HOW_FLETCH,"Rune arrow"],
+ ["Amethyst arrows","Anywhere.","Headless arrows and amethyst arrowtips.",HOW_FLETCH,"Amethyst arrow"],
+ ["Dragon arrows","Anywhere.","Headless arrows and dragon arrowtips; javelin shafts and dragon javelin tips from 92.",HOW_FLETCH,"Dragon arrow"],
+ ["Darts while","Anywhere, while you train something else.","Dart tips and feathers. No quest is needed to fletch darts.","Click the tips on the feathers between other actions; each click makes a set.","Dart"],
+ ["Mithril bolts","Anywhere.","Mithril bolts (unf) and feathers.",HOW_FLETCH,"Mithril bolts"]],
+Farming:[
+ ["Quests","","","Together they give about 32,500 XP and reach level 38.","Fairytale I - Growing Pains"],
+ ["Tree runs","Tree patches: Lumbridge, Varrock, Falador Park, Taverley, the Gnome Stronghold, the Farming Guild (65 Farming) and Nemus Retreat in Varlamore.","The best tree saplings for your level, the gardener's payment for each (noted is fine), a spade, and teleports to the patches.","At each patch: check the grown tree for the XP, pay the gardener to remove it, plant a new sapling and pay to protect it. A run takes about 5 minutes. Saplings: buy them, or plant a seed in a filled plant pot and water it.","Tree patch"],
+ ["Tree runs plus","Fruit tree patches: Catherby, Brimhaven, the Tree Gnome Stronghold, Tree Gnome Village (follow Elkoy), Lletya (Mourning's End Part I started), Kastori, and the Farming Guild (85 Farming).","Fruit tree saplings: apple at 27, banana 33, orange 39, curry 42, pineapple 51, papaya 57, palm 68, dragonfruit 81. Plus the payment for each.","Same routine as tree patches: check health, pay to remove, replant, pay to protect.","Fruit tree patch"],
+ ["Tree, fruit tree and hardwood","Hardwood patches: three on Fossil Island (Bone Voyage; digsite pendant, then the barge), one at Locus Oasis in Varlamore, and one at Anglers' Retreat (51 Sailing).","Teak saplings at 35 (payment: 15 limpwurt roots) or mahogany at 55 (25 yanillian hops).","Add the hardwood patches to your tree and fruit tree run. A teak takes about 74 hours to grow.","Hardwood tree patch"],
+ ["Add calquat","Calquat patches: north of Tai Bwo Wannai, The Summer Shore (Troubled Tortugans), and north-east of Kastori.","A calquat sapling and 8 poison ivy berries for the payment.","Plant, pay, and check it when grown: about 21 hours 20 minutes.","Calquat tree"],
+ ["Add celastrus","","Celastrus sapling at 85 (payment: 8 potato cactus). Redwood sapling at 90 (payment: 6 dragonfruit).","Plant, pay, check when grown. Celastrus takes about 13 hours 20 minutes, redwood about 106 hours 40 minutes.","Celastrus tree"],
+ ["Herb runs","Herb patches beyond the starting ones: Morytania (Priest in Peril), Hosidius, the Farming Guild (65 Farming), Troll Stronghold (My Arm's Big Adventure), Weiss (Making Friends with My Arm), Civitas illa Fortis (Children of the Sun) and Harmony Island (elite Morytania Diary).","Herb seeds, ultracompost and magic secateurs.","Compost each patch, plant, and harvest about every 80 minutes.","Herb patch"],
+ ["Bagged plants","Your house's garden. The wiki uses a house in Rimmington.","Bagged plants from the Garden Supplier (hop worlds when the stock runs out), coins and three watering cans.","Right-click the plant space, build, then remove; hold 1 to go fast. About 78 bagged plants reach level 15.","Garden supplier"]],
+Construction:[
+ ["Starter furniture","Your house. Keep it in Rimmington until level 40 and unnote planks at Phials for 5 coins each.","A saw, a hammer, planks, and steel nails for regular planks. Oak planks need no nails.","Build and remove, moving up as you level: chair 1 to 4, bookcase 4 to 9, larder 9 to 15, repair bench 15 to 16, crafting table 16 to 22, oak dining table 22 to 31.","Construction"],
+ ["Oak larders","Your kitchen. Planks from Phials before 40, then from a servant (needs two bedrooms with beds).","A saw, a hammer and 8 oak planks per larder. The butler at 40, the demon butler from 50.","Build and remove oak larders (480 XP each) and keep sending the servant to the bank for planks.","Oak larder"],
+ ["Mahogany tables","Your dining room.","A saw, a hammer, 6 mahogany planks per table and the demon butler.","Per butler trip of 24 planks: build 3 tables and remove 2. Each table is 840 XP. Up to about 900k XP/hr.","Mahogany table"],
+ ["Gnome benches","Your superior garden, standing between two bench spots.","A saw, a hammer, 6 mahogany planks per bench and the demon butler.","Send the butler for 24 planks, then alternate: remove one bench, build on the other spot. Just over 1.1M XP/hr.","Gnome bench"],
+ ["Mahogany Homes","Contracts from Amy in Falador, Marlo in Varrock, Ellie in East Ardougne or Angelo in Hosidius.","A hammer, a saw, planks of the contract's tier and steel bars. Teleports to the four towns.","Take a contract, go to the named house, repair or rebuild the marked furniture and talk to the owner. You earn XP and carpenter points.","Mahogany Homes"],
+ ["Teak garden benches","Your garden.","A saw, a hammer and 6 teak planks per bench.","Build and remove teak garden benches (540 XP each). It needs precise timing: 500k to 600k XP/hr for most players.","Teak garden bench"],
+ ["Mounted mythical capes","Your house.","Dragon Slayer II, a mythical cape (you get it back each time), 3 teak planks per cape and the demon butler.","Build and remove the mounted cape twice per butler trip. Each one is 370 XP.","Mythical cape"],
+ ["Fishing crane repair","The fishing cranes in Port Piscarilius.","30 Construction and 30 Crafting, a hammer, planks and nails.","Repair a broken crane (3 planks and some nails), then move on as others break, about every 30 to 60 seconds.","Port Piscarilius"]],
+Hunter:[
+ ["Natural History Quiz","The basement of Varrock Museum. Talk to Orlando Smith.","Nothing.","Finish the quiz for 1,000 XP: level 1 to 9.","Natural history quiz"],
+ ["Feldip weasels","Feldip Hunter area. A Feldip Hills teleport scroll drops you close; run south.","A noose wand, a few rings of pursuit and stamina potions.","Inspect a burrow, follow the trail and attack the bush at the end. About 13k XP/hr.","Feldip weasel"],
+ ["Copper longtails","North of Falador, or the Piscatoris hunter area.","Bird snares, and a butterfly net for the ruby harvests.","Set snares for copper longtails and catch butterflies while you wait. Up to 20k XP/hr with two traps.","Copper longtail"],
+ ["Red crabs","The Pandemonium.","Pandemonium partly done, 10 Construction, a hammer, a saw, 2 planks, 4 nails, 2 buckets and fish offcuts.","Build two traps side by side, bait them with fish offcuts and collect the crabs. About 31k XP/hr.","The Pandemonium"],
+ ["Embertailed jerboas","Locus Oasis. Fairy ring AJP lands next to the hunter area.","Eagles' Peak partly done (for box traps) and 3 box traps.","Lay three box traps and reset them as they catch. Up to 50k XP/hr.","Embertailed jerboa"],
+ ["Falconry","The Piscatoris falconry area, east of fairy ring AKQ.","500 coins to rent the falcon, and nothing in your weapon, shield or glove slots.","Rent a gyr falcon, click a kebbit to send it out, and take the catch from the falcon. Stay on the three spawns in the south-east. 60k to 70k XP/hr.","Falconry"],
+ ["Razor-backed kebbits","Piscatoris hunter area. Fairy ring AKQ, then east, just before the falconry.","A noose wand, a ring of pursuit and stamina potions.","Search a burrow and attack the bush the tracks lead to. Use the east-most burrow. Up to 130k XP/hr.","Razor-backed kebbit"],
+ ["Black chinchompas","The Wilderness hunter area, level 32 to 36. Get there by Wilderness Obelisk or the revenant cave teleport.","Eagles' Peak partly done and box traps. Bring only what you can lose.","Lay your box traps and reset them as they catch. About 145k to 157k XP/hr at 73. Player killers come here.","Black chinchompa"],
+ ["Bird house runs","Four sites on Fossil Island; a digsite pendant gets you there. Needs Bone Voyage.","A hammer, a chisel, logs, clockworks and 40 seeds per run.","Make four bird houses, place them, fill each with seeds, then come back, empty them and set new ones. The best XP for the time spent up to about 80.","Bird house trapping"],
+ ["Drift net fishing","Underwater at Fossil Island. Talk to Ceto to enter the northern area.","44 Hunter, 47 Fishing and Bone Voyage. Drift nets, a fishbowl helmet, diving apparatus and flippers.","Set nets on the two anchors, click each fish shoal once to chase it into a net, and reset the nets after 10 shoals.","Drift net fishing"],
+ ["Hunters' Rumours","The Hunter Guild.","72 Hunter for expert rumours.","Take a rumour from a guild hunter, hunt the named creature until its rare part drops, and hand it in. About 160k XP/hr at 72.","Hunters' Rumours"]],
+Sailing:[
+ ["Pandemonium quest","","No Sailing level needed.","It teaches the basics and gives you a raft and the captain's log, plus 300 XP. Nothing else can be trained before it.","Pandemonium"],
+ ["Courier tasks","Notice boards at Port Sarim and The Pandemonium, and Musa Point after level 10.","A cargo hold and free hands. Some charting needs a spyglass, a crowbar or a current duck.","Take a task from the notice board, collect the cargo at the pickup ledger table and deliver it to the ledger table at the destination. Charting tasks are listed in the captain's log.","Port tasks"],
+ ["Prying Times","","12 Sailing and 30 Smithing.","The quest gives 800 XP and a crowbar.","Prying Times"],
+ ["Current Affairs","","22 Sailing and 10 Fishing.","The quest gives 1,400 XP. Get a spyglass and a current duck afterwards.","Current Affairs"],
+ ["The Tempor Tantrum","","30 Sailing.","A sea obstacle course: sail it collecting the lost supplies. Whirlpools give you extra speed. About 19k to 25k XP/hr depending on the rank you reach.","Barracuda Trials"],
+ ["The Jubbly Jive","","55 Sailing.","A sea obstacle course: sail it collecting the lost supplies. About 65k to 89k XP/hr depending on the rank you reach.","Barracuda Trials"],
+ ["The Gwenith Glide","","72 Sailing. A rosewood hull raises the rate.","A sea obstacle course: sail it collecting the lost supplies. About 114k to 184k XP/hr depending on the rank you reach.","Barracuda Trials"],
+ ["Shipwreck salvaging","Sunken shipwrecks across the ocean. Worlds 486, 596 and 597 are the salvaging worlds.","15 Sailing and a salvaging hook.","Sail to a wreck and use the hook. Crewmates can salvage for you.","Shipwreck salvaging"],
+ ["Summer Shore courier","Between Port Sarim or Musa Point and The Summer Shore.","Troubled Tortugans. A skiff with oak sails is recommended.","Take deliveries for The Summer Shore from a notice board, pick up the cargo and deliver it. About 9 trips an hour at 2,000 to 2,500 XP each.","The Summer Shore"],
+ ["Rellekka courier","Rellekka port and Aldarin.","62 Sailing. A fast way to Rellekka (enchanted lyre or Fremennik sea boots) and to Aldarin helps.","Take tasks at Rellekka, travel to Aldarin, call your boat there and deliver along the coast back to Rellekka. About 66k XP/hr at 62 and 99k from 65.","Rellekka"]],
+Smithing:[
+ ["Quests","","","The quests on the wiki's list give 190,982 Smithing XP between them.","The Knight's Sword"],
+ ["Anvil smithing","The anvil just south of Varrock west bank.","Bars and a hammer.","Smith the highest item you can make, bank, repeat.","Anvil"],
+ ["Gold bars at the Blast Furnace","The Blast Furnace in Keldagrim: Minigame Teleport, or the minecart from the Grand Exchange. Start The Giant Dwarf first to get in.","Goldsmith gauntlets (Family Crest), ice gloves, stamina potions, and about 72,000 coins an hour for the furnace.","Wearing the goldsmith gauntlets, put gold ore on the conveyor belt. Switch to ice gloves to take the bars, bank them, repeat.","Blast Furnace"],
+ ["Giants' Foundry","The Giants' Foundry.","Sleeping Giants. Mithril and adamantite bars are the best-value mix.","Take a commission from Kovac, set the moulds, fill the crucible, pour, then work the sword through its stages and hand it to Kovac.","Giants' Foundry"],
+ ["Blast Furnace, other bars","The Blast Furnace in Keldagrim, on an official Blast Furnace world.","Ice gloves, a coal bag and stamina potions.","Smelt other bars than gold. Slower XP, but a decent profit.","Blast Furnace"],
+ ["Platebodies at an anvil","The Varrock west anvil, or the Prifddinas anvil next to a bank.","Bars and a hammer. Steel platebodies at 48, mithril at 68, adamant at 88.","Smith the best platebody you can, bank, repeat.","Anvil"]],
+Slayer:[
+ ["Turael","Turael is in Burthorpe. Krystilia is in Edgeville and gives Wilderness tasks.","Turael: nothing. Krystilia: one finished task.","Take a task, kill the monsters, come back for the next. Turael gives no points; Krystilia gives 25 a task.","Turael"],
+ ["Mazchna","Canifis.","Priest in Peril and 20 combat.","6 points a task.","Mazchna"],
+ ["Vannaka","Edgeville Dungeon.","40 combat.","8 points a task.","Vannaka"],
+ ["Chaeldar","Zanaris.","Lost City and 70 combat.","10 points a task.","Chaeldar"],
+ ["Konar","Mount Karuulm.","75 combat.","18 points a task.","Konar quo Maten"],
+ ["Nieve","Tree Gnome Stronghold. Steve takes her place after Monkey Madness II.","85 combat.","12 points a task. The elite Western Provinces Diary raises that to Duradel's.","Nieve"],
+ ["Duradel","Shilo Village. Kuradal takes his place after While Guthix Sleeps.","100 combat and 50 Slayer, and access to Shilo Village.","15 points a task.","Duradel"]],
+Crafting:[
+ ["Leather items","Next to any bank.","A needle, thread and leather.","Make the best item you can: gloves from 1, boots 7, cowl 9, vambraces 11, body 14, chaps 18.","Leather"],
+ ["Cutting gems","Next to any bank.","A chisel and uncut gems.","Cut an inventory, bank, repeat: about 2,780 gems an hour.","Chisel"],
+ ["Battlestaves","Next to any bank. With the Varrock Diary, Zaff sells battlestaves at a reduced price.","Battlestaves and the matching orbs.","Use an orb on a battlestaff, bank, repeat. About 2,450 an hour.","Battlestaff"],
+ ["D'hide bodies","Next to any bank.","A needle and thread, or the costume needle from the Costumer in Aldarin (after Death on the Isle), and dragon leather.","Make bodies from dragon leather, bank, repeat. Green from 63, blue 71, red 77, black 84.","Green d'hide body"],
+ ["Glassblowing","Next to any bank.","A glassblowing pipe and molten glass.","Blow the best item you can. About 1,750 items an hour: slow XP, but cheap and relaxed.","Glassblowing pipe"]],
+Prayer:[
+ ["Chaos Temple","The Chaos Temple at level 38 Wilderness, multi-combat. Ghorrock Teleport, then run south.","Dragon bones, noted, and coins. Bring nothing you can't lose.","Use the bones on the altar. The Elder Chaos druid outside the south wall unnotes bones for 50 coins each. Up to 860k XP/hr.","Chaos Temple (hut)"],
+ ["Gilded altar","A gilded altar in a house. No house of your own needed: use the Rimmington portal on world 330, 465 or 512 and enter an open house. Phials in Rimmington unnotes bones for 5 coins each.","Dragon bones, noted, and coins. In your own house: 75 Construction and two marrentill for the burners.","Unnote bones at Phials, enter the house, make sure both burners are lit and use the bones on the altar. About 643k XP/hr. Ironmen can't use other players' altars.","Gilded altar"],
+ ["Libation bowl","The libation bowl in the Teomat. Reach it by quetzal to the Quetzacalli Gorge.","30 Prayer, blessed bone shards and jugs of blessed sunfire wine. Shards come from blessing bones at the exposed altar and chiselling them.","Fill the bowl with the blessed wine and sacrifice the shards, up to 100 per action. Restore prayer at the Shrine of Ralos.","Libation bowl"],
+ ["Quests","","","The four quests give 14,531 XP and take you from 1 to 30.","Priest in Peril"]],
+Magic:[
+ ["Quests","","","Both are very short. Together they give 1,200 XP and reach level 10.","Imp Catcher"],
+ ["Lvl-1 Enchant","Next to any bank.","Sapphire jewellery and the runes for the spell.","Cast it on each piece. About 519 casts take you from 7 to 27.","Lvl-1 Enchant"],
+ ["Low Level Alchemy","Anywhere.","Nature runes and items to alch.","Cast it on the items. 5,214 casts from 21 to 55, a little under 3 hours.","Low Level Alchemy"],
+ ["Lvl-2 Enchant","Next to any bank.","Emerald rings and the runes for the spell.","Cast it on the rings to make rings of dueling. 2,216 casts from 27 to 49.","Lvl-2 Enchant"],
+ ["Camelot Teleport","Anywhere.","Law runes and a staff of air. About 1,895 law runes from 45 to 55.","Cast it again and again. About 80k XP/hr.","Camelot Teleport"],
+ ["Tele-alching","Anywhere.","High Level Alchemy runes and items, plus the runes for Camelot or Ardougne Teleport.","Cast High Level Alchemy, then the teleport, and repeat. Up to 144,600 XP/hr with Camelot and 151,200 with Ardougne.","High Level Alchemy"],
+ ["Bursting on Slayer tasks","Catacombs of Kourend for dust devils.","Desert Treasure I for the Ancient spellbook, a Slayer task, and 65 Slayer for dust devils.","On a task, gather the monsters into a stack and cast burst or barrage spells on them.","Dust devil"],
+ ["Ice Burst","Kruk's Dungeon on Ape Atoll.","Monkey Madness II far enough to enter the dungeon, and Desert Treasure I for the ice spells.","Stack the maniacal monkeys and cast Ice Burst or Ice Barrage. Fast, but it costs money.","Maniacal monkey"],
+ ["Stun-alching","The basement of the Magic Guild in Yanille is the usual spot.","Level 80, a mud battlestaff, and armour that brings your Magic attack bonus to -64 or lower so Stun keeps splashing.","Cast High Level Alchemy, then Stun on a monster, and repeat. About 184k XP/hr.","Stun"],
+ ["High Level Alchemy","Anywhere, while you do something else.","Nature runes and items to alch, bought on the Grand Exchange or noted.","Keep the items in the far-left slot of the 4th inventory row and click. 65 XP a cast, up to 78k XP/hr standing still.","High Level Alchemy"],
+ ["Bake Pie","Next to any bank.","Lunar Diplomacy and uncooked pies, which are often expensive.","Cast Bake Pie on an inventory of pies. It trains Cooking too.","Bake Pie"],
+ ["Plank Make","Next to any bank.","Dream Mentor and mahogany logs. A staff of earth saves runes.","Cast Plank Make on the logs. About 90k XP/hr on auto-cast and 166k clicking each one.","Plank Make"]],
+Ranged:[
+ ["Quests","","","Shadow of the Storm gives 10,000 XP, Death to the Dorgeshuun 2,000, Temple of Ikov 10,500 and Horror from the Deep 4,663. Together they reach 36. Do Animal Magnetism early for Ava's device.","Horror from the Deep"],
+ ["Dwarf cannon","The ogres east of Castle Wars.","Dwarf Cannon, a dwarf multicannon and steel cannonballs.","Set up the cannon in the middle of the ogres and keep it loaded. About 40k XP/hr from the cannon alone. The spot can be busy.","Dwarf multicannon"],
+ ["Chinchompas","Kruk's Dungeon on Ape Atoll.","Monkey Madness II chapter II started, chinchompas, your best Ranged gear and a light source.","Stack the maniacal monkeys and throw chinchompas on the Medium fuse style. Pick up the prayer potions they drop.","Chinchompa (Hunter)"],
+ ["Scurrius","Varrock Sewers.","A bone shortbow (made from Scurrius' spine) and ordinary arrows.","Get the spine, make the bow and keep fighting Scurrius with it: the bow adds 10 to your max hit there.","Bone shortbow"],
+ ["Nightmare Zone","North of Yanille.","A venator bow is best; a magic shortbow (i) with rune or amethyst arrows is the cheaper choice. Super ranging potions and absorptions.","Start a rumble and check in every 20 minutes. Normal mode gives 140k to 150k XP/hr at 99.","Nightmare Zone"],
+ ["Gemstone Crab","Tlati Rainforest.","Children of the Sun. Darts: adamant, mithril or amethyst.","Attack the crab and leave it. It has no Defence and stands still. It burrows every 10 minutes; two clicks get you back on it.","Gemstone Crab"],
+ ["Pest Control","","Combat level 100 for the veteran boat.","Play games (about 26 an hour on the veteran boat) and spend the points on Ranged XP, 100 at a time for 10% extra.","Pest Control"]]};
+
+const howFor=(k,name)=>{const L=HOWTO[k]||[],n=String(name).toLowerCase();return L.filter(r=>n.startsWith(r[0].toLowerCase())).sort((a,b)=>b[0].length-a[0].length)[0]||null;};
+const howUrl=t=>"https://oldschool.runescape.wiki/w/"+encodeURIComponent(t.replace(/ /g,"_"));
+function howHTML(k,name,label,open){const r=howFor(k,name);if(!r)return "";const row=(t,v)=>v?`<p><b>${t}:</b> ${esc(v)}</p>`:"";
+  return `<details class="later how"${open?" open":""} data-wiki="${esc(r[4]||"")}"><summary>${esc(label||name)}</summary><div class="howb"><div class="howt">${row("Where",r[1])}${row("You need",r[2])}${row("How",r[3])}${r[4]?`<p><a href="${howUrl(r[4])}" target="_blank" rel="noopener">${esc(r[4])} on the wiki</a></p>`:""}</div><figure class="howi" hidden></figure></div></details>`;}
+/* the wiki page's picture, fetched when a row is opened and the device is online; without it the row is text only */
+const WIMG={};
+async function howImg(d){const t=d.dataset.wiki,f=d.querySelector(".howi");if(!t||!f||f.dataset.done||navigator.onLine===false)return;f.dataset.done="1";
+  try{if(!(t in WIMG)){const r=await fetch("https://oldschool.runescape.wiki/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=360&titles="+encodeURIComponent(t));const j=await r.json();const pg=Object.values((j.query||{}).pages||{})[0];WIMG[t]=pg&&pg.thumbnail&&/^https:\/\/oldschool\.runescape\.wiki\//.test(pg.thumbnail.source)?pg.thumbnail.source:"";}
+    if(WIMG[t]){const im=new Image();im.alt="";im.referrerPolicy="no-referrer";im.onload=()=>{if(f.firstChild)return;const c=document.createElement("figcaption");c.textContent="Picture: OSRS Wiki";f.append(im,c);f.hidden=false;};im.src=WIMG[t];}
+  }catch(e){delete f.dataset.done;}}
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.matches&&d.matches("details.how")&&d.open)howImg(d);},true);
+
 const SKI={Attack:"⚔️",Strength:"💪",Defence:"🛡️",Hitpoints:"❤️",Ranged:"🏹",Magic:"🔮",Prayer:"✨",Slayer:"💀",Mining:"⛏️",Fishing:"🎣",Woodcutting:"🪓",Farming:"🌱",Hunter:"🐾",Smithing:"🔨",Crafting:"🧵",Fletching:"🪶",Cooking:"🍳",Firemaking:"🔥",Herblore:"🌿",Runecraft:"🌀",Construction:"🏠",Agility:"🏃",Thieving:"🗝️",Sailing:"⛵"};
 const ski=k=>OI[k.toLowerCase()]?`<span class="ski" aria-hidden="true">${oi(k.toLowerCase())}</span>`:"";
 const SKCAT=[["⚔️ Combat","combat",["Attack","Strength","Defence","Hitpoints","Ranged","Magic","Prayer","Slayer"]],["⛏️ Gathering","gather",["Mining","Fishing","Woodcutting","Farming","Hunter"]],["🔨 Making","make",["Smithing","Crafting","Fletching","Cooking","Firemaking","Herblore","Runecraft","Construction"]],["🏃 Support","support",["Agility","Thieving","Sailing"]]];
@@ -3267,8 +3490,11 @@ function guideHTML(k){
   if(g){
     if(unk)h+=`<div class="reward"><b>Not in your data:</b> type your level on the Skills tab and this guide starts from it.</div>`;
     else h+=`<div class="reward"><b>Do this now:</b> ${L>=99?"You're level 99."+(k==="Slayer"?" "+slmDo():""):k==="Slayer"?slmDo():now.length?now.slice(0,2).map(r=>esc(r[2])+(r[3]&&r[3]!=="not stated"?` (${esc(r[3])})`:"")+(r[4]?`. ${esc(r[4])}`:"")).join("<br><b>Or:</b> "):(()=>{const lk=g.f.filter(r=>gIn(g,r,GL)&&missing(r[5]).length)[0],al=gAlt(k);return (lk?`The fastest method for your level, ${esc(lk[2])}, is locked: you still need ${esc(missing(lk[5]).join(", "))}. `:(g.f.length&&GL<g.f[0][0]?`The fastest path starts at level ${g.f[0][0]}. `:"Nothing on the fastest path fits your level. "))+(al?`Until then: ${esc(al[1])}${al[2]&&al[2]!=="not stated"?` (${esc(al[2])})`:""}.`:"");})()}</div>`;
+    if(!unk&&L<99&&k!=="Slayer"&&now.length)h+=now.slice(0,2).map((r,i)=>howHTML(k,r[2],"How: "+r[2],i===0)).join("");
     let path=`<h3>Fastest path</h3>`+(k==="Slayer"?`<p class="note">The wiki's masters by combat level, for reference. The master above comes from the Slayer tab, which also checks Slayer level and quests.</p>`:"")+table([g.cb?"Combat":"Levels","Method","Rate","Note"],g.f.map(r=>{const cur=k!=="Slayer"&&gIn(g,r,GL),m=missing(r[5]);return [`<span class="${cur?"curb":""}">${band(r)}</span>`,esc(r[2]),esc(r[3]||""),(m.length&&/^Needs /.test(r[4]||"")&&!/\. /.test(r[4])?"":esc(r[4]||""))+(m.length?` <span class="tag no">Needs ${esc(m.join(", "))}</span>`:"")];}));
     if(g.a.length)path+=`<h3>Slower but easier</h3>`+table(["From","Method","Rate","Why",""],g.a.map(r=>[r[0],esc(r[1]),esc(r[2]||""),esc(r[3]||""),missing(r[4]).length?`<span class="tag no">Needs ${esc(missing(r[4]).join(", "))}</span>`:L>=r[0]?`<span class="tag ok">Open</span>`:`<span class="tag no">Level ${r[0]}</span>`]));
+    const hows=g.f.map(r=>howHTML(k,r[2],band(r)+" · "+r[2])).concat(g.a.map(r=>howHTML(k,r[1],r[0]+"+ · "+r[1]))).join("");
+    if(hows)path+=`<h3>How to do each method</h3><p class="note">Where to go, what to bring and what you actually do. Opening a row also loads its picture from the wiki when you're online.</p>${hows}`;
     h+=L>=99&&!unk?`<details class="later"><summary>The training path, 1 to 99</summary>${path}</details>`:path;
   }
   h+=`<h3>Unlocks</h3><div class="gates">${gates.map(x=>`<span class="gate ${L>=x[0]?"ok":""}">${x[0]} · ${esc(x[1])}</span>`).join("")}</div>`;
@@ -3277,7 +3503,7 @@ function guideHTML(k){
   if(g){h+=`<h3>Tips</h3><ul class="plain">${g.t.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><p class="note">From the wiki's <a href="https://oldschool.runescape.wiki/w/${g.u}" target="_blank" rel="noopener">${esc(k==="Attack"||k==="Strength"||k==="Defence"||k==="Hitpoints"?"melee":k)} training guide</a>, read on ${DATA_AS_OF}. Rates are the wiki's figures for efficient play.</p>`;}
   return h;
 }
-function openGuide(k){const d=document.getElementById("dlg");d.dataset.k=k;d.querySelector(".dbody").innerHTML=deEmo(guideHTML(k));if(!d.open)d.showModal();d.querySelector(".dbody").scrollTop=0;}
+function openGuide(k){const d=document.getElementById("dlg");d.dataset.k=k;d.querySelector(".dbody").innerHTML=deEmo(guideHTML(k));d.querySelectorAll("details.how[open]").forEach(howImg);if(!d.open)d.showModal();d.querySelector(".dbody").scrollTop=0;}
 
 
 /* ===================== STORY ENGINE (Part 2: story) =====================
@@ -3803,6 +4029,7 @@ function moneyTab(){
   let h=iron?`<div class="reward" data-iron-money><b>Ironman accounts can't sell on the Grand Exchange.</b> Values below are what the loot is worth on the market, useful for comparing methods, not coins you will bank.</div>`:"";
   h+=sec(iron?"💰 Most valuable loot you can collect now":"💰 Best money you can make right now",null,`<p class="note">${open.length} of ${MM.length} methods are open to you${under.length?`; ${under.length} of them ask for higher stats than you have and are left out here (they show a Recommended tag in the lists below)`:""}. ${MM_WIKI}, with prices as of ${DATA_AS_OF}, so expect 60 to 75% while you learn a method.</p>`+
     (best.length?`<div class="grid">${best.slice(0,6).map(m=>card(m)).join("")}</div>`:`<p class="note">Nothing on the wiki's list fits these levels yet. "Closest to unlocking" below shows what is near, and the Skills tab shows how to train for it.</p>`));
+  h+=mmLiveSec();
   h+=sec("🛋️ Low effort, open to you",null,low.length?`<p class="note">${MM_WIKI}.</p><div class="grid">${low.map(m=>card(m)).join("")}</div>`:`<p class="note">Nothing low effort is open yet.</p>`);
   if(wild.length)h+=sec("☠️ Wilderness and PvP, open to you",null,`<p class="note">These pay well on paper, but player killers and PvP skill decide what you actually keep. Only take what you're fine losing. ${MM_WIKI}.</p><div class="grid">${wild.slice(0,6).map(m=>card(m)).join("")}</div>`,false);
   h+=sec("🔓 Closest to unlocking",null,!near.length?`<p class="note">Every method is open to you.</p>`:`<p class="note">One or two requirements away, closest first. ${MM_WIKI}.</p><div class="grid">${near.map(x=>card(x.m,`<p><span class="tag no">Needs ${esc(x.miss.join(", "))}</span></p>`)).join("")}</div>`);
@@ -3818,6 +4045,122 @@ function moneyTab(){
   return h;
 }
 
+
+/* ===================== LIVE WIKI DATA: prices for a gear budget, and the full money making list =====================
+   Fetched from the OSRS Wiki only when asked, kept in this browser under its own key (never in the save, an export or a sync).
+   Offline, the last copy is used; without one, the built-in lists still work. */
+const LIVE_KEY="flip0matic-adventure-log-live";
+let LIVE={ids:{},pr:{},prT:0,mm:[],mmT:0,bud:{gp:"",style:"melee"},mf:{show:"open",cat:"",it:"",min:0,q:"",n:30}};
+try{const x=JSON.parse(localStorage.getItem(LIVE_KEY)||"null");if(x&&typeof x==="object"){if(Array.isArray(x.had))LIVE.had=x.had.filter(v=>typeof v==="string").slice(0,60);for(const k of ["ids","pr","bud","mf"])if(x[k]&&typeof x[k]==="object"&&!Array.isArray(x[k]))Object.assign(LIVE[k],x[k]);if(Array.isArray(x.mm))LIVE.mm=x.mm.filter(m=>m&&typeof m.n==="string"&&typeof m.gp==="number");LIVE.prT=+x.prT||0;LIVE.mmT=+x.mmT||0;}}catch(e){}
+const liveSave=()=>{try{localStorage.setItem(LIVE_KEY,JSON.stringify(LIVE));}catch(e){}};
+const liveWhen=t=>new Date(t).toLocaleString("en-GB",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+let LIVE_MSG={bud:"",mm:""},LIVE_BUSY={bud:false,mm:false};
+
+/* ---- gear budget ---- */
+const PRICE_API="https://prices.runescape.wiki/api/v1/osrs";
+const geName=n=>String(n).split(" / ")[0].replace(/ \(i\)$/,"");
+async function pricesLoad(names){
+  if(names.some(n=>!(n in LIVE.ids))){const mp=await (await fetch(PRICE_API+"/mapping")).json();const by={};mp.forEach(x=>{by[String(x.name).toLowerCase()]=x.id;});names.forEach(n=>{LIVE.ids[n]=by[n.toLowerCase()]||0;});}
+  const lt=(await (await fetch(PRICE_API+"/latest")).json()).data||{};LIVE.pr={};
+  names.forEach(n=>{const d=LIVE.ids[n]&&lt[LIVE.ids[n]];const v=d&&(+d.high||+d.low);if(v>0)LIVE.pr[n]=v;});LIVE.prT=Date.now();liveSave();}
+/* the tiers above what is ticked that this account can equip, by the same rules as "Next upgrade" */
+function gGood(style,slot){const ts=GEAR_P.filter(t=>t.s===style&&t.sl===slot).sort((a,b)=>a.t-b.t);if(!ts.length)return null;
+  let cur=-1;ts.forEach((t,i)=>{if(on(t.id))cur=i;});const L=gStyleLv(style);
+  const ok=(t,i)=>{const n=gNeed(t);if(n.miss.length||n.check.length)return false;const b=gBoss(t);return b?bossRecOk(b):gHard(t)||L>=gEst(t,i,ts.length);};
+  return {ts,cur,good:ts.map((t,i)=>({t,i})).filter(x=>x.i>cur&&!on(x.t.id)&&ok(x.t,x.i))};}
+const budGp=()=>{const v=parseFloat(String(LIVE.bud.gp).replace(",","."));return v>0&&isFinite(v)?Math.round(v*1e6):0;};
+function budPick(style,gp){const slots=[];
+  for(const sl of GSLOT){if(sl==="ammo")continue;const g=gGood(style,sl);if(!g)continue;
+    const opts=g.good.map(x=>({t:x.t,i:x.i,p:LIVE.pr[geName(x.t.n)]||0})).filter(o=>o.p>0&&o.p<=gp);if(opts.length)slots.push({sl,cur:g.cur,ts:g.ts,opts});}
+  slots.sort((a,b)=>(b.sl==="weapon")-(a.sl==="weapon")||Math.max(...b.opts.map(o=>o.i-b.cur))-Math.max(...a.opts.map(o=>o.i-a.cur)));
+  const picks=[];let left=gp;
+  for(const s of slots){const o=s.opts.filter(o=>o.p<=left).sort((a,b)=>b.i-a.i)[0];if(!o)continue;picks.push({sl:s.sl,t:o.t,p:o.p,have:s.cur>=0?s.ts[s.cur].n:""});left-=o.p;if(picks.length===3)break;}
+  return {picks,left};}
+function budResHTML(){const gp=budGp(),style=LIVE.bud.style;
+  if(LIVE_BUSY.bud)return `<p class="note">Getting prices from the wiki…</p>`;
+  let h=LIVE_MSG.bud?`<p class="note" role="alert" style="color:var(--red)">${esc(LIVE_MSG.bud)}</p>`:"";
+  if(!gp)return h+`<p class="note">Type an amount, pick a style and press the button.</p>`;
+  if(!LIVE.prT)return h;
+  const r=budPick(style,gp);
+  LIVE.had=(LIVE.had||[]).filter(id=>on(id)&&GEAR_P.some(t=>t.id===id));
+  const had=LIVE.had.length?`<p class="note">Marked as owned here, so left out. Untick one to bring it back:</p><ul class="cl">${LIVE.had.map(id=>{const t=GEAR_P.find(x=>x.id===id);return `<li class="done"><label class="hit"><input type="checkbox" data-id="${esc(id)}" checked aria-label="I have it: ${esc(t.n)}"></label><div><span class="t">${esc(t.n)}</span></div></li>`;}).join("")}</ul>`:"";
+  if(!r.picks.length)return h+had+`<div class="reward"><b>Nothing to buy for ${gpf(gp)}.</b> Either every upgrade this account can equip costs more, or the next ones come from quests, minigames or drops. The table below shows them.</div>`;
+  h+=table(["","Buy","Slot","Price","Replaces","Already own it?"],r.picks.map((p,i)=>[String(i+1),`<b>${gName(p.t.n)}</b>${/ \(i\)$/.test(p.t.n)?`<span class="gsrc">Buy the plain item, then imbue it</span>`:""}`,esc(GSL_LBL[p.sl]),gpf(p.p),p.have?esc(p.have):"Nothing ticked",`<label class="pref"><input type="checkbox" data-id="${esc(p.t.id)}" data-bud-own="1" aria-label="I have it: ${esc(p.t.n)}"> I have it</label>`]));
+  h+=`<div class="reward"><b>${gpf(gp-r.left)} in total, ${gpf(r.left)} left over.</b></div><p class="note">Weapon first, then the slots where you jump the most tiers; in each slot the best item you can afford and equip. The Log doesn't calculate damage, and it only knows the gear you've ticked, so tick “I have it” on anything you already own and the next best pick takes its place. Grand Exchange prices from the OSRS Wiki, read on ${esc(liveWhen(LIVE.prT))}.</p>`;
+  return h+had;}
+function budSec(){if(noGE())return "";
+  return sec("💰 What to buy next",null,`<p class="note">Type what you can spend and the Log picks up to three upgrades for one style, using current Grand Exchange prices. Pressing the button contacts the OSRS Wiki.</p>
+    <div class="frow"><label>Coins to spend (M) <input id="budGp" class="lvin" type="text" inputmode="decimal" value="${esc(LIVE.bud.gp)}" placeholder="e.g. 30"></label>
+    <label>Style <select id="budStyle" class="lvin" style="width:auto">${GSTY.map(([s,t])=>`<option value="${s}" ${LIVE.bud.style===s?"selected":""}>${esc(plainT(t).replace(/^\S+\s/,""))}</option>`).join("")}</select></label>
+    <button class="btn on" data-bud-go="1">Find my three upgrades</button></div><div id="budRes" aria-live="polite">${budResHTML()}</div>`,true);}
+async function budGo(){const box=()=>document.getElementById("budRes");LIVE_MSG.bud="";
+  if(!budGp()){LIVE_MSG.bud="Type how many million coins you can spend, for example 30.";if(box())box().innerHTML=budResHTML();return;}
+  LIVE_BUSY.bud=true;if(box())box().innerHTML=budResHTML();
+  try{await pricesLoad([...new Set(GEAR_P.filter(t=>t.sl!=="ammo").map(t=>geName(t.n)))]);}catch(e){LIVE_MSG.bud=LIVE.prT?`Couldn't reach the wiki's prices, so these use the prices read on ${liveWhen(LIVE.prT)}.`:"Couldn't reach the wiki's prices. Check your connection and try again.";}
+  LIVE_BUSY.bud=false;if(box())box().innerHTML=budResHTML();}
+
+/* ---- the wiki's full money making list ---- */
+const MM_SK=()=>[...Object.keys(GUIDE),"Combat"];
+function mmParse(html){const d=new DOMParser().parseFromString(html,"text/html"),out=[],seen=new Set(),skl=MM_SK();
+  const skRe=new RegExp("\\b("+skl.join("|")+")(?: level)?\\s*(\\d{1,3})\\+?(\\s*\\(?recommended\\)?)?","g");
+  d.querySelectorAll("table.wikitable").forEach(t=>{if(!t.rows.length)return;
+    const hs=[...t.rows[0].cells].map(c=>c.textContent.replace(/\s+/g," ").trim().toLowerCase());
+    const iM=hs.indexOf("method"),iP=hs.indexOf("hourly profit"),iS=hs.indexOf("skills"),iC=hs.indexOf("category"),iI=hs.indexOf("intensity"),iF=hs.indexOf("members");
+    if(iM<0||iP<0||iI<0)return;
+    for(const r of [...t.rows].slice(1)){const c=r.cells;if(c.length<=Math.max(iM,iP,iI))continue;
+      const n=c[iM].textContent.replace(/\s+/g," ").trim();if(!n||seen.has(n))continue;
+      const gp=Math.round(parseFloat(c[iP].getAttribute("data-sort-value"))||parseFloat(c[iP].textContent.replace(/[^0-9.-]/g,""))||0);
+      const a=c[iM].querySelector("a"),hr=a&&a.getAttribute("href")||"";
+      let req=[],rec=[],note="",sk="";
+      if(iS>=0&&c[iS]){const cell=c[iS].cloneNode(true);cell.querySelectorAll("img").forEach(im=>im.replaceWith(" "+(im.getAttribute("alt")||"")+" "));cell.querySelectorAll("br").forEach(b=>b.replaceWith(", "));
+        const tx=cell.textContent.replace(/\s+/g," ").trim();sk=tx.replace(/\s+,/g,",").replace(/(,\s*)+/g,", ").replace(/^[\s,]+|[\s,]+$/g,"").slice(0,220);
+        note=tx.replace(skRe,(m,s,l,rc)=>{(rc?rec:req).push(s+" "+l);return "";}).replace(/recommended/gi,"").replace(/\s*,(\s*,)*\s*/g,", ").replace(/^[\s,]+|[\s,]+$/g,"").slice(0,140);}
+      const fm=iF>=0&&c[iF]?((c[iF].querySelector("img")||{getAttribute(){return "";}}).getAttribute("alt")||c[iF].textContent):"";
+      seen.add(n);out.push({n,gp,req:req.join(", "),rec:rec.join(", "),note,sk,cat:(iC>=0&&c[iC]?c[iC].textContent:"").replace(/\s+/g," ").trim().split("/")[0],it:c[iI].textContent.replace(/\s+/g," ").trim(),f2p:/free/i.test(fm),u:/^\/w\/[^"<>\s]+$/.test(hr)?hr:""});}});
+  return out;}
+async function mmLoad(){const j=await (await fetch("https://oldschool.runescape.wiki/api.php?action=parse&page=Money_making_guide&prop=text&format=json&origin=*&redirects=1")).json();
+  const list=mmParse(j.parse.text["*"]);if(list.length<50)throw new Error("unexpected page");LIVE.mm=list;LIVE.mmT=Date.now();liveSave();}
+const mmIts=()=>{const o=["Low","Moderate","Medium","High"],v=[...new Set(LIVE.mm.map(m=>m.it).filter(Boolean))];return v.sort((a,b)=>(o.indexOf(a)+1||9)-(o.indexOf(b)+1||9));};
+const mmOpen=m=>!missing(m.req).length,mmFits=m=>mmOpen(m)&&!missing(m.rec).length;
+function mmLiveList(){const f=LIVE.mf,q=String(f.q||"").toLowerCase().trim();
+  return LIVE.mm.filter(m=>!(noGE()&&/^Processing/i.test(m.cat))).filter(m=>(f.show==="all"||(f.show==="fit"?mmFits(m):mmOpen(m)))&&(!f.cat||m.cat===f.cat)&&(!f.it||m.it===f.it)&&m.gp>=(+f.min||0)&&(!f.f2p||m.f2p)&&(!q||(m.n+" "+(m.sk||m.req+" "+m.rec+" "+m.note)).toLowerCase().includes(q))).sort((a,b)=>b.gp-a.gp);}
+const mmLink=m=>m.u?`<a href="https://oldschool.runescape.wiki${esc(m.u)}" target="_blank" rel="noopener">${esc(m.n)}</a>`:esc(m.n);
+const mmStat=m=>{const a=missing(m.req),b=missing(m.rec);return a.length?`<span class="tag no">Below: ${esc(a.slice(0,3).join(", "))}${a.length>3?" +"+(a.length-3):""}</span>`:b.length?`<span class="tag chk">Recommended: ${esc(b.slice(0,3).join(", "))}</span>`:`<span class="tag ok">Levels met</span>`;};
+function mmLiveResHTML(){if(LIVE_BUSY.mm)return `<p class="note">Reading the wiki's list…</p>`;
+  let h=LIVE_MSG.mm?`<p class="note" role="alert" style="color:var(--red)">${esc(LIVE_MSG.mm)}</p>`:"";
+  if(!LIVE.mm.length)return h;
+  const list=mmLiveList(),n=Math.max(30,+LIVE.mf.n||30),fit=LIVE.mm.filter(m=>mmFits(m)&&!(noGE()&&/^Processing/i.test(m.cat))).sort((a,b)=>b.gp-a.gp);
+  const sug=mmIts().map(it=>[it,fit.filter(m=>m.it===it).slice(0,3)]).filter(x=>x[1].length);
+  if(sug.length)h+=`<h3>Suggested for your levels</h3><p class="note">The three best-paying methods where you meet every level the wiki lists, recommended ones included, for each effort level. The wiki's levels are a guide; quests and gear it mentions are shown but not checked.</p>`+table(["Effort","Method","gp/hr","Category"],sug.flatMap(([it,ms])=>ms.map(m=>[esc(it),mmLink(m),gpf(m.gp),esc(m.cat)])));
+  h+=`<h3>${list.length} of ${LIVE.mm.length} methods match</h3>`+(list.length?table(["Method","gp/hr","Effort","Category","The wiki lists","Status"],list.slice(0,n).map(m=>[mmLink(m),gpf(m.gp),esc(m.it),esc(m.cat),esc(m.sk||[m.req,m.rec?"recommended "+m.rec:""].filter(Boolean).join("; ")||"Nothing"),mmStat(m)])):`<p class="note">Nothing matches these filters. Widen one of them.</p>`);
+  if(list.length>n)h+=`<p><button class="btn" data-mmf-more="1">Show 30 more</button></p>`;
+  return h;}
+function mmLiveSec(){const f=LIVE.mf,cats=[...new Set(LIVE.mm.map(m=>m.cat).filter(Boolean))].sort(),its=mmIts();
+  const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(cur)===String(v)?"selected":""}>${esc(l)}</option>`;
+  const ctl=LIVE.mm.length?`<div class="frow mmf">
+    <label>Show <select class="lvin" style="width:auto" data-mmf="show">${opt("open","I meet the listed levels",f.show)}${opt("fit","Recommended levels met too",f.show)}${opt("all","Everything",f.show)}</select></label>
+    <label>Category <select class="lvin" style="width:auto" data-mmf="cat">${opt("","Any",f.cat)}${cats.map(c=>opt(c,c,f.cat)).join("")}</select></label>
+    <label>Effort <select class="lvin" style="width:auto" data-mmf="it">${opt("","Any",f.it)}${its.map(c=>opt(c,c,f.it)).join("")}</select></label>
+    <label>At least <select class="lvin" style="width:auto" data-mmf="min">${[[0,"Any"],[250000,"250k/hr"],[500000,"500k/hr"],[1000000,"1M/hr"],[2000000,"2M/hr"],[5000000,"5M/hr"]].map(x=>opt(x[0],x[1],f.min)).join("")}</select></label>
+    <label>Search <input id="mmQ" class="lvin" style="width:180px;text-align:left" type="search" value="${esc(f.q||"")}" placeholder="e.g. slayer, runes"></label>
+    <label class="pref"><input type="checkbox" data-mmf="f2p" ${f.f2p?"checked":""}> Free-to-play only</label></div>`:"";
+  return sec("📚 Every method on the wiki, with filters",null,`<p class="note">${LIVE.mm.length?`${LIVE.mm.length} methods from the wiki's money making guide, read on ${esc(liveWhen(LIVE.mmT))}. Profits are the wiki's own figures at current prices, for efficient play.${noGE()?" Processing methods are left out for ironman accounts.":""}`:"The lists further down are a fixed selection. This loads the wiki's whole money making guide, about 500 methods with current profits, and lets you filter it by your levels, effort and category. It's a download of about 1 MB, kept on this device for offline use."}</p>
+    <p><button class="btn ${LIVE.mm.length?"":"on"}" data-mm-load="1">${LIVE.mm.length?"Refresh from the wiki":"Load the wiki's full list"}</button></p>${ctl}<div id="mmLiveRes" aria-live="polite">${mmLiveResHTML()}</div>`,true);}
+async function mmGo(){LIVE_MSG.mm="";LIVE_BUSY.mm=true;const box=()=>document.getElementById("mmLiveRes");if(box())box().innerHTML=mmLiveResHTML();
+  const had=LIVE.mm.length;try{await mmLoad();}catch(e){LIVE_MSG.mm=had?`Couldn't reach the wiki, so this is still the list read on ${liveWhen(LIVE.mmT)}.`:"Couldn't reach the wiki. Check your connection and try again.";}
+  LIVE_BUSY.mm=false;if(!had&&LIVE.mm.length){render();return;}if(box())box().innerHTML=mmLiveResHTML();}
+document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
+  if(t.closest("[data-bud-go]")){budGo();return;}
+  const own=t.closest("input[data-bud-own]");if(own&&own.checked){LIVE.had=[...new Set([...(LIVE.had||[]),own.getAttribute("data-id")])];liveSave();}
+  if(t.closest("[data-mm-load]")){mmGo();return;}
+  if(t.closest("[data-mmf-more]")){LIVE.mf.n=(+LIVE.mf.n||30)+30;const b=document.getElementById("mmLiveRes");if(b)b.innerHTML=mmLiveResHTML();}});
+const liveInput=e=>{const t=e.target;if(!t||!t.matches)return;
+  if(t.id==="budGp"){LIVE.bud.gp=t.value.slice(0,12);liveSave();return;}
+  if(t.id==="budStyle"){LIVE.bud.style=t.value;liveSave();const b=document.getElementById("budRes");if(b)b.innerHTML=budResHTML();return;}
+  const k=t.id==="mmQ"?"q":t.getAttribute("data-mmf");if(!k)return;
+  LIVE.mf[k]=t.type==="checkbox"?t.checked:k==="min"?+t.value:String(t.value).slice(0,60);LIVE.mf.n=30;liveSave();const b=document.getElementById("mmLiveRes");if(b)b.innerHTML=mmLiveResHTML();};
+document.addEventListener("input",liveInput);document.addEventListener("change",e=>{if(e.target&&e.target.tagName==="SELECT")liveInput(e);});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="budGp"){e.preventDefault();budGo();}});
 
 /* ===================== SYNC BETWEEN DEVICES (your own GitHub Gist) ===================== */
 /* The token and gist id live only in this browser, under their own key. They are never part of the save, an export or a backup. */
