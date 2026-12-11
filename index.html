@@ -4111,33 +4111,34 @@ function mmParse(html){const d=new DOMParser().parseFromString(html,"text/html")
       const n=c[iM].textContent.replace(/\s+/g," ").trim();if(!n||seen.has(n))continue;
       const gp=Math.round(parseFloat(c[iP].getAttribute("data-sort-value"))||parseFloat(c[iP].textContent.replace(/[^0-9.-]/g,""))||0);
       const a=c[iM].querySelector("a"),hr=a&&a.getAttribute("href")||"";
-      let req=[],rec=[],note="";
+      let req=[],rec=[],note="",sk="";
       if(iS>=0&&c[iS]){const cell=c[iS].cloneNode(true);cell.querySelectorAll("img").forEach(im=>im.replaceWith(" "+(im.getAttribute("alt")||"")+" "));cell.querySelectorAll("br").forEach(b=>b.replaceWith(", "));
-        const tx=cell.textContent.replace(/\s+/g," ").trim();
+        const tx=cell.textContent.replace(/\s+/g," ").trim();sk=tx.replace(/\s+,/g,",").replace(/(,\s*)+/g,", ").replace(/^[\s,]+|[\s,]+$/g,"").slice(0,220);
         note=tx.replace(skRe,(m,s,l,rc)=>{(rc?rec:req).push(s+" "+l);return "";}).replace(/recommended/gi,"").replace(/\s*,(\s*,)*\s*/g,", ").replace(/^[\s,]+|[\s,]+$/g,"").slice(0,140);}
       const fm=iF>=0&&c[iF]?((c[iF].querySelector("img")||{getAttribute(){return "";}}).getAttribute("alt")||c[iF].textContent):"";
-      seen.add(n);out.push({n,gp,req:req.join(", "),rec:rec.join(", "),note,cat:(iC>=0&&c[iC]?c[iC].textContent:"").replace(/\s+/g," ").trim().split("/")[0],it:c[iI].textContent.replace(/\s+/g," ").trim(),f2p:/free/i.test(fm),u:/^\/w\/[^"<>\s]+$/.test(hr)?hr:""});}});
+      seen.add(n);out.push({n,gp,req:req.join(", "),rec:rec.join(", "),note,sk,cat:(iC>=0&&c[iC]?c[iC].textContent:"").replace(/\s+/g," ").trim().split("/")[0],it:c[iI].textContent.replace(/\s+/g," ").trim(),f2p:/free/i.test(fm),u:/^\/w\/[^"<>\s]+$/.test(hr)?hr:""});}});
   return out;}
 async function mmLoad(){const j=await (await fetch("https://oldschool.runescape.wiki/api.php?action=parse&page=Money_making_guide&prop=text&format=json&origin=*&redirects=1")).json();
   const list=mmParse(j.parse.text["*"]);if(list.length<50)throw new Error("unexpected page");LIVE.mm=list;LIVE.mmT=Date.now();liveSave();}
+const mmIts=()=>{const o=["Low","Moderate","Medium","High"],v=[...new Set(LIVE.mm.map(m=>m.it).filter(Boolean))];return v.sort((a,b)=>(o.indexOf(a)+1||9)-(o.indexOf(b)+1||9));};
 const mmOpen=m=>!missing(m.req).length,mmFits=m=>mmOpen(m)&&!missing(m.rec).length;
 function mmLiveList(){const f=LIVE.mf,q=String(f.q||"").toLowerCase().trim();
-  return LIVE.mm.filter(m=>!(noGE()&&/^Processing/i.test(m.cat))).filter(m=>(f.show==="all"||(f.show==="fit"?mmFits(m):mmOpen(m)))&&(!f.cat||m.cat===f.cat)&&(!f.it||m.it===f.it)&&m.gp>=(+f.min||0)&&(!f.f2p||m.f2p)&&(!q||(m.n+" "+m.req+" "+m.rec+" "+m.note).toLowerCase().includes(q))).sort((a,b)=>b.gp-a.gp);}
+  return LIVE.mm.filter(m=>!(noGE()&&/^Processing/i.test(m.cat))).filter(m=>(f.show==="all"||(f.show==="fit"?mmFits(m):mmOpen(m)))&&(!f.cat||m.cat===f.cat)&&(!f.it||m.it===f.it)&&m.gp>=(+f.min||0)&&(!f.f2p||m.f2p)&&(!q||(m.n+" "+(m.sk||m.req+" "+m.rec+" "+m.note)).toLowerCase().includes(q))).sort((a,b)=>b.gp-a.gp);}
 const mmLink=m=>m.u?`<a href="https://oldschool.runescape.wiki${esc(m.u)}" target="_blank" rel="noopener">${esc(m.n)}</a>`:esc(m.n);
-const mmStat=m=>{const a=missing(m.req),b=missing(m.rec);return a.length?`<span class="tag no">Needs ${esc(a.slice(0,3).join(", "))}${a.length>3?" +"+(a.length-3):""}</span>`:b.length?`<span class="tag chk">Recommended: ${esc(b.slice(0,3).join(", "))}</span>`:`<span class="tag ok">Open</span>`;};
+const mmStat=m=>{const a=missing(m.req),b=missing(m.rec);return a.length?`<span class="tag no">Below: ${esc(a.slice(0,3).join(", "))}${a.length>3?" +"+(a.length-3):""}</span>`:b.length?`<span class="tag chk">Recommended: ${esc(b.slice(0,3).join(", "))}</span>`:`<span class="tag ok">Levels met</span>`;};
 function mmLiveResHTML(){if(LIVE_BUSY.mm)return `<p class="note">Reading the wiki's list…</p>`;
   let h=LIVE_MSG.mm?`<p class="note" role="alert" style="color:var(--red)">${esc(LIVE_MSG.mm)}</p>`:"";
   if(!LIVE.mm.length)return h;
   const list=mmLiveList(),n=Math.max(30,+LIVE.mf.n||30),fit=LIVE.mm.filter(m=>mmFits(m)&&!(noGE()&&/^Processing/i.test(m.cat))).sort((a,b)=>b.gp-a.gp);
-  const sug=["Low","Medium","High"].map(it=>[it,fit.filter(m=>m.it===it).slice(0,3)]).filter(x=>x[1].length);
-  if(sug.length)h+=`<h3>Suggested for your levels</h3><p class="note">The three best-paying methods where you meet every level the wiki lists, recommended ones included, for each effort level.</p>`+table(["Effort","Method","gp/hr","Category"],sug.flatMap(([it,ms])=>ms.map(m=>[esc(it),mmLink(m),gpf(m.gp),esc(m.cat)])));
-  h+=`<h3>${list.length} of ${LIVE.mm.length} methods match</h3>`+(list.length?table(["Method","gp/hr","Effort","Category","Levels","Status","Also"],list.slice(0,n).map(m=>[mmLink(m),gpf(m.gp),esc(m.it),esc(m.cat),esc([m.req,m.rec?"recommended "+m.rec:""].filter(Boolean).join("; ")||"None listed"),mmStat(m),esc(m.note)])):`<p class="note">Nothing matches these filters. Widen one of them.</p>`);
+  const sug=mmIts().map(it=>[it,fit.filter(m=>m.it===it).slice(0,3)]).filter(x=>x[1].length);
+  if(sug.length)h+=`<h3>Suggested for your levels</h3><p class="note">The three best-paying methods where you meet every level the wiki lists, recommended ones included, for each effort level. The wiki's levels are a guide; quests and gear it mentions are shown but not checked.</p>`+table(["Effort","Method","gp/hr","Category"],sug.flatMap(([it,ms])=>ms.map(m=>[esc(it),mmLink(m),gpf(m.gp),esc(m.cat)])));
+  h+=`<h3>${list.length} of ${LIVE.mm.length} methods match</h3>`+(list.length?table(["Method","gp/hr","Effort","Category","The wiki lists","Status"],list.slice(0,n).map(m=>[mmLink(m),gpf(m.gp),esc(m.it),esc(m.cat),esc(m.sk||[m.req,m.rec?"recommended "+m.rec:""].filter(Boolean).join("; ")||"Nothing"),mmStat(m)])):`<p class="note">Nothing matches these filters. Widen one of them.</p>`);
   if(list.length>n)h+=`<p><button class="btn" data-mmf-more="1">Show 30 more</button></p>`;
   return h;}
-function mmLiveSec(){const f=LIVE.mf,cats=[...new Set(LIVE.mm.map(m=>m.cat).filter(Boolean))].sort(),its=["Low","Medium","High"].filter(i=>LIVE.mm.some(m=>m.it===i));
+function mmLiveSec(){const f=LIVE.mf,cats=[...new Set(LIVE.mm.map(m=>m.cat).filter(Boolean))].sort(),its=mmIts();
   const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(cur)===String(v)?"selected":""}>${esc(l)}</option>`;
   const ctl=LIVE.mm.length?`<div class="frow mmf">
-    <label>Show <select class="lvin" style="width:auto" data-mmf="show">${opt("open","Open to me",f.show)}${opt("fit","Open, recommended levels met",f.show)}${opt("all","Everything",f.show)}</select></label>
+    <label>Show <select class="lvin" style="width:auto" data-mmf="show">${opt("open","I meet the listed levels",f.show)}${opt("fit","Recommended levels met too",f.show)}${opt("all","Everything",f.show)}</select></label>
     <label>Category <select class="lvin" style="width:auto" data-mmf="cat">${opt("","Any",f.cat)}${cats.map(c=>opt(c,c,f.cat)).join("")}</select></label>
     <label>Effort <select class="lvin" style="width:auto" data-mmf="it">${opt("","Any",f.it)}${its.map(c=>opt(c,c,f.it)).join("")}</select></label>
     <label>At least <select class="lvin" style="width:auto" data-mmf="min">${[[0,"Any"],[250000,"250k/hr"],[500000,"500k/hr"],[1000000,"1M/hr"],[2000000,"2M/hr"],[5000000,"5M/hr"]].map(x=>opt(x[0],x[1],f.min)).join("")}</select></label>
