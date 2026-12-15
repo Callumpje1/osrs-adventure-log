@@ -4060,6 +4060,7 @@ function moneyTab(){
   const rows=list=>list.sort((a,b)=>b.gp-a.gp).map(m=>[esc(m.n),gpf(m.gp),esc(m.it),esc([m.req,m.rec.length?"recommended "+m.rec.join(" or "):""].filter(Boolean).join("; ")||"—"),stTag(m.req)+(missing(m.req).length?"":" "+recTag(m.rec)),esc(m.note)]);
   const low=best.filter(m=>m.it==="Low").slice(0,6);
   let h=iron?`<div class="reward" data-iron-money><b>Ironman accounts can't sell on the Grand Exchange.</b> Values below are what the loot is worth on the market, useful for comparing methods, not coins you will bank.</div>`:"";
+  h+=flipSec();
   h+=sec(iron?"💰 Most valuable loot you can collect now":"💰 Best money you can make right now",null,`<p class="note">${open.length} of ${MM.length} methods are open to you${under.length?`; ${under.length} of them ask for higher stats than you have and are left out here (they show a Recommended tag in the lists below)`:""}. ${MM_WIKI}, with prices as of ${DATA_AS_OF}, so expect 60 to 75% while you learn a method.</p>`+
     (best.length?`<div class="grid">${best.slice(0,6).map(m=>card(m)).join("")}</div>`:`<p class="note">Nothing on the wiki's list fits these levels yet. "Closest to unlocking" below shows what is near, and the Skills tab shows how to train for it.</p>`));
   h+=mmLiveSec();
@@ -4083,8 +4084,8 @@ function moneyTab(){
    Fetched from the OSRS Wiki only when asked, kept in this browser under its own key (never in the save, an export or a sync).
    Offline, the last copy is used; without one, the built-in lists still work. */
 const LIVE_KEY="flip0matic-adventure-log-live";
-let LIVE={ids:{},pr:{},prT:0,mm:[],mmT:0,bud:{gp:"",style:"melee"},mf:{show:"open",cat:"",it:"",min:0,q:"",n:30}};
-try{const x=JSON.parse(localStorage.getItem(LIVE_KEY)||"null");if(x&&typeof x==="object"){if(Array.isArray(x.had))LIVE.had=x.had.filter(v=>typeof v==="string").slice(0,60);for(const k of ["ids","pr","bud","mf"])if(x[k]&&typeof x[k]==="object"&&!Array.isArray(x[k]))Object.assign(LIVE[k],x[k]);if(Array.isArray(x.mm))LIVE.mm=x.mm.filter(m=>m&&typeof m.n==="string"&&typeof m.gp==="number");LIVE.prT=+x.prT||0;LIVE.mmT=+x.mmT||0;}}catch(e){}
+let LIVE={ids:{},pr:{},prT:0,mm:[],mmT:0,bud:{gp:"",style:"melee"},flip:{gp:"",n:1,f2p:false},flog:[],mf:{show:"open",cat:"",it:"",min:0,q:"",n:30}};
+try{const x=JSON.parse(localStorage.getItem(LIVE_KEY)||"null");if(x&&typeof x==="object"){if(Array.isArray(x.had))LIVE.had=x.had.filter(v=>typeof v==="string").slice(0,60);for(const k of ["ids","pr","bud","flip","mf"])if(x[k]&&typeof x[k]==="object"&&!Array.isArray(x[k]))Object.assign(LIVE[k],x[k]);if(Array.isArray(x.flog))LIVE.flog=x.flog.filter(o=>o&&o.id>0&&o.buy>0&&o.sell>0&&o.qty>0&&o.at>0&&typeof o.n==="string").slice(-60);if(Array.isArray(x.mm))LIVE.mm=x.mm.filter(m=>m&&typeof m.n==="string"&&typeof m.gp==="number");LIVE.prT=+x.prT||0;LIVE.mmT=+x.mmT||0;}}catch(e){}
 const liveSave=()=>{try{localStorage.setItem(LIVE_KEY,JSON.stringify(LIVE));}catch(e){}};
 const liveWhen=t=>new Date(t).toLocaleString("en-GB",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
 let LIVE_MSG={bud:"",mm:""},LIVE_BUSY={bud:false,mm:false};
@@ -4131,6 +4132,126 @@ async function budGo(){const box=()=>document.getElementById("budRes");LIVE_MSG.
   LIVE_BUSY.bud=true;if(box())box().innerHTML=budResHTML();
   try{await pricesLoad([...new Set(GEAR_P.filter(t=>t.sl!=="ammo").map(t=>geName(t.n)))]);}catch(e){LIVE_MSG.bud=LIVE.prT?`Couldn't reach the wiki's prices, so these use the prices read on ${liveWhen(LIVE.prT)}.`:"Couldn't reach the wiki's prices. Check your connection and try again.";}
   LIVE_BUSY.bud=false;if(box())box().innerHTML=budResHTML();}
+
+/* ---- Grand Exchange flip finder ----
+   Reads the wiki's real-time price API when the button is pressed. Nothing is kept: a flip from old prices is worse than none.
+   Rules: 2% tax on the sell price (none under 50 gp, capped at 5M). Prices come from the last hour in 5-minute windows:
+   buy one tick above the 75th percentile of what sellers got, sell one tick below the 25th percentile of what buyers paid.
+   Both sides must have traded in 5 of the 12 windows. The margin must have been positive in most of the last 24 hours,
+   the price must not be spiking, falling or far from its 24-hour level, and the latest trade must still clear break-even. */
+const FLIP={res:null,busy:false,msg:"",map:null};
+const flipTax=s=>s<50?0:Math.min(5e6,Math.floor(s*.02));
+/* items the Grand Exchange does not tax (OSRS Wiki, Grand Exchange, read 15 December 2026) */
+const FLIP_FREE=new Set("old school bond|bronze arrow|bronze dart|iron arrow|iron dart|mind rune|steel arrow|steel dart|bass|bread|cake|cooked chicken|cooked meat|herring|lobster|mackerel|meat pie|pike|salmon|shrimps|tuna|ardougne teleport|camelot teleport|civitas illa fortis teleport|falador teleport|kourend castle teleport|lumbridge teleport|varrock teleport|teleport to house|games necklace(8)|ring of dueling(8)|chisel|gardening trowel|glassblowing pipe|hammer|needle|pestle and mortar|rake|saw|secateurs|seed dibber|shears|spade|watering can".split("|"));
+const flipFree=n=>{n=String(n).toLowerCase();return FLIP_FREE.has(n)||/^energy potion\(\d\)$/.test(n);};
+const flipNet=(o,price)=>price-(o.free?0:flipTax(price));
+const flipTick=p=>Math.max(1,Math.round(p*.001));
+const flipPct=(a,p)=>{a=[...a].sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))];};
+const flipJ=async u=>{const r=await fetch(PRICE_API+u,{cache:"no-store"});if(!r.ok)throw new Error("http "+r.status);return r.json();};
+const flipNum=n=>Math.round(n).toLocaleString("en-GB");
+async function flipFind(budget,n,f2p){
+  if(!FLIP.map)FLIP.map=await flipJ("/mapping");
+  const now=Math.floor(Date.now()/1000),T0=Math.floor(now/300)*300-300;
+  const wins=(await Promise.all([...Array(12)].map((_,i)=>flipJ("/5m?timestamp="+(T0-i*300))))).map(r=>r.data||{});
+  const share=budget/n,c=[];
+  for(const m of FLIP.map){if(m.id===13190||(f2p&&m.members))continue;const free=flipFree(m.name);
+    const lows=[],highs=[];let both=0,lv=0,hv=0;
+    for(const w of wins){const d=w[m.id];if(!d)continue;
+      if(d.avgLowPrice&&d.avgHighPrice&&d.lowPriceVolume>0&&d.highPriceVolume>0)both++;
+      if(d.avgLowPrice){lows.push(d.avgLowPrice);lv+=d.lowPriceVolume;}
+      if(d.avgHighPrice){highs.push(d.avgHighPrice);hv+=d.highPriceVolume;}}
+    if(both<5)continue;
+    const pl=flipPct(lows,.75),ph=flipPct(highs,.25),buy=pl+flipTick(pl),sell=ph-flipTick(ph),net=sell-(free?0:flipTax(sell))-buy;
+    if(net<=0)continue;const roi=net/buy;if(roi<.008||roi>.05)continue;
+    const cap=Math.min(m.limit||Infinity,lv,hv),qty=Math.min(cap,Math.floor(share/buy));if(qty<1)continue;
+    const h10=wins.slice(0,10).map(w=>w[m.id]&&w[m.id].avgHighPrice).filter(Boolean).sort((a,b)=>a-b);
+    const fb=h10.length>=9?h10[h10.length-9]:0;
+    const be=free?buy+1:Math.ceil(buy/.98);
+    c.push({id:m.id,n:m.name,free,be,buy,sell,net,cap,lim:m.limit||0,vol:Math.min(lv,hv),score:qty*net,hi0:highs[0],hiMax:Math.max(...highs),fb:fb>be&&fb<sell?fb:0});}
+  c.sort((a,b)=>b.score-a.score);
+  /* persistence and trend from 24 hourly bars, best candidates first, until enough pass */
+  /* Paper-tested on 15 December 2026 against a day of real prices: most losses came from items low in their 24-hour range,
+     items that moved more than 3% in a day, and items well above last week's level. Those are rejected outright. */
+  const mid=b=>((b.avgLowPrice||b.avgHighPrice)+(b.avgHighPrice||b.avgLowPrice))/2,avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const trend=async o=>{const all=((await flipJ("/timeseries?timestep=1h&id="+o.id)).data||[]).filter(b=>b.avgLowPrice||b.avgHighPrice),d=all.slice(-24);
+    if(d.length<20)return false;
+    const two=d.filter(b=>b.avgLowPrice&&b.avgHighPrice);if(two.length<16)return false;
+    const pos=two.filter(b=>b.avgHighPrice-(o.free?0:flipTax(b.avgHighPrice))-b.avgLowPrice>0).length;if(pos/two.length<19/24)return false;
+    const m=d.map(mid),lo=Math.min(...m),hi=Math.max(...m),now2=avg(m.slice(-2));
+    const cur=(o.buy+o.sell)/2/flipPct(m,.5)-1;if(cur>.04||cur<-.03)return false;
+    if(hi>lo&&(m[m.length-1]-lo)/(hi-lo)<.3)return false;
+    if(Math.abs(now2/avg(m.slice(0,4))-1)>.03)return false;
+    const wk=all.slice(-168).slice(0,24).map(mid);if(all.length>=96&&now2/avg(wk)-1>.07)return false;
+    if((o.hi0-o.hiMax)/o.hiMax<-.03)return false;
+    o.pos=pos;o.bars=two.length;return true;};
+  const ok=[],max=Math.min(c.length,24+6*n);
+  for(let i=0;i<max&&ok.length<n+2;i+=4){const part=c.slice(i,Math.min(i+4,max));
+    const r=await Promise.all(part.map(o=>trend(o).catch(()=>false)));part.forEach((o,k)=>{if(r[k])ok.push(o);});}
+  /* final recheck against the very latest trades */
+  const lt=(await flipJ("/latest")).data||{},t2=Math.floor(Date.now()/1000);
+  const picks=ok.filter(o=>{const d=lt[o.id];if(!d)return false;o.lo=d.low||0;o.loAge=d.lowTime?t2-d.lowTime:0;o.hi=d.high||0;o.hiAge=d.highTime?t2-d.highTime:0;
+    return !(o.hi&&o.hiAge<1800&&o.hi<o.be);}).slice(0,n);
+  let left=budget;
+  picks.forEach(o=>{o.qty=Math.min(o.cap,Math.floor(share/o.buy));left-=o.qty*o.buy;});
+  picks.forEach(o=>{const x=Math.min(o.cap-o.qty,Math.floor(left/o.buy));if(x>0){o.qty+=x;left-=x*o.buy;}});
+  return {at:Date.now(),budget,n,picks,left};}
+/* ---- track record: every pick is remembered on this device and checked later against what prices really did ----
+   A paper test, not your real trades: it assumes the whole suggested order was placed at the suggested prices,
+   allows 4 hours to buy and 12 hours in total, and values anything unsold at the instant-sell price. */
+function flipSim(o,data){const T=Math.floor(o.at/1000);let b=0,bd=0,s=0,last=0;
+  for(const w of data){const age=w.timestamp-T;if(age<0)continue;if(age>43200)break;if(w.avgLowPrice)last=w.avgLowPrice;
+    if(!bd&&age<14400){if(w.avgLowPrice&&w.avgLowPrice<=o.buy){b=Math.min(o.qty,b+(w.lowPriceVolume||1));if(b>=o.qty)bd=1;}continue;}
+    bd=1;if(s<b&&w.avgHighPrice&&w.avgHighPrice>=o.sell)s=Math.min(b,s+(w.highPriceVolume||1));}
+  const left=b-s,pnl=Math.round(s*flipNet(o,o.sell)+left*(last?flipNet(o,last):o.buy*.97)-b*o.buy);
+  return {b,s,pnl};}
+async function flipAudit(maxN){const now=Date.now(),todo=LIVE.flog.filter(o=>!o.fin&&now-o.at>=36e5).slice(-(maxN||12));
+  for(const o of todo){const age=now-o.at;
+    if(age>29*36e5){o.fin=1;if(!o.r)o.r={x:1};continue;}
+    try{const r=flipSim(o,(await flipJ("/timeseries?timestep=5m&id="+o.id)).data||[]);o.r=r;
+      if(age>=12*36e5||(r.b>0&&r.s>=r.b&&r.b>=o.qty)||(age>=4*36e5&&!r.b))o.fin=1;}catch(e){}}
+  liveSave();}
+function flipLogHTML(){const L=LIVE.flog.filter(o=>o.r&&!o.r.x);
+  if(!LIVE.flog.length)return "";
+  const pred=o=>o.qty*(flipNet(o,o.sell)-o.buy),st=o=>!o.r.b?"Never filled":o.r.s>=o.r.b?(o.r.b>=o.qty?"Bought and sold":"Part filled, sold"):o.fin?"Bought, not sold":"Still open";
+  let h=`<h3>Track record</h3>`;
+  if(!L.length)return h+`<p class="note">${LIVE.flog.length} pick${LIVE.flog.length===1?"":"s"} remembered. Come back in an hour or more and the Log checks what the prices really did.</p>`;
+  const fin=L.filter(o=>o.fin),tp=fin.reduce((a,o)=>a+pred(o),0),tr=fin.reduce((a,o)=>a+o.r.pnl,0);
+  if(fin.length)h+=`<div class="reward"><b>${fin.length} finished pick${fin.length===1?"":"s"}: ${flipNum(tr)} on paper, against ${flipNum(tp)} predicted.</b> ${fin.filter(o=>o.r.b&&o.r.s>=o.r.b).length} sold as planned, ${fin.filter(o=>!o.r.b).length} never filled, ${fin.filter(o=>o.r.pnl<0).length} lost money.</div>`;
+  h+=table(["Item","Picked","Predicted","Paper result","Outcome"],L.slice(-10).reverse().map(o=>[esc(o.n),esc(liveWhen(o.at)),flipNum(pred(o)),o.r.b?flipNum(o.r.pnl):"0",`<span class="tag ${!o.r.b?"chk":o.r.pnl<0?"no":o.r.s>=o.r.b?"ok":"chk"}">${st(o)}</span>`]));
+  return h+`<p class="note">A paper test of the picks shown on this device, not your real trades. It assumes the full order at the suggested prices, 4 hours to buy and 12 hours in total, and counts anything unsold at the instant-sell price. Picks are checked for about a day, then kept as they were.</p>`;}
+const flipGp=()=>{const v=parseFloat(String(LIVE.flip.gp).replace(",","."));return v>0&&isFinite(v)?Math.round(v*1e6):0;};
+const flipN=()=>Math.min(8,Math.max(1,Math.round(+LIVE.flip.n)||1));
+const flipBox=()=>flipResHTML()+flipLogHTML();
+function flipResHTML(){
+  if(FLIP.busy)return `<p class="note">Reading live Grand Exchange prices…</p>`;
+  let h=FLIP.msg?`<p class="note" role="alert" style="color:var(--red)">${esc(FLIP.msg)}</p>`:"";
+  const r=FLIP.res;if(!r)return h+`<p class="note">Type an amount, pick how many items and press the button.</p>`;
+  if(!r.picks.length)return h+`<div class="reward"><b>No flip passes the checks right now for ${gpf(r.budget)}.</b> Margins are thin or prices are moving. Try again in a few minutes or with a different amount.</div>`;
+  const mins=o=>{const m=Math.round(o.qty/Math.max(1,o.vol)*60);return m<5?"a few minutes":m<90?"about "+m+" min":"about "+(m/60).toFixed(1)+" hours";};
+  let cost=0,prof=0;
+  h+=table(["Item","Buy","Sell at","Profit","Safer sell","Break-even","Fills in"],r.picks.map(o=>{const c=o.qty*o.buy,p=o.qty*o.net;cost+=c;prof+=p;
+    const fbp=o.fb?o.qty*(flipNet(o,o.fb)-o.buy):0;
+    return [`<b><a href="https://prices.runescape.wiki/osrs/item/${o.id}" target="_blank" rel="noopener">${esc(o.n)}</a></b>${o.lim?"":`<span class="gsrc">Buy limit unknown</span>`}`,
+      `<span>${flipNum(o.qty)} at <b>${flipNum(o.buy)}</b> (${gpf(c)})</span>`,`<b>${flipNum(o.sell)}</b>`,`<b>${flipNum(p)}</b>`,
+      o.fb?`${flipNum(o.fb)} (${flipNum(fbp)} profit)`:"None that is safe",flipNum(o.be),mins(o)+" a side"];}));
+  h+=`<div class="reward"><b>${flipNum(prof)} profit on ${gpf(cost)} if every order fills${r.left>=1e5?`, ${gpf(r.left)} left over`:""}.</b>${r.picks.length<r.n?` Only ${r.picks.length} of ${r.n} items passed the checks.`:""}</div>
+    <p class="note">Live prices from the OSRS Wiki, read at ${esc(new Date(r.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}. Check them in game first. Profit is after the 2% tax and is not guaranteed: prices move, often after a Wednesday game update, and the data shows past trades, not the offers waiting now. If a bid hasn't started filling after 15 minutes, raise it a little at a time, never so far that the safer sell stops paying. If sells drop below break-even, decide whether to wait or exit. Press the button again for fresh prices.</p>`;
+  return h;}
+function flipSec(){if(noGE())return "";
+  return sec("📈 Grand Exchange flip finder",null,`<p class="note">Type what you can spend and how many items you want to flip at once. The Log reads live Grand Exchange prices and picks the items with the best profit that also traded steadily all day. Pressing the button contacts the OSRS Wiki.</p>
+    <div class="frow"><label>Coins to flip (M) <input id="flipGp" class="lvin" type="text" inputmode="decimal" value="${esc(LIVE.flip.gp)}" placeholder="e.g. 10"></label>
+    <label>Items <select id="flipN" class="lvin" style="width:auto">${[1,2,3,4,5,6,7,8].map(i=>`<option value="${i}" ${flipN()===i?"selected":""}>${i}</option>`).join("")}</select></label>
+    <label class="pref"><input type="checkbox" id="flipF2p" ${LIVE.flip.f2p?"checked":""}> Free-to-play items only</label>
+    <button class="btn on" data-flip-go="1">Find flips</button>${LIVE.flog.length?` <button class="btn" data-flip-audit="1">Check past picks</button>`:""}</div><div id="flipRes" aria-live="polite">${flipBox()}</div>`,true);}
+async function flipGo(auditOnly){const box=()=>document.getElementById("flipRes"),show=()=>{if(box())box().innerHTML=deEmo(flipBox());};if(FLIP.busy)return;FLIP.msg="";
+  if(!auditOnly&&!flipGp()){FLIP.msg="Type how many million coins you want to flip, for example 10.";show();return;}
+  FLIP.busy=true;show();
+  try{if(!auditOnly){FLIP.res=await flipFind(flipGp(),flipN(),!!LIVE.flip.f2p);
+      FLIP.res.picks.forEach(o=>{if(!LIVE.flog.some(x=>x.id===o.id&&FLIP.res.at-x.at<18e5))LIVE.flog.push({id:o.id,n:o.n,buy:o.buy,sell:o.sell,qty:o.qty,free:o.free?1:0,at:FLIP.res.at});});
+      LIVE.flog=LIVE.flog.slice(-60);liveSave();}
+    await flipAudit(auditOnly?30:8);
+  }catch(e){if(!auditOnly)FLIP.res=null;FLIP.msg="Couldn't reach the wiki's live prices. Check your connection and try again.";}
+  FLIP.busy=false;show();}
 
 /* ---- the wiki's full money making list ---- */
 const MM_SK=()=>[...Object.keys(GUIDE),"Combat"];
@@ -4184,16 +4305,21 @@ async function mmGo(){LIVE_MSG.mm="";LIVE_BUSY.mm=true;const box=()=>document.ge
   LIVE_BUSY.mm=false;if(!had&&LIVE.mm.length){render();return;}if(box())box().innerHTML=mmLiveResHTML();}
 document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
   if(t.closest("[data-bud-go]")){budGo();return;}
+  if(t.closest("[data-flip-go]")){flipGo();return;}
+  if(t.closest("[data-flip-audit]")){flipGo(true);return;}
   const own=t.closest("input[data-bud-own]");if(own&&own.checked){LIVE.had=[...new Set([...(LIVE.had||[]),own.getAttribute("data-id")])];liveSave();}
   if(t.closest("[data-mm-load]")){mmGo();return;}
   if(t.closest("[data-mmf-more]")){LIVE.mf.n=(+LIVE.mf.n||30)+30;const b=document.getElementById("mmLiveRes");if(b)b.innerHTML=mmLiveResHTML();}});
 const liveInput=e=>{const t=e.target;if(!t||!t.matches)return;
   if(t.id==="budGp"){LIVE.bud.gp=t.value.slice(0,12);liveSave();return;}
+  if(t.id==="flipGp"){LIVE.flip.gp=t.value.slice(0,12);liveSave();return;}
+  if(t.id==="flipN"){LIVE.flip.n=+t.value||1;liveSave();return;}
+  if(t.id==="flipF2p"){LIVE.flip.f2p=t.checked;liveSave();return;}
   if(t.id==="budStyle"){LIVE.bud.style=t.value;liveSave();const b=document.getElementById("budRes");if(b)b.innerHTML=budResHTML();return;}
   const k=t.id==="mmQ"?"q":t.getAttribute("data-mmf");if(!k)return;
   LIVE.mf[k]=t.type==="checkbox"?t.checked:k==="min"?+t.value:String(t.value).slice(0,60);LIVE.mf.n=30;liveSave();const b=document.getElementById("mmLiveRes");if(b)b.innerHTML=mmLiveResHTML();};
 document.addEventListener("input",liveInput);document.addEventListener("change",e=>{if(e.target&&e.target.tagName==="SELECT")liveInput(e);});
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="budGp"){e.preventDefault();budGo();}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="budGp"){e.preventDefault();budGo();}if(e.key==="Enter"&&e.target&&e.target.id==="flipGp"){e.preventDefault();flipGo();}});
 
 /* ===================== SYNC BETWEEN DEVICES (your own GitHub Gist) ===================== */
 /* The token and gist id live only in this browser, under their own key. They are never part of the save, an export or a backup. */
