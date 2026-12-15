@@ -7,7 +7,8 @@ import fs from "node:fs";
 const [, , pagePath, statePath] = process.argv;
 const START = 10_000_000, SLOTS = 8;
 /* hours. Set from a 9-day test on real prices (15 Dec 2026): 8 items beat 1, and waiting 48h for the sell beat 12h. */
-const POLICY = { buyGiveUpH: 2, buyStopH: 4, sellFallbackH: 24, liquidateH: 48 };
+/* 12-day test of community tips (15 Dec 2026): a 10h buy window beat 4h (179k against 164k per 10M round). */
+const POLICY = { buyGiveUpH: 6, buyStopH: 10, sellFallbackH: 24, liquidateH: 48 };
 const UA = "osrs-adventure-log paper flip test (github.com/Callumpje1/osrs-adventure-log)";
 const API = "https://prices.runescape.wiki/api/v1/osrs";
 

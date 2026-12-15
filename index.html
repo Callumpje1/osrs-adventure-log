@@ -4178,7 +4178,13 @@ async function flipFind(budget,n,f2p){
      - waiting up to 48 hours for the sell beat giving up after 12;
      - extra trend filters (low in the 24-hour range, moved more than 3% in a day, well above last week) looked good on one day
        and halved the profit over nine, so they are NOT used;
-     - real profit was about a third of the predicted figure. */
+     - real profit was about a third of the predicted figure.
+     Community tips tested the same way on 12 days (97 start times, 15 December 2026), gp per 10M round with 8 items:
+     - leaving the buy offer up 10 hours instead of 4: 179k against 164k, better in both halves (24 hours: 184k);
+     - "overnight" low bids 1% to 5% under the market: 134k down to 48k, most of the coins never get used;
+     - asking 1% more: 65k. Bidding a little more or asking a little less: no real difference;
+     - skipping cheap items, low-volume items or 1-coin margins: no gain;
+     - time of day: rounds started around 12:00 UTC did worst and around 18:00 UTC best, but with about 12 rounds per hour that is not proof. */
   const mid=b=>((b.avgLowPrice||b.avgHighPrice)+(b.avgHighPrice||b.avgLowPrice))/2,avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
   const trend=async o=>{const all=((await flipJ("/timeseries?timestep=1h&id="+o.id)).data||[]).filter(b=>b.avgLowPrice||b.avgHighPrice),d=all.slice(-24);
     if(d.length<20)return false;
@@ -4201,10 +4207,10 @@ async function flipFind(budget,n,f2p){
   return {at:Date.now(),budget,n,picks,left};}
 /* ---- track record: every pick is remembered on this device and checked later against what prices really did ----
    A paper test, not your real trades: it assumes the whole suggested order was placed at the suggested prices,
-   allows 4 hours to buy and 24 hours in total, and values anything unsold at the instant-sell price. */
+   allows 10 hours to buy and 24 hours in total, and values anything unsold at the instant-sell price. */
 function flipSim(o,data){const T=Math.floor(o.at/1000);let b=0,bd=0,s=0,last=0;
   for(const w of data){const age=w.timestamp-T;if(age<0)continue;if(age>86400)break;if(w.avgLowPrice)last=w.avgLowPrice;
-    if(!bd&&age<14400){if(w.avgLowPrice&&w.avgLowPrice<=o.buy){b=Math.min(o.qty,b+(w.lowPriceVolume||1));if(b>=o.qty)bd=1;}continue;}
+    if(!bd&&age<36000){if(w.avgLowPrice&&w.avgLowPrice<=o.buy){b=Math.min(o.qty,b+(w.lowPriceVolume||1));if(b>=o.qty)bd=1;}continue;}
     bd=1;if(s<b&&w.avgHighPrice&&w.avgHighPrice>=o.sell)s=Math.min(b,s+(w.highPriceVolume||1));}
   const left=b-s,pnl=Math.round(s*flipNet(o,o.sell)+left*(last?flipNet(o,last):o.buy*.97)-b*o.buy);
   return {b,s,pnl};}
@@ -4212,7 +4218,7 @@ async function flipAudit(maxN){const now=Date.now(),todo=LIVE.flog.filter(o=>!o.
   for(const o of todo){const age=now-o.at;
     if(age>29*36e5){o.fin=1;if(!o.r)o.r={x:1};continue;}
     try{const r=flipSim(o,(await flipJ("/timeseries?timestep=5m&id="+o.id)).data||[]);o.r=r;
-      if(age>=24*36e5||(r.b>0&&r.s>=r.b&&r.b>=o.qty)||(age>=4*36e5&&!r.b))o.fin=1;}catch(e){}}
+      if(age>=24*36e5||(r.b>0&&r.s>=r.b&&r.b>=o.qty))o.fin=1;}catch(e){}}
   liveSave();}
 function flipLogHTML(){const L=LIVE.flog.filter(o=>o.r&&!o.r.x);
   if(!LIVE.flog.length)return "";
@@ -4222,7 +4228,7 @@ function flipLogHTML(){const L=LIVE.flog.filter(o=>o.r&&!o.r.x);
   const fin=L.filter(o=>o.fin),tp=fin.reduce((a,o)=>a+pred(o),0),tr=fin.reduce((a,o)=>a+o.r.pnl,0);
   if(fin.length)h+=`<div class="reward"><b>${fin.length} finished pick${fin.length===1?"":"s"}: ${flipNum(tr)} on paper, against ${flipNum(tp)} predicted.</b> ${fin.filter(o=>o.r.b&&o.r.s>=o.r.b).length} sold as planned, ${fin.filter(o=>!o.r.b).length} never filled, ${fin.filter(o=>o.r.pnl<0).length} lost money.</div>`;
   h+=table(["Item","Picked","Predicted","Paper result","Outcome"],L.slice(-10).reverse().map(o=>[esc(o.n),esc(liveWhen(o.at)),flipNum(pred(o)),o.r.b?flipNum(o.r.pnl):"0",`<span class="tag ${!o.r.b?"chk":o.r.pnl<0?"no":o.r.s>=o.r.b?"ok":"chk"}">${st(o)}</span>`]));
-  return h+`<p class="note">A paper test of the picks shown on this device, not your real trades. It assumes the full order at the suggested prices, 4 hours to buy and 24 hours in total, and counts anything unsold at the instant-sell price. Picks are checked for about a day, then kept as they were.</p>`;}
+  return h+`<p class="note">A paper test of the picks shown on this device, not your real trades. It assumes the full order at the suggested prices, 10 hours to buy and 24 hours in total, and counts anything unsold at the instant-sell price. Picks are checked for about a day, then kept as they were.</p>`;}
 const flipGp=()=>{const v=parseFloat(String(LIVE.flip.gp).replace(",","."));return v>0&&isFinite(v)?Math.round(v*1e6):0;};
 const flipN=()=>Math.min(8,Math.max(1,Math.round(+LIVE.flip.n)||8));
 const flipBox=()=>flipResHTML()+flipLogHTML();
@@ -4239,7 +4245,7 @@ function flipResHTML(){
       `<span>${flipNum(o.qty)} at <b>${flipNum(o.buy)}</b> (${gpf(c)})</span>`,`<b>${flipNum(o.sell)}</b>`,`<b>${flipNum(p)}</b>`,
       o.fb?`${flipNum(o.fb)} (${flipNum(fbp)} profit)`:"None that is safe",flipNum(o.be),mins(o)+" a side"];}));
   h+=`<div class="reward"><b>${flipNum(prof)} profit on ${gpf(cost)} if every order fills${r.left>=1e5?`, ${gpf(r.left)} left over`:""}. Expect closer to ${flipNum(prof/3)}.</b> In a 9-day test on real prices, picks like these earned about a third of the predicted profit, because some orders never fill and some items drop.${r.n<4?" In that test one item at a time lost money on average and 8 items did best, so spread your coins if you can.":""}${r.picks.length<r.n?` Only ${r.picks.length} of ${r.n} items passed the checks.`:""}</div>
-    <p class="note">Live prices from the OSRS Wiki, read at ${esc(new Date(r.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}. Check them in game first. Profit is after the 2% tax and is not guaranteed: prices move, often after a Wednesday game update, and the data shows past trades, not the offers waiting now. If a bid hasn't started filling after 15 minutes, raise it a little at a time, never so far that the safer sell stops paying. Be patient with the sell: in testing, leaving it up for a day or two beat cutting the price after a few hours. Press the button again for fresh prices.</p>`;
+    <p class="note">Live prices from the OSRS Wiki, read at ${esc(new Date(r.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}. Check them in game first. Profit is after the 2% tax and is not guaranteed: prices move, often after a Wednesday game update, and the data shows past trades, not the offers waiting now. Buy one first to see that the prices still hold. Then give it time: in testing, leaving the buy offer up for 10 hours and the sell for a day or two beat every price tweak. Bidding a bit more, asking a bit less or bidding far below the market did not help. Press the button again for fresh prices.</p>`;
   return h;}
 function flipSec(){if(noGE())return "";
   return sec("📈 Grand Exchange flip finder",null,`<p class="note">Type what you can spend and how many items you want to flip at once (8 did best in testing, 1 did worst). The Log reads live Grand Exchange prices and picks the items with the best profit that also traded steadily all day. Pressing the button contacts the OSRS Wiki.</p>
