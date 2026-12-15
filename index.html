@@ -1003,6 +1003,22 @@ dialog#goal::backdrop{background:#0b0906c9}
 @media (prefers-reduced-motion:reduce){.goalmeter i{transition:none}}
 /* @slot pwa-css */
 .rkshield{font-size:40px;line-height:1}.rkshield.big{font-size:96px}
+/* the board's hero lays itself out by its own width, not the window's: with the side menu open it has far less room than the window suggests */
+.tdwrap{container-type:inline-size}
+@container (max-width:820px){
+ .tdhero{grid-template-columns:minmax(0,1fr)}
+ .tdrank,.tdstreak,.tdboss{padding:14px 16px;gap:12px}
+ .tdstreak,.tdboss{border-left:0;border-top:1px solid var(--stone-edge)}
+ .tdrank .shieldsvg{width:48px}
+ .tdflame{width:48px;height:56px;font-size:22px}
+ .bossico{width:48px;height:48px;font-size:26px}
+ .tdhero h2{font-size:23px}
+ .tdboss p{margin:0 0 6px}
+ .tdboss{grid-template-columns:auto minmax(0,1fr)}
+ .bosshp{grid-column:2}
+ .tdloop{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width:520px){.tdloop{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -3827,7 +3843,7 @@ function tdHero(o){
   const hit=P&&P.hp>hp?P.hp-hp:0,gain=P&&P.pts<rk.p&&P.ri===rk.i,up=P&&P.st<st,f0=gain?Math.min(1,Math.max(0,(P.pts-rk.cur[1])/span)):f;
   HERO_PREV={wk:wk.id,rsn:S.rsn,hp,pts:rk.p,ri:rk.i,st};
   const open=HERO_OPEN===null?!g.flags.tip:HERO_OPEN;
-  return `<section class="tdhero" style="--metal:${rk.cur[2]}" aria-label="Your board: rank, streak and boss of the week">${gain?`<b class="xpdrop" aria-hidden="true">${oi("skillsIcon")}+${rk.p-P.pts}</b>`:""}
+  return `<div class="tdwrap"><section class="tdhero" style="--metal:${rk.cur[2]}" aria-label="Your board: rank, streak and boss of the week">${gain?`<b class="xpdrop" aria-hidden="true">${oi("skillsIcon")}+${rk.p-P.pts}</b>`:""}
     <div class="tdrank ${gain?"gain":""}">${shieldSVG(rk.cur[2],rk.i+1)}<div class="tdbody">
       <div class="tdhd"><h2>${rk.cur[0]} <span class="tdk">board rank ${rk.i+1} of ${RANKS.length}</span></h2></div>
       <div class="ladder" role="img" aria-label="${rk.next?`${into} of ${span} points to ${rk.next[0]}`:"Top rank"}">${RANKS.map((r,i)=>i===rk.i&&rk.next?`<span class="cur" style="--c:${r[2]};--f:${f.toFixed(4)};--f0:${f0.toFixed(4)};--b:${fb.toFixed(4)}"><i class="tdy"></i><i class="fill"></i></span>`:`<i class="${i<=rk.i?"got":""}" style="--c:${r[2]}"></i>`).join("")}</div>
@@ -3855,7 +3871,7 @@ function tdHero(o){
         <div><h4>Reading it</h4><ul><li><span class="tdd hit"><i>Mo</i></span> A streak day</li><li><span class="tdd some"><i>Tu</i></span> Some tasks, not enough</li><li><span class="tdd today" style="--p:.34"><i>We</i></span> Today, fills up as you tick</li><li><span class="hpkey"></span> Striped HP: what today's open tasks can take off</li><li><span class="barkey"></span> Gold on the rank bar: earned today</li></ul></div>
       </div>
       <button class="btn on" data-tdhow="close">Got it</button></div>`:""}
-  </section>`;
+  </section></div>`;
 }
 document.addEventListener("click",e=>{const t=e.target.closest("[data-tdhow]");if(!t)return;const g=G(),was=HERO_OPEN===null?!g.flags.tip:HERO_OPEN;HERO_OPEN=t.dataset.tdhow==="close"?false:!was;if(!g.flags.tip){g.flags.tip=1;save();}render(true);
   const b=document.querySelector(".tdhow");if(b)b.focus({preventScroll:true});});
