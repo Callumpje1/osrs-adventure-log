@@ -5,7 +5,8 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: "17 * * * *"
+    # every 15 minutes, so "Load my data" is rarely more than a quarter of an hour behind WikiSync
+    - cron: "7,22,37,52 * * * *"
 
 permissions:
   contents: read

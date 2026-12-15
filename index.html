@@ -3020,6 +3020,8 @@ async function useData(data){const who=dataName(data);
     if(a==="fresh")startFresh(X);else if(a==="use")takeSnap("Before sync");else return null;
   }else if(typeof AS_BUSY==="undefined"||!AS_BUSY)takeSnap("Before sync"); /* a quiet automatic load does not use up a snapshot */
   return quiet(()=>applySync(data));}
+/* the paste fallback stays folded away; it opens by itself when a load fails or brings no quest data */
+const PASTE_T="📋 Loading failed? Paste the data in";
 async function doSync(){
   const n=(S.rsn||"").trim();
   S.sync={at:Date.now(),msg:"Loading…",ok:null};render(true);
@@ -3027,6 +3029,7 @@ async function doSync(){
   if(r&&r.cancel){S.sync={at:Date.now(),msg:"Cancelled. Nothing was changed.",ok:false};}
   else if(r)S.sync={at:Date.now(),msg:syncSummary(r.res)+(r.note?" "+r.note:""),ok:true};
   else S.sync={at:Date.now(),msg:f.blocked?"Couldn't reach the sites. Check your connection, then try again, or paste the data.":"Nothing was found for "+n+". Check the spelling.",ok:false};
+  SOPEN[hash(PASTE_T)]=!(r&&!r.cancel&&f.ws);
   save();render(true);
 }
 function syncTab(){
@@ -3034,10 +3037,10 @@ function syncTab(){
   return sec("🔄 Pull levels and quests from the game",null,`<p class="note">Pulls your real levels, finished quests and diary progress into the Log. Quests, diaries and combat tasks come from the WikiSync plugin in RuneLite, so they're as fresh as your last login with the plugin on. Levels and boss kills come from the Hiscores, read through Wise Old Man, a public tracker. Syncing only adds ticks and updates levels. It never unticks anything.</p>
    <div class="frow"><label>Account name <input id="rsn" class="lvin" style="width:190px;text-align:left" value="${esc(n)}" maxlength="12"></label><button class="btn on" id="bSync">Load my data</button><button class="btn" data-obopen="1">Run setup again</button></div><div class="frow">${asBox()}</div>${RSN_MSG?`<p class="note" id="rsnMsg" role="alert" style="color:var(--red)">${esc(RSN_MSG)}</p>`:""}
    ${sy?`<div class="reward"><b>${sy.ok===null?"Working":sy.ok?"Synced":"Not synced"}:</b> ${esc(sy.msg)} <small>(${new Date(sy.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})})</small></div>`:""}<p class="note" id="asLine" ${asLine()?"":"hidden"}>${esc(asLine())}</p>`)+
-  sec("📋 If loading fails: paste it in",null,`<p class="note">A fallback for when the button can't reach the sites:</p>
+  sec(PASTE_T,null,`<p class="note">Only needed when the button above can't load your quests. The game sites don't let a web page read them directly, so you open the data yourself and paste it:</p>
    <ol class="steps"><li>Open <a href="${wsUrl(n)}" target="_blank" rel="noopener">your WikiSync data</a> in a new tab (<a href="${hsUrl(n)}" target="_blank" rel="noopener">your Hiscores data</a> works too, for levels and boss kill counts).</li><li>Select everything on that page and copy it.</li><li>Paste it below and press Apply.</li></ol>
    <textarea id="syncPaste" class="short" placeholder="Paste the text from that page here" aria-label="Pasted account data"></textarea>
-   <div class="frow" style="margin-top:8px"><button class="btn on" id="bPaste">Apply pasted data</button></div>`)+
+   <div class="frow" style="margin-top:8px"><button class="btn on" id="bPaste">Apply pasted data</button></div>`,false)+
   sec("ℹ️ What syncs and what doesn't",null,table(["Thing","Synced?","Note"],[["Skill levels","Yes","From WikiSync or the Hiscores"],["Quests","Yes","Matched by name; quest points update from the ticks"],["Diary tasks (all four tiers)","Yes","Task by task from WikiSync"],["Combat tasks","Yes","From WikiSync, matched by task ID"],["Boss kills","Some","From the Hiscores: a boss step is ticked when its kill count is reached"],["Slayer, gear, unlocks","No","Tick them yourself; quest, diary and spell unlocks tick themselves"],["Farming timers, notes, dailies","No","These only exist in the Log"]]),false);
 }
 
