@@ -1016,7 +1016,9 @@ dialog#goal::backdrop{background:#0b0906c9}
  .tdboss p{margin:0 0 6px}
  .tdboss{grid-template-columns:auto minmax(0,1fr)}
  .bosshp{grid-column:2}
+ .tdloop{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@container (max-width:520px){.tdloop{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
