@@ -1,0 +1,40 @@
+{
+ "start": 10000000,
+ "cash": 2855122,
+ "pos": {
+  "id": 31081,
+  "n": "Antler guard",
+  "free": 0,
+  "buy": 274803,
+  "sell": 286706,
+  "ask": 286706,
+  "be": 280412,
+  "fb": 0,
+  "qty": 26,
+  "predicted": 160394,
+  "reserved": 7144878,
+  "spent": 0,
+  "proceeds": 0,
+  "bought": 0,
+  "sold": 0,
+  "placed": 1797370166,
+  "lastTs": 1797369866,
+  "pos": 24,
+  "bars": 24,
+  "vol": 26,
+  "commit": "977bb7b"
+ },
+ "history": [],
+ "noPick": [],
+ "runs": 1,
+ "lastRun": "2026-12-15T21:29Z",
+ "equity": 10000000,
+ "summary": {
+  "trades": 0,
+  "won": 0,
+  "lost": 0,
+  "neverFilled": 0,
+  "predicted": 0,
+  "realised": 0
+ }
+}
