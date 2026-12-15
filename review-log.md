@@ -24,3 +24,14 @@ show realistic profit (a third), patience text, track record horizon 24h, paper 
 The paper test ran one item at a time until that pull request is merged; compare trades by their `slots` and `commit` fields.
 
 To repeat or extend this test you need the price API, which is only reachable through a browser tab (Claude in Chrome) on the site's origin.
+
+## 2026-12-15, later: community tips tested (12 days, 97 starts, 8 items, 48h sells)
+
+Reddit was not reachable from the tools (search with a reddit filter is refused), so tips came from community flipping guides (GE Tracker guide, OSRS Wiki merchanting pages, osrsguru, osrstoolkit).
+Average gp per 10M round (half 1, half 2): base 164k (180, 148). Buy window 10h 179k (197, 162), 16h 183k, 24h 184k: KEPT (paper POLICY buyStopH 10, buyGiveUpH 6).
+Overnight low bids -1% 134k, -2% 98k, -3% 75k, -5% 48k (profit per coin actually spent rises, but most coins sit idle): rejected. Ask +1%: 65k. Small bid/ask tweaks: no difference.
+Min price 100 gp 159k, 1000 gp 134k; daily volume >= 5000 121k (smaller worst round, -121k against -258k): rejected.
+Items at once with 10h window: 1: 41k, 4: 97k, 6: 152k, 8: 179k, 12: 187k, 16: 173k.
+Start hour UTC: 0h 186, 3h 180, 6h 185, 9h 145, 12h 109, 15h 151, 18h 200, 21h 155 (about 12 rounds each: hypothesis only; check again with more days).
+Untested ideas from the guides: reading update news before the Wednesday update; item-set and decanting flips; avoiding items featured by content creators.
+Other data sources to consider: the wiki also serves /6h and /24h bulk windows and daily volumes; the official Jagex item database API gives the daily guide price; Callum's own trade history (RuneLite Flipping Utilities export) would be the only source of real fills.
