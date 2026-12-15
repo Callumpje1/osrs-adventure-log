@@ -51,7 +51,8 @@ for (const p of S.positions) {
       const x = Math.min(p.qty - p.bought, w.lowPriceVolume || 1); p.bought += x; p.spent += x * p.buy; if (!p.firstBuy) p.firstBuy = w.timestamp;
       if (p.bought >= p.qty) p.buyDone = w.timestamp; }
     if (!p.buyDone && age >= POLICY.buyStopH) p.buyDone = w.timestamp;
-    if (p.buyDone && p.ask === p.sell && p.fb && (w.timestamp - p.buyDone) / 3600 >= POLICY.sellFallbackH) p.ask = p.fb;
+    /* 24-day test (16 Dec 2026): a day after the first buy, ask just above break-even; better in both halves than waiting or dumping */
+    if (p.firstBuy && p.ask === p.sell && (w.timestamp - p.firstBuy) / 3600 >= POLICY.sellFallbackH) p.ask = Math.min(p.sell, p.be + Math.max(1, Math.round(p.be * .001)));
   }
   const age = (now - p.placed) / 3600;
   if (!p.bought && age >= POLICY.buyGiveUpH) close(p, "buy never filled");
