@@ -1,0 +1,38 @@
+name: Crypto paper test
+
+# A fake 1000 euro in bitcoin, checked once a day with the rules in crypto/strategies.mjs.
+# Results go to crypto.json on the paper-test branch. No real money or orders. Delete this file to stop it.
+on:
+  schedule:
+    - cron: "25 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crypto-paper
+  cancel-in-progress: false
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get the results branch
+        run: |
+          git fetch origin paper-test:paper-test
+          git worktree add ../results paper-test
+      - name: Check prices and rules
+        run: node crypto/paper.mjs ../results/crypto.json
+      - name: Save
+        run: |
+          cd ../results
+          git config user.name "crypto-paper"
+          git config user.email "crypto-paper@users.noreply.github.com"
+          git add crypto.json
+          git commit -q -m "Crypto paper: $(date -u +%Y-%m-%dT%H:%MZ)" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin paper-test && git push -q origin HEAD:paper-test && break; sleep 5; done
