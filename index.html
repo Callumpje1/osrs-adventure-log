@@ -2681,11 +2681,12 @@ function sanitize(o){
 let S=defaults();delete S.gen;
 try{const raw=localStorage.getItem(KEY);
   if(raw!==null){try{S=sanitize(JSON.parse(raw));}catch(e){try{localStorage.setItem(KEY+"-unreadable",raw);}catch(_){}S=defaults();S._bad=1;S.tab="sync";S.tdSeen=1;}}}catch(e){}
-const own=()=>(S.rsn||"").trim().toLowerCase()==="flip0matic";
+/* the account was renamed from FLIP0MATIC to FLIPOMATIC in December 2026; saves under the old name are carried over in migrate() */
+const own=()=>/^flip[0o]matic$/i.test((S.rsn||"").trim());
 /* Saves from before the Log worked for any account: name them, tick the quests that used to be assumed done. */
 let MIGRATED=false;
-function migrate(){let ch=false;if(S.gen)return migrate2();
-  if(S.seed||Object.keys(S.c||{}).length||Object.keys(S.lv||{}).length){if(!S.rsn)S.rsn="FLIP0MATIC";S.c=S.c||{};LEGACY.forEach(n=>{S.c["q:"+n]=true;});
+function migrate(){let ch=false;if(/^flip0matic$/i.test((S.rsn||"").trim())){S.rsn="FLIPOMATIC";ch=true;}if(S.gen)return migrate2()||ch;
+  if(S.seed||Object.keys(S.c||{}).length||Object.keys(S.lv||{}).length){if(!S.rsn)S.rsn="FLIPOMATIC";S.c=S.c||{};LEGACY.forEach(n=>{S.c["q:"+n]=true;});
     const sp=S.td&&S.td.p&&S.td.p.story;if(sp){if(Number.isInteger(sp.c)&&sp.c+1<CH.length)sp.c++;else delete S.td.p.story;}ch=MIGRATED=true;}
   S.gen=1;return migrate2()||ch;}
 /* generation 2: five story steps became miniquests; a ticked old step ticks the miniquest (the old key is kept) */
@@ -4543,7 +4544,7 @@ function ask({title,text,buttons}){
     const f=d.querySelector("[data-ask].focus")||d.querySelector(".btn.on")||d.querySelector(".btn");if(f)f.focus();});}
 /* ---- whose log this is ---- */
 let RSN_MSG="",ACC=null;
-const canonName=v=>{v=String(v||"").trim().replace(/\s+/g," ");return v.toLowerCase()==="flip0matic"?"FLIP0MATIC":v;};
+const canonName=v=>{v=String(v||"").trim().replace(/\s+/g," ");return /^flip[0o]matic$/i.test(v)?"FLIPOMATIC":v;};
 const hasProgress=()=>Object.keys(S.c||{}).length>0||Object.keys(S.lv||{}).length>0||!!(S.g&&S.g.pts>0)||!!String(S.notes||"").trim();
 function startFresh(v){takeSnap(`Before starting a fresh log for ${v}`);const tab=S.tab;S=defaults();S.rsn=v;S.tab=tab;S.day=today;S.tdSeen=1;if(!applySeed())quiet(()=>{});save();}
 /* every change of account name goes through here. Resolves "empty", "cancel", "ok" or "seeded" (the owner's data was loaded) */
@@ -4568,7 +4569,7 @@ function replaceState(obj,why){const n=sanitize(obj);if(why)takeSnap(why);const 
   quiet(()=>{migrate();if(typeof applySeed==="function")applySeed();});save();render(true);}
 function ioMsg(m){IO_MSG=m;if(S.tab!=="sync"){fx("info","Save file",m);}render(true);}
 async function importText(x){let o;try{o=sanitize(JSON.parse(x));}catch(e){return ioMsg("That file isn't an Adventure Log save. Nothing was changed.");}
-  if(!o.gen&&!o.rsn)o.rsn="FLIP0MATIC";
+  if(!o.gen&&!o.rsn)o.rsn="FLIPOMATIC";
   if(typeof importCheck==="function"&&!await importCheck(o))return;
   if(window.__ghReplace&&!await window.__ghReplace("Importing"))return render(true);
   replaceState(o,"Before import");ioMsg("Imported. The log from before is kept as a snapshot below.");if(GH.force)ghSync();}
