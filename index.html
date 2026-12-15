@@ -1015,6 +1015,10 @@ dialog#goal::backdrop{background:#0b0906c9}
 @media (prefers-reduced-motion:reduce){.goalmeter i{transition:none}}
 /* @slot pwa-css */
 .rkshield{font-size:40px;line-height:1}.rkshield.big{font-size:96px}
+/* finished rows keep readable contrast (4.5:1) on the darker done background */
+#main li.done .t{color:#0e4716}
+#main .tdq.done .tdcat,#main .tdq.done .tdpts{color:#3a2f1f}
+#main .tdq.done .tdstamp{--c:#0e4716;color:#0e4716;border-color:#0e4716}
 /* the board's hero lays itself out by its own width, not the window's: with the side menu open it has far less room than the window suggests */
 .tdwrap{container-type:inline-size}
 @container (max-width:820px){
