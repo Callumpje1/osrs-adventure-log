@@ -4243,7 +4243,25 @@ function flipLogHTML(){const L=LIVE.flog.filter(o=>o.r&&!o.r.x);
   return h+`<p class="note">A paper test of the picks shown on this device, not your real trades. It assumes the full order at the suggested prices, 10 hours to buy and 48 hours in total, with the asking price lowered to just above break-even after 24 hours, and counts anything unsold at the instant-sell price. Picks are checked for two days, then kept as they were.</p>`;}
 const flipGp=()=>{const v=parseFloat(String(LIVE.flip.gp).replace(",","."));return v>0&&isFinite(v)?Math.round(v*1e6):0;};
 const flipN=()=>Math.min(8,Math.max(1,Math.round(+LIVE.flip.n)||8));
-const flipBox=()=>flipResHTML()+flipLogHTML();
+const flipBox=()=>flipResHTML()+flipLogHTML()+flipPaperHTML();
+/* ---- the hourly paper test (paper/flip-paper.mjs): a fake 10M traded with these rules, results in paper.json on the paper-test branch ---- */
+const FLIP_PAPER="https://raw.githubusercontent.com/Callumpje1/osrs-adventure-log/paper-test/paper.json";
+async function flipPaperGo(){const box=document.getElementById("flipRes"),show=()=>{if(box)box.innerHTML=deEmo(flipBox());};
+  FLIP.pmsg="Reading the paper test…";show();
+  try{const r=await fetch(FLIP_PAPER+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("http "+r.status);FLIP.paper=await r.json();FLIP.pmsg="";}
+  catch(e){FLIP.pmsg="Couldn't read the paper test results. Check your connection and try again.";}
+  show();}
+function flipPaperHTML(){const S=FLIP.paper;let h=`<h3>Paper test: fake 10M, traded every hour</h3>`;
+  if(FLIP.pmsg)h+=`<p class="note" role="alert">${esc(FLIP.pmsg)}</p>`;
+  if(!S)return h+`<p class="note">A fake 10M is traded with these rules every hour, 8 items at a time. Pressing the button reads the results from GitHub.</p><div class="frow"><button class="btn" data-flip-paper="1">Show paper test</button></div>`;
+  const H=S.history||[],P=S.positions||[],d=S.equity-S.start,sg=n=>(n>0?"+":"")+flipNum(n),when=t=>liveWhen(Date.parse(String(t).replace(/Z$/,":00Z")));
+  const real=H.reduce((a,t)=>a+t.pnl,0),pred=H.reduce((a,t)=>a+(t.bought?t.predicted:0),0),nf=H.filter(t=>!t.bought).length;
+  const openPnl=o=>Math.round(o.proceeds+(o.bought-o.sold)*flipNet(o,o.lastLow||o.buy)-o.spent),op=P.reduce((a,o)=>a+openPnl(o),0);
+  h+=`<div class="reward"><b>${flipNum(S.equity)} now, from ${flipNum(S.start)}: ${sg(d)} on paper.</b> ${H.length} closed trade${H.length===1?"":"s"} made ${sg(real)}${pred?` against ${flipNum(pred)} if every order had filled`:""}: ${H.filter(t=>t.pnl>0).length} won, ${H.filter(t=>t.pnl<0).length} lost, ${nf} never filled. ${P.length} open order${P.length===1?"":"s"} stand${P.length===1?"s":""} at ${sg(op)}. ${gpf(S.inUse||0)} of the coins is in use. Last run ${esc(when(S.lastRun))}.</div>`;
+  if(H.length)h+=table(["Item","Closed","If all filled","Result","Outcome"],H.slice(-12).reverse().map(t=>[esc(t.n),esc(when(t.closed)),flipNum(t.predicted),t.bought?sg(t.pnl):"0",
+    `<span class="tag ${!t.bought?"chk":t.pnl<0?"no":t.reason==="sold at target"?"ok":"chk"}">${esc(t.reason.charAt(0).toUpperCase()+t.reason.slice(1))}</span>`]));
+  if(P.length)h+=table(["Open order","Bought","Sold","Buy / sell at","So far"],P.map(o=>[esc(o.n),flipNum(o.bought)+" of "+flipNum(o.qty),flipNum(o.sold),flipNum(o.buy)+" / "+flipNum(o.ask),o.bought?sg(openPnl(o)):"0"]));
+  return h+`<p class="note">Not real coins and not your trades. Fills are worked out from 5-minute average prices and assume every order is first in the queue, so this is the best case: real results will be lower. Trades that close early are the ones that hit their target; losers take a day or two to show. Unsold items are counted at the instant-sell price after tax.</p><div class="frow"><button class="btn" data-flip-paper="1">Refresh paper test</button></div>`;}
 function flipResHTML(){
   if(FLIP.busy)return `<p class="note">Reading live Grand Exchange prices…</p>`;
   let h=FLIP.msg?`<p class="note" role="alert" style="color:var(--red)">${esc(FLIP.msg)}</p>`:"";
@@ -4330,6 +4348,7 @@ document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
   if(t.closest("[data-bud-go]")){budGo();return;}
   if(t.closest("[data-flip-go]")){flipGo();return;}
   if(t.closest("[data-flip-audit]")){flipGo(true);return;}
+  if(t.closest("[data-flip-paper]")){flipPaperGo();return;}
   const own=t.closest("input[data-bud-own]");if(own&&own.checked){LIVE.had=[...new Set([...(LIVE.had||[]),own.getAttribute("data-id")])];liveSave();}
   if(t.closest("[data-mm-load]")){mmGo();return;}
   if(t.closest("[data-mmf-more]")){LIVE.mf.n=(+LIVE.mf.n||30)+30;const b=document.getElementById("mmLiveRes");if(b)b.innerHTML=mmLiveResHTML();}});
