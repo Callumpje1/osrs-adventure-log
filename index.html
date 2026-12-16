@@ -4342,6 +4342,21 @@ async function mmLoad(){const j=await (await fetch("https://oldschool.runescape.
   const list=mmParse(j.parse.text["*"]);if(list.length<50)throw new Error("unexpected page");LIVE.mm=list;LIVE.mmT=Date.now();liveSave();}
 const mmIts=()=>{const o=["Low","Moderate","Medium","High"],v=[...new Set(LIVE.mm.map(m=>m.it).filter(Boolean))];return v.sort((a,b)=>(o.indexOf(a)+1||9)-(o.indexOf(b)+1||9));};
 const mmOpen=m=>!missing(m.req).length,mmFits=m=>mmOpen(m)&&!missing(m.rec).length;
+/* XP still needed to reach every level the wiki lists for a method, required and recommended. Levels only: quests and gear are not checked.
+   Combat is an estimate (200k XP a level), since it depends on which skills you train. */
+function mmNeed(m){const by={};[[m.req,0],[m.rec,1]].forEach(([r,rc])=>missing(r).forEach(x=>{const g=/^(.+) (\d+)$/.exec(x);if(!g)return;const L=Math.min(+g[2],g[1]==="Combat"?126:99);if(!by[g[1]]||L>by[g[1]].L)by[g[1]]={k:g[1],L,rc};}));
+  const list=Object.values(by).map(o=>{const cur=o.k==="Combat"?cbLevel():lvl(o.k);return Object.assign(o,{cur,xp:o.k==="Combat"?Math.max(0,o.L-cur)*2e5:Math.max(0,XP[o.L]-XP[cur])});}).sort((a,b)=>b.xp-a.xp);
+  return {list,xp:list.reduce((a,o)=>a+o.xp,0)};}
+const mmPool=()=>LIVE.mm.filter(m=>!(noGE()&&/^Processing/i.test(m.cat)));
+/* "your best" is the top card of "Best money you can make right now": the Log's own list, where quests and recommended stats are checked.
+   The wiki's list only gives skill levels, so its best "open" method can be a boss you cannot do yet and would hide almost everything. */
+const mmBench=()=>mmList().filter(m=>!missing(m.req).length&&!recMiss(m.rec).length&&!/^Wilderness/.test(m.note)&&m.n!=="Last Man Standing").sort((a,b)=>b.gp-a.gp)[0]||null;
+/* methods you do not meet the levels for yet that pay more than your best one, closest first */
+function mmNextList(all){const f=LIVE.mf,q=String(f.q||"").toLowerCase().trim(),b=mmBench(),floor=b?b.gp:0;
+  return mmPool().filter(m=>!mmFits(m)&&m.gp>floor&&(all||((!f.cat||m.cat===f.cat)&&(!f.it||m.it===f.it)&&m.gp>=(+f.min||0)&&(!f.f2p||m.f2p)&&(!q||(m.n+" "+(m.sk||m.req+" "+m.rec+" "+m.note)).toLowerCase().includes(q)))))
+    .map(m=>({m,need:mmNeed(m)})).filter(x=>x.need.list.length).sort((a,b)=>a.need.xp-b.need.xp||b.m.gp-a.m.gp);}
+const mmNeedTxt=x=>x.need.list.map(o=>`${esc(o.k)} ${o.cur} to ${o.L}${o.rc?" (recommended)":""}`).join(", ");
+const mmNextRows=(xs,b)=>xs.map(x=>[mmLink(x.m),gpf(x.m.gp)+(b?` <small>+${gpf(x.m.gp-b.gp)}</small>`:""),mmNeedTxt(x),x.need.xp.toLocaleString(),esc(x.m.it)]);
 function mmLiveList(){const f=LIVE.mf,q=String(f.q||"").toLowerCase().trim();
   return LIVE.mm.filter(m=>!(noGE()&&/^Processing/i.test(m.cat))).filter(m=>(f.show==="all"||(f.show==="fit"?mmFits(m):mmOpen(m)))&&(!f.cat||m.cat===f.cat)&&(!f.it||m.it===f.it)&&m.gp>=(+f.min||0)&&(!f.f2p||m.f2p)&&(!q||(m.n+" "+(m.sk||m.req+" "+m.rec+" "+m.note)).toLowerCase().includes(q))).sort((a,b)=>b.gp-a.gp);}
 const mmLink=m=>m.u?`<a href="https://oldschool.runescape.wiki${esc(m.u)}" target="_blank" rel="noopener">${esc(m.n)}</a>`:esc(m.n);
@@ -4351,14 +4366,21 @@ function mmLiveResHTML(){if(LIVE_BUSY.mm)return `<p class="note">Reading the wik
   if(!LIVE.mm.length)return h;
   const list=mmLiveList(),n=Math.max(30,+LIVE.mf.n||30),fit=LIVE.mm.filter(m=>mmFits(m)&&!(noGE()&&/^Processing/i.test(m.cat))).sort((a,b)=>b.gp-a.gp);
   const sug=mmIts().map(it=>[it,fit.filter(m=>m.it===it).slice(0,3)]).filter(x=>x[1].length);
-  if(sug.length)h+=`<h3>Suggested for your levels</h3><p class="note">The three best-paying methods where you meet every level the wiki lists, recommended ones included, for each effort level. The wiki's levels are a guide; quests and gear it mentions are shown but not checked.</p>`+table(["Effort","Method","gp/hr","Category"],sug.flatMap(([it,ms])=>ms.map(m=>[esc(it),mmLink(m),gpf(m.gp),esc(m.cat)])));
+  if(sug.length&&LIVE.mf.show!=="next")h+=`<h3>Suggested for your levels</h3><p class="note">The three best-paying methods where you meet every level the wiki lists, recommended ones included, for each effort level. The wiki's levels are a guide; quests and gear it mentions are shown but not checked.</p>`+table(["Effort","Method","gp/hr","Category"],sug.flatMap(([it,ms])=>ms.map(m=>[esc(it),mmLink(m),gpf(m.gp),esc(m.cat)])));
+  const bench=mmBench(),benchTxt=bench?`${esc(bench.n)}, ${gpf(bench.gp)}/hr`:"none yet";
+  if(LIVE.mf.show==="next"){const nx=mmNextList();
+    h+=`<h3>${nx.length} method${nx.length===1?"":"s"} that pay more than your best, closest first</h3><p class="note">Your best now, from "Best money you can make right now": ${benchTxt}. Sorted by the XP you still need for the levels the wiki lists, recommended ones included. Quests and gear are not checked, and a Combat level is counted as about 200k XP.</p>`+(nx.length?table(["Method","gp/hr","Levels still needed","XP to go","Effort"],mmNextRows(nx.slice(0,n),bench)):`<p class="note">Nothing that pays more matches these filters. Widen one of them.</p>`);
+    if(nx.length>n)h+=`<p><button class="btn" data-mmf-more="1">Show 30 more</button></p>`;
+    return h;}
+  const teaser=mmNextList(true);
+  if(teaser.length)h+=`<h3>Next to unlock</h3><p class="note">Methods that pay more than your best (${benchTxt}), closest first by the XP you still need.</p>`+table(["Method","gp/hr","Levels still needed","XP to go","Effort"],mmNextRows(teaser.slice(0,5),bench))+(teaser.length>5?`<p><button class="btn" data-mmf-next="1">Show all ${teaser.length}</button></p>`:"");
   h+=`<h3>${list.length} of ${LIVE.mm.length} methods match</h3>`+(list.length?table(["Method","gp/hr","Effort","Category","The wiki lists","Status"],list.slice(0,n).map(m=>[mmLink(m),gpf(m.gp),esc(m.it),esc(m.cat),esc(m.sk||[m.req,m.rec?"recommended "+m.rec:""].filter(Boolean).join("; ")||"Nothing"),mmStat(m)])):`<p class="note">Nothing matches these filters. Widen one of them.</p>`);
   if(list.length>n)h+=`<p><button class="btn" data-mmf-more="1">Show 30 more</button></p>`;
   return h;}
 function mmLiveSec(){const f=LIVE.mf,cats=[...new Set(LIVE.mm.map(m=>m.cat).filter(Boolean))].sort(),its=mmIts();
   const opt=(v,l,cur)=>`<option value="${esc(v)}" ${String(cur)===String(v)?"selected":""}>${esc(l)}</option>`;
   const ctl=LIVE.mm.length?`<div class="frow mmf">
-    <label>Show <select class="lvin" style="width:auto" data-mmf="show">${opt("open","I meet the listed levels",f.show)}${opt("fit","Recommended levels met too",f.show)}${opt("all","Everything",f.show)}</select></label>
+    <label>Show <select class="lvin" style="width:auto" data-mmf="show">${opt("open","I meet the listed levels",f.show)}${opt("fit","Recommended levels met too",f.show)}${opt("all","Everything",f.show)}${opt("next","Next to unlock: pays more than my best",f.show)}</select></label>
     <label>Category <select class="lvin" style="width:auto" data-mmf="cat">${opt("","Any",f.cat)}${cats.map(c=>opt(c,c,f.cat)).join("")}</select></label>
     <label>Effort <select class="lvin" style="width:auto" data-mmf="it">${opt("","Any",f.it)}${its.map(c=>opt(c,c,f.it)).join("")}</select></label>
     <label>At least <select class="lvin" style="width:auto" data-mmf="min">${[[0,"Any"],[250000,"250k/hr"],[500000,"500k/hr"],[1000000,"1M/hr"],[2000000,"2M/hr"],[5000000,"5M/hr"]].map(x=>opt(x[0],x[1],f.min)).join("")}</select></label>
@@ -4376,6 +4398,7 @@ document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
   if(t.closest("[data-flip-paper]")){flipPaperGo();return;}
   const own=t.closest("input[data-bud-own]");if(own&&own.checked){LIVE.had=[...new Set([...(LIVE.had||[]),own.getAttribute("data-id")])];liveSave();}
   if(t.closest("[data-mm-load]")){mmGo();return;}
+  if(t.closest("[data-mmf-next]")){LIVE.mf.show="next";LIVE.mf.n=30;liveSave();const sl=document.querySelector('select[data-mmf="show"]');if(sl)sl.value="next";const b=document.getElementById("mmLiveRes");if(b)b.innerHTML=mmLiveResHTML();return;}
   if(t.closest("[data-mmf-more]")){LIVE.mf.n=(+LIVE.mf.n||30)+30;const b=document.getElementById("mmLiveRes");if(b)b.innerHTML=mmLiveResHTML();}});
 const liveInput=e=>{const t=e.target;if(!t||!t.matches)return;
   if(t.id==="budGp"){LIVE.bud.gp=t.value.slice(0,12);liveSave();return;}
