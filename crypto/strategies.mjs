@@ -21,5 +21,8 @@ export const STRATS = {
   momentum30: (C, i, pos) => i < 30 ? pos : C[i].c > C[i - 30].c ? 1 : 0,
   breakout20_10: don(20, 10),
 };
-/* costs of one switch on Kraken Pro at the smallest volume tier: taker fee plus crossing the spread (assumption, check it) */
+/* Assumed cost of one switch (fee plus spread). Checked 16 Dec 2026 against the exchanges' own fee pages:
+   Bitvavo lowest tier 0.15% maker / 0.25% taker; Kraken Pro lowest tier 0.40% maker / 0.80% taker (since 9 July 2026);
+   the BTC/EUR spread on Kraken was 0.0002% at both checks. So 0.4% is too low for a market order on Kraken Pro, about right
+   for a limit order there, and cautious for Bitvavo. Kept at 0.4%; paper.mjs also reports the backtest at 0.25%, 0.8% and 1.5%. */
 export const FEE = 0.004;
