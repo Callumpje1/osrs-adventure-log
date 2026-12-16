@@ -8,7 +8,7 @@
    "btc": 0.023789019939956517,
    "eur": 0,
    "trades": [],
-   "lastCandle": "2026-12-14"
+   "lastCandle": "2026-12-15"
   },
   "sma20_band2": {
    "pos": 0,
@@ -23,7 +23,7 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-14"
+   "lastCandle": "2026-12-15"
   },
   "sma50_band2": {
    "pos": 0,
@@ -38,7 +38,7 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-14"
+   "lastCandle": "2026-12-15"
   },
   "sma100_band2": {
    "pos": 0,
@@ -53,7 +53,7 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-14"
+   "lastCandle": "2026-12-15"
   },
   "ema10_30": {
    "pos": 0,
@@ -68,7 +68,7 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-14"
+   "lastCandle": "2026-12-15"
   },
   "momentum30": {
    "pos": 0,
@@ -83,14 +83,14 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-14"
+   "lastCandle": "2026-12-15"
   },
   "breakout20_10": {
    "pos": 1,
    "btc": 0.023789019939956517,
    "eur": 0,
    "trades": [],
-   "lastCandle": "2026-12-14"
+   "lastCandle": "2026-12-15"
   }
  },
  "days": [
@@ -110,38 +110,55 @@
     "momentum30": 996,
     "breakout20_10": 1000
    }
+  },
+  {
+   "at": "2026-12-16T06:53Z",
+   "candle": "2026-12-15",
+   "close": 41113.6,
+   "bid": 41285.8,
+   "ask": 41285.9,
+   "main": "sma50_band2",
+   "values": {
+    "hold": 982.15,
+    "sma20_band2": 996,
+    "sma50_band2": 996,
+    "sma100_band2": 996,
+    "ema10_30": 996,
+    "momentum30": 996,
+    "breakout20_10": 982.15
+   }
   }
  ],
  "backtest": {
-  "asOf": "2026-12-14",
+  "asOf": "2026-12-15",
   "candles": 720,
   "note": "1000 euro starting in BTC; windows end today",
   "rows": {
    "hold": {
     "last520d": {
-     "end": 419,
+     "end": 401,
      "trades": 0,
      "maxDrawdownPct": 62
     },
     "last365d": {
-     "end": 566,
+     "end": 559,
      "trades": 0,
      "maxDrawdownPct": 52
     },
     "last180d": {
-     "end": 760,
+     "end": 749,
      "trades": 0,
      "maxDrawdownPct": 48
     },
     "last90d": {
-     "end": 649,
+     "end": 619,
      "trades": 0,
      "maxDrawdownPct": 48
     }
    },
    "sma20_band2": {
     "last520d": {
-     "end": 877,
+     "end": 869,
      "trades": 21,
      "maxDrawdownPct": 29
     },
@@ -151,19 +168,19 @@
      "maxDrawdownPct": 13
     },
     "last180d": {
-     "end": 1075,
+     "end": 1097,
      "trades": 7,
      "maxDrawdownPct": 7
     },
     "last90d": {
-     "end": 1024,
-     "trades": 3,
+     "end": 1093,
+     "trades": 1,
      "maxDrawdownPct": 6
     }
    },
    "sma50_band2": {
     "last520d": {
-     "end": 887,
+     "end": 878,
      "trades": 13,
      "maxDrawdownPct": 26
     },
@@ -178,14 +195,14 @@
      "maxDrawdownPct": 10
     },
     "last90d": {
-     "end": 1058,
+     "end": 1044,
      "trades": 1,
      "maxDrawdownPct": 10
     }
    },
    "sma100_band2": {
     "last520d": {
-     "end": 844,
+     "end": 836,
      "trades": 9,
      "maxDrawdownPct": 26
     },
@@ -200,14 +217,14 @@
      "maxDrawdownPct": 14
     },
     "last90d": {
-     "end": 1003,
+     "end": 990,
      "trades": 1,
      "maxDrawdownPct": 14
     }
    },
    "ema10_30": {
     "last520d": {
-     "end": 890,
+     "end": 881,
      "trades": 15,
      "maxDrawdownPct": 30
     },
@@ -222,14 +239,14 @@
      "maxDrawdownPct": 8
     },
     "last90d": {
-     "end": 1085,
+     "end": 1070,
      "trades": 1,
      "maxDrawdownPct": 8
     }
    },
    "momentum30": {
     "last520d": {
-     "end": 766,
+     "end": 758,
      "trades": 49,
      "maxDrawdownPct": 41
     },
@@ -244,14 +261,14 @@
      "maxDrawdownPct": 11
     },
     "last90d": {
-     "end": 1137,
+     "end": 1122,
      "trades": 1,
      "maxDrawdownPct": 6
     }
    },
    "breakout20_10": {
     "last520d": {
-     "end": 672,
+     "end": 665,
      "trades": 17,
      "maxDrawdownPct": 35
     },
@@ -261,13 +278,13 @@
      "maxDrawdownPct": 18
     },
     "last180d": {
-     "end": 909,
+     "end": 927,
      "trades": 7,
      "maxDrawdownPct": 15
     },
     "last90d": {
-     "end": 910,
-     "trades": 3,
+     "end": 1044,
+     "trades": 1,
      "maxDrawdownPct": 10
     }
    }
@@ -275,7 +292,7 @@
  },
  "main": "sma50_band2",
  "fee": 0.004,
- "lastRun": "2026-12-15T21:45Z",
+ "lastRun": "2026-12-16T06:53Z",
  "signals": {
   "hold": "in BTC",
   "sma20_band2": "in EUR",
