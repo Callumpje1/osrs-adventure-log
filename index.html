@@ -4570,7 +4570,7 @@ function render(keepScroll){
   const tab=TABS.find(t=>t[0]===S.tab)||TABS[1];
   $("#sNow").innerHTML=nowLine();
   const fk=focusKey(document.activeElement)||FOCUS;FOCUS=null;
-  const PIN=["today","story","quests","skills"],pinned=PIN.includes(tab[0]),parts=x=>{const i=x.indexOf(" ");return [x.slice(0,i),x.slice(i+1)];},[ci,cn]=parts(tab[1]);
+  const PIN=["today","quests","skills","money"],pinned=PIN.includes(tab[0]),parts=x=>{const i=x.indexOf(" ");return [x.slice(0,i),x.slice(i+1)];},[ci,cn]=parts(tab[1]);
   $("#nav").innerHTML=`<input type="checkbox" id="navMore" class="navcb" aria-label="Show all tabs">`+deEmo(TABS.map(t=>{if(t.length===1)return `<div class="grp">${t[0]}</div>`;const ids=t[2]();const d=ids.filter(on).length,[ti,tn]=parts(t[1]);return `<button class="tab ${t[0]===tab[0]?"on":""} ${PIN.includes(t[0])?"pin":""}" data-tab="${t[0]}" ${t[0]===tab[0]?'aria-current="page"':""}><span class="tl"><span class="ti" aria-hidden="true">${ti}</span><span class="tn">${tn}</span>${t[0]==="quests"?'<span class="ts">Quests</span>':""}</span><small>${ids.length?d+"/"+ids.length:""}</small></button>`}).join("")+
    `<div class="tools"><button class="btn" data-io="export">Export</button><button class="btn" data-io="import">Import</button><button class="btn" data-io="reset" style="grid-column:1/-1">Reset everything</button></div>`)+
    `<label for="navMore" class="navmore ${pinned?"":"on"}"><span class="ti" aria-hidden="true">${pinned?'<i class="burger"></i>':emoIcons(ci)}</span><span class="tn shut">${pinned?"All tabs":esc(({ca:"Combat",sync:"Sync",gear:"Gear"})[tab[0]]||cn)}</span><span class="tn open">Close</span></label><label for="navMore" class="navscrim" aria-hidden="true"></label>`+
