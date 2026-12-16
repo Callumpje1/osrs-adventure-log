@@ -80,3 +80,4 @@ State then: equity 10,454,326, 12 closed (all at target, predicted = realised 39
 - Skill osrs-flip-finder rewritten to match the log (0.3% bid/ask step, 10h buy, 24h break-even ask, 48h, forecast shares) plus the test findings; sent to Callum as a file, he has to save it himself. Every later confirmed finding must go into the skill too (send the whole SKILL.md again).
 - New data source to use when it appears: `real-trades.md` on this branch (Callum's real flips). Real fills are the only way to check the 25% share.
 - End of test: the realistic week starts at the merge of #29, so judge "a week" from that time, not from 15 Dec.
+- 2026-12-16, 11:26 UTC: #29 merged (57975e9). On Callum's "do it now" the sleeping run 6 was cancelled and run 7 started by hand. Restart worked: model 2, started 2026-12-16T11:26Z, equity 10,000,000, 8 orders placed (7.66M reserved), model 1 archived (14 trades, equity 10,547,435). The realistic week runs from here to 23 Dec 11:26 UTC.
