@@ -35,3 +35,36 @@ Items at once with 10h window: 1: 41k, 4: 97k, 6: 152k, 8: 179k, 12: 187k, 16: 1
 Start hour UTC: 0h 186, 3h 180, 6h 185, 9h 145, 12h 109, 15h 151, 18h 200, 21h 155 (about 12 rounds each: hypothesis only; check again with more days).
 Untested ideas from the guides: reading update news before the Wednesday update; item-set and decanting flips; avoiding items featured by content creators.
 Other data sources to consider: the wiki also serves /6h and /24h bulk windows and daily volumes; the official Jagex item database API gives the daily guide price; Callum's own trade history (RuneLite Flipping Utilities export) would be the only source of real fills.
+
+## 2026-12-16 (day 1 review, 06:45 UTC / 07:45 Dutch time)
+
+Workflow: GitHub's scheduler started 0 of 9 hourly runs since 15 Dec 21:45 UTC (crypto 00:25 run also missing). Same pattern on Pages: hourly cron ran 9 times in about 130 hours, the 15-minute cron never.
+Runs so far: 3, all by hand (21:29, 21:45, and 06:46 UTC started by this review with `gh api -X POST .../actions/workflows/455691448/dispatches -f ref=main`). No failed runs.
+Fills are rebuilt from 5-minute history (about 30 hours back), so a gap does not corrupt trades, but freed coins are not re-invested until a run happens, and `closed`/`heldMin` show the run time, not the sale time.
+
+Numbers at 06:46 UTC: equity 10,239,681; cash 3,019,421; in use 7,225,137. 7 closed, all "sold at target", predicted 244,558 = realised 244,558. 0 never filled, 0 fallback, 0 liquidated, 0 losers. noPick: 0.
+- Antler guard (commit 977bb7b, one-item rule, 26 x 274,803): +160,394. Bought 26 in 61 min where the whole hour's two-sided volume was 26: the fill assumes we took every guard sold. Two thirds of the result; treat as not credible.
+- Six 8-item trades (commit bc3c903): +84,164 on about 2.24M placed (White lily seed, Nardah teleport, Civitas illa fortis teleport, Guam leaf, Swamp paste, Ardeaglais teleport). Worst +11,726.
+- Open from that batch: Super combat potion(2), 73 bought at 5,546, 35 sold at 5,870, low now 5,333 (3.8% under the buy): about -4,900 marked. First candidate loser.
+- After their sale, 4 of the 6 sit below the buy price (Guam 255 vs 267, Nardah 9,560 vs 9,758, Swamp paste 22 vs 25, White lily 2,222 vs 2,224): the targets were hit on spikes (maxHigh well above the ask), not on a stable margin.
+- 7 new orders placed 06:46 UTC under commit 6c4c465 (first with the +0.3% bid / -0.3% ask and 10h buy window): Bloodbark legs, Saradomin sword, Tai bwo wannai teleport, Gold necklace, Rune crossbow, Dragon axe, Iron bar. Reserved 6.82M.
+- Capital: 9.79M reserved overnight, but freed coins idle for an unknown number of hours because no run happened.
+
+Judgement: 7 trades, all winners, closed trades are winners by construction this early (losers take 24 to 48 hours to close). Nothing to learn about losers or non-fills yet. No rule changed. Commit comparison impossible (1 trade vs 6 vs 0).
+Fill-model optimism seen: order fills with 100% of a window's volume whenever the 5-minute average touches the price; first window counted could start before the order (Antler guard firstBuyMin -4).
+
+Hypotheses (not acted on):
+- H1: fast full fills (Guam leaf and Ardeaglais teleport filled in the first window) precede a falling price. Guam fell 4.5% after; both still sold at target. Need losers to test.
+- H2: quantity equal to the full hourly volume (vol == qty) overstates fills; consider capping paper fills at a share of window volume (day-0 backtest: capping picks at 50%/25% of volume lowered profit, but that was the pick size, not the fill realism).
+- H3: 1 gp margins on sub-50 gp items (Swamp paste 25/26) are an artefact of rounded averages.
+
+Changed: pull request #26 (branch paper-hourly-chain, commit c7232c1), NOT merged, waits for Callum:
+- workflow starts its own next run after 55 minutes (cron kept as restart); stop by cancelling the job or deleting the file;
+- script: lastTs = now at placement (no fills from the window before the order); `sellDone` from price data so `heldMin` is real; stop reading windows after a flip is sold (a gap over 24h could mislabel "sold at fallback").
+Trades closed before that merge have heldMin = time of the noticing run (the first seven all say 542).
+
+Tomorrow:
+- First thing: check runs; if #26 is not merged, start a run by hand again before analysing, and remind Callum.
+- If merged: confirm the chain produced about 24 runs, heldMin now varies, no negative firstBuyMin.
+- Super combat potion(2) outcome; the seven 6c4c465 orders: fills, non-fills (buyGiveUpH 6), first comparison bc3c903 vs 6c4c465.
+- Today is Wednesday: game update around 11:30 UTC. Look at what trades open across it did.
