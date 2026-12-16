@@ -72,3 +72,11 @@ Tomorrow:
 2026-12-16, 10:15 UTC addendum: Callum merged pull request #26 (merge commit 59e0785) at about 10:13 UTC. GitHub's cron did fire once on its own at 09:37 UTC (run 4, old code).
 Chain started by hand at 10:13 UTC (run 5): Trade and Save steps passed with the new script. Trades placed from now on carry commit 59e0785 or later: same picking rules as 6c4c465, but no fills from the window before the order, and heldMin is the real sale time.
 State then: equity 10,454,326, 12 closed (all at target, predicted = realised 393,554), 8 open. The five 6c4c465 closers (Bloodbark legs +64,716, Gold necklace, Rune crossbow, Dragon axe, Iron bar) still have heldMin 170 = run gap, and three show firstBuyMin -2 (old placement code).
+
+2026-12-16, 11:20 UTC, after talking with Callum: he wants a realistic number he can read in the log after a week, and every finding put into the skill so he can test it for real.
+- Chain confirmed: run 6 (11:08 UTC) was started by run 5.
+- Model 1 result at 11:09 UTC, the last before the change: equity 10,547,435, 14 closed, all at target (+476,110), 8 open (+71,325). Not believable: fills at the touch with 100% of window volume.
+- Pull request #29 (branch flip-paper-in-log, NOT merged yet): fill model 2 = average must go through the price, at most 25% of window volume per side (carry-over of the fraction); state restarts at 10M on the first run after merge, model 1 kept under `archive` in paper.json; trades carry `model: 2`. The 25% is an assumption. The log gets a "Paper test" panel (overview first, lists folded).
+- Skill osrs-flip-finder rewritten to match the log (0.3% bid/ask step, 10h buy, 24h break-even ask, 48h, forecast shares) plus the test findings; sent to Callum as a file, he has to save it himself. Every later confirmed finding must go into the skill too (send the whole SKILL.md again).
+- New data source to use when it appears: `real-trades.md` on this branch (Callum's real flips). Real fills are the only way to check the 25% share.
+- End of test: the realistic week starts at the merge of #29, so judge "a week" from that time, not from 15 Dec.
