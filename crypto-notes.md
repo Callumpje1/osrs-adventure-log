@@ -52,7 +52,7 @@ Changed: pull request #27 (branch crypto-review), NOT merged, waits for Callum: 
 Tested only against made-up prices (Kraken unreachable from the review session).
 
 Hypotheses and what to check next:
-- H1: with every trend rule already in euros and price about 20% under the 20-day average, the week will probably contain no further MAIN trade. Then the week tests plumbing only.
+- H1: with every trend rule already in euros and price about 13% under the 20-day and 25% under the 50-day average (dollar EMAs from the news item), the week will probably contain no further MAIN trade. Then the week tests plumbing only.
 - Tomorrow: start the run by hand first; check #27 merged and feeCheck matches the table above (within rounding); topic 2 (trend following evidence and where it fails).
 - Later: a limit-order (maker) fill is cheaper but may not fill; the paper test cannot model that honestly without intraday data. Note for topic 3.
 - Day-0 open question still open: volatility sizing (topic 3), walk-forward choice of length.
