@@ -68,3 +68,7 @@ Tomorrow:
 - If merged: confirm the chain produced about 24 runs, heldMin now varies, no negative firstBuyMin.
 - Super combat potion(2) outcome; the seven 6c4c465 orders: fills, non-fills (buyGiveUpH 6), first comparison bc3c903 vs 6c4c465.
 - Today is Wednesday: game update around 11:30 UTC. Look at what trades open across it did.
+
+2026-12-16, 10:15 UTC addendum: Callum merged pull request #26 (merge commit 59e0785) at about 10:13 UTC. GitHub's cron did fire once on its own at 09:37 UTC (run 4, old code).
+Chain started by hand at 10:13 UTC (run 5): Trade and Save steps passed with the new script. Trades placed from now on carry commit 59e0785 or later: same picking rules as 6c4c465, but no fills from the window before the order, and heldMin is the real sale time.
+State then: equity 10,454,326, 12 closed (all at target, predicted = realised 393,554), 8 open. The five 6c4c465 closers (Bloodbark legs +64,716, Gold necklace, Rune crossbow, Dragon axe, Iron bar) still have heldMin 170 = run gap, and three show firstBuyMin -2 (old placement code).
