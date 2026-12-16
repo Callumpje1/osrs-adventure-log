@@ -135,6 +135,8 @@ tbody tr:last-child td{border-bottom:0}
 .chap{cursor:pointer;transition:border-color var(--dur-1),transform var(--dur-1)}
 .chap:active{transform:scale(.985)}
 .chap .pbar{width:100%;margin-top:10px}
+/* on a phone the chapter rows below already are the overview, so the cards are left out */
+@media (max-width:700px){.chapgrid{display:none}}
 textarea.short{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .steps{margin:0 0 12px;padding-left:22px;color:var(--ink);font-size:15px}
 .steps li{margin:4px 0}
@@ -148,7 +150,11 @@ textarea{width:100%;min-height:280px;background:#fff8;color:var(--ink);border:1p
 .skjump{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 6px}
 .skjump .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;height:auto;padding:8px 12px;text-decoration:none;font-family:var(--display);font-size:18px;line-height:1.2;white-space:normal;text-align:left;color:var(--ink);background:var(--paper2,transparent)}
 .skjump .btn small{font-family:var(--body,inherit);font-size:14px;font-weight:400;color:var(--dim)}
-.skgroup{margin:18px 0 0;scroll-margin-top:12px}
+.skgroup{scroll-margin-top:12px}
+details.skgroup>summary{min-height:52px;color:var(--ink);flex-wrap:wrap;row-gap:0}
+details.skgroup>summary .skgt{font-family:var(--display);font-size:20px;font-weight:400}
+details.skgroup>summary small{font-size:14px;font-weight:400;color:var(--dim)}
+details.skgroup>.grid{margin:4px 0 14px}
 .skgh{font-family:var(--display);font-size:22px;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--dim);display:flex;align-items:baseline;gap:10px}
 .skgh small{font-family:var(--body,inherit);font-size:14px;font-weight:400;color:var(--dim)}
 @media (max-width:700px){.skjump{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -572,6 +578,7 @@ label.hit{display:grid;place-items:center;width:44px;height:44px;margin:-11px -7
 details.later{margin:4px 0 0;border-top:1px dashed var(--paper-edge)}
 details.later>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 2px;font-weight:600;font-size:15px;color:var(--dim)}
 details.later>summary::-webkit-details-marker{display:none}
+details.tdfold>summary{color:var(--ink);font-size:16px}
 details.later>summary::before{content:"";flex:none;width:0;height:0;border-left:6px solid var(--dim);border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform var(--dur-1) var(--ease-out)}
 details.later[open]>summary::before{transform:rotate(90deg)}
 details.later ul.cl li{background:none}
@@ -2500,7 +2507,7 @@ function gStyleSec(style,title){const rows=[],all=[];
       r.st==="best"?`<span class="tag ok">Best in slot</span>`:r.st==="none"?gTag(nx,false):r.st==="later"?(gRec(nx)?recTag(gRec(nx)):gBoss(nx)&&!bossRecOk(gBoss(nx))?`<span class="tag chk">Check the wiki for recommended stats</span>`:`<span class="tag chk">A later upgrade</span>`):gTag(nx,false)]);
     all.push(`<h3 class="gslot">${GSL_LBL[sl]}</h3><ul class="cl">${r.ts.map((t,i)=>gLi(t,`Tier ${t.t} of ${r.ts.length} · ${gSrc(t.src)}`,i<r.cur)).join("")}</ul>`);}
   const ids=[...new Set(GEAR_P.filter(t=>t.s===style).map(t=>t.id))];
-  return sec(title,ids,table(["Slot","You have","Next upgrade","Status"],rows)+`<details class="later"><summary>Every tier, slot by slot (${GEAR_P.filter(t=>t.s===style).length})</summary>${all.join("")}</details>`,style==="melee");}
+  return sec(title,ids,table(["Slot","You have","Next upgrade","Status"],rows)+`<details class="later"><summary>Every tier, slot by slot (${GEAR_P.filter(t=>t.s===style).length})</summary>${all.join("")}</details>`,false);}
 function gearTab(){const leg=liveRows(GEAR_LEG);
   return `<p class="note" data-gear-note>Tick what you own; the Log can't read your bank. Each slot shows the best item ticked and the next upgrade this account meets the requirements for.${noGE()?" Ironman account: every row shows where the item comes from.":""}</p>`+budSec()+
     GSTY.map(([s,t])=>gStyleSec(s,t)).join("")+
@@ -2600,7 +2607,7 @@ function bossTab(){const nx=bossNext(),cb=cbLevel();let h;
   h+=`<div class="frow prefs"><label class="pref"><input type="checkbox" data-pref="bwild" ${S.bwild?"checked":""}> Suggest Wilderness bosses</label><label class="pref"><input type="checkbox" data-pref="grp" ${S.grp?"checked":""}> I do group bosses and raids</label></div>`;
   const first=BOSSES.find(b=>!bossDone(b));
   for(let t=1;t<=5;t++){const rows=BOSSES.filter(b=>b.t===t);if(!rows.length)continue;
-    h+=sec(`👹 ${TIERN[t]}`,rows.map(b=>b.id),`<ul class="cl">${rows.map(bossLi).join("")}</ul>`,nx.length?nx.some(b=>b.t===t):!!first&&first.t===t);}
+    h+=sec(`👹 ${TIERN[t]}`,rows.map(b=>b.id),`<ul class="cl">${rows.map(bossLi).join("")}</ul>`,false);}
   h+=`<p class="note">Requirements and recommended stats from the OSRS wiki boss pages, read on 9 December 2026. Kill counts come from the Hiscores when you sync.</p>`;
   return h+sec("🌙 Moons of Peril run card",null,table(["Moon","Weak to","Mechanic"],[["Blue Moon","Crush","Break the ice off the weapon; dodge tornadoes"],["Blood Moon","Slash","Step off blood pools; kill jaguars fast"],["Eclipse Moon","Stab","Stay in front of the shield; follow the clones"]])+`<p class="note">Stand in the lit circle. Moss lizards: Earthbound Cavern, north-west. Bream: Streambound Cavern, north-east. Two medium achievements to chase: all three under 8 minutes, and all three with only a dragon scimitar.</p>`,false)+
   sec("🔥 Fight Caves cheat sheet",null,table(["Wave","Threat","Answer"],[["1–30","Bats, blobs, rangers","Pray Ranged against the level 90; kill bats first"],["31–62","Level 360 mager","Protect from Magic whenever one is alive; trap melee monsters behind Italy rock"],["63","Jad + healers","Magic = rears up → Protect from Magic. Ranged = slams down → Protect from Missiles. Tag each healer once at half health"]]),false);}
@@ -2771,7 +2778,10 @@ function plain(row){const [id,t,req,det]=row.split("|");return li(id,esc(t),req,
 function prog(ids){const d=ids.filter(on).length;return {d,n:ids.length,h:`<span class="count ${ids.length&&d===ids.length?"all":""}">${ids.length&&d===ids.length?"Complete":d+"/"+ids.length}</span><div class="pbar"><i style="width:${ids.length?d/ids.length*100:0}%"></i></div>`};}
 /* sections keep the open/closed state the player gave them; a function as inner is drawn only when the section is opened */
 const SOPEN={},LAZY={};
-function sec(title,ids,inner,open){const k=hash(title),o=k in SOPEN?SOPEN[k]:open!==false,lazy=typeof inner==="function";if(lazy)LAZY[k]=inner;
+/* Every tab opens as an overview: sections are closed unless they are the tab's short lead section (LEAD) or asked for with open===true.
+   A section the user opened or closed keeps that state for the visit (SOPEN). */
+const LEAD=/^(📊 Skills|⭐ Ready right now|🎯 Next for you|💰 What to buy next|📈 Grand Exchange flip finder|🔁 Today — resets|📅 This week|🔄 Pull levels and quests|📝 Your notes|🗺️ Your route)/;
+function sec(title,ids,inner,open){const k=hash(title),o=k in SOPEN?SOPEN[k]:open===true||(open!==false&&LEAD.test(title)),lazy=typeof inner==="function";if(lazy)LAZY[k]=inner;
   return `<details class="sec" data-k="${k}" data-o="${o?1:0}"${lazy?' data-lazy="1"':""} ${o?"open":""}><summary><span class="chev"></span><h2>${title}</h2>${ids&&ids.length?prog(ids).h:""}</summary><div class="body">${lazy?(o?inner():""):inner}</div></details>`;}
 document.addEventListener("toggle",e=>{const d=e.target;if(!d||!d.matches||!d.matches("details.sec[data-k]"))return;
   if(d.open!==(d.dataset.o==="1")){SOPEN[d.dataset.k]=d.open;d.dataset.o=d.open?"1":"0";}
@@ -2874,12 +2884,14 @@ function farmTab(){
   const openBy=k=>open.filter(p=>p.t===k).length;
   let h=`<p class="note">Farming level <input type="number" min="1" max="99" data-skill="Farming" value="${F}" class="lvin" aria-label="Farming level"> · <b>${open.length}</b> of ${all.length} patches you can reach. What you can plant depends on your Farming level. Tick the run types you want. One type = a solo run, several = a combined route.</p>${FARM_MSG?`<p class="note" role="status">${esc(FARM_MSG)}</p>`:""}`;FARM_MSG="";
   h+=`<div class="frow"><button class="btn" data-fpre="herb">Herb run</button><button class="btn" data-fpre="trees">Tree + fruit tree run</button><button class="btn" data-fpre="farm">Herb + allotment + flower</button><button class="btn" data-fpre="all">Everything I can plant</button><button class="btn" data-fpre="none">Clear</button></div>`;
-  h+=`<div class="grid">`+FTYPES.map(t=>{
+  const fGrid=`<div class="grid">`+FTYPES.map(t=>{
     const c=fCrop(t),tm=fTimer(t),n=openBy(t.k),can=c[1]<=F;
     return `<div class="card fcard ${fr.sel[t.k]?"fon":""}"><label class="fhead"><input type="checkbox" data-fsel="${t.k}" ${fr.sel[t.k]?"checked":""}> <b>${t.i} ${t.n}</b> <span class="tag ${n&&can?"ok":"no"}">${n} patch${n===1?"":"es"}${can?" open":` · plant from Farming ${t.c[0][1]>F?t.c[0][1]:c[1]}`}</span></label>
       <select data-fcrop="${t.k}" aria-label="Crop for ${t.n}">${t.c.map(x=>`<option value="${esc(x[0])}" ${x[0]===c[0]?"selected":""}>${esc(x[0])} · ${x[1]} · ${fDur(x[2])}${x[1]>F?" (locked)":""}</option>`).join("")}</select>
       <div class="ftime"><span class="ftimer ${tm.cls}" data-ftm="${t.k}">${tm.txt}</span>${can?"":` <span class="tag no">needs Farming ${c[1]}</span>`}</div>
       <div class="frow"><button class="btn" data-fplant="${t.k}">Planted now</button><button class="btn" data-fclear="${t.k}">Clear timer</button></div></div>`;}).join("")+`</div>`;
+  const fPicked=FTYPES.filter(t=>fr.sel[t.k]).length;
+  h+=sec(`🌱 Run types and timers <span class="count">${fPicked} of ${FTYPES.length} picked</span>`,null,fGrid,fPicked?undefined:true);
 
   /* route */
   if(!selT.length){h+=sec("🗺️ Your route",null,`<p class="note">Pick at least one run type above and your route appears here.</p>`);}
@@ -3506,8 +3518,10 @@ const SKCAT=[["⚔️ Combat","combat",["Attack","Strength","Defence","Hitpoints
 function skillsGrid(){const used=new Set();
   const groups=SKCAT.map(([t,id,ks])=>{const list=ks.map(k=>SKL.find(x=>x.k===k)).filter(Boolean);list.forEach(x=>used.add(x.k));return [t,id,list];});
   const rest=SKL.filter(x=>!used.has(x.k));if(rest.length)groups.push(["📊 Other","other",rest]);
-  const jump=`<div class="skjump" role="navigation" aria-label="Skill groups">${groups.map(([t,id,list])=>{const sum=list.reduce((a,x)=>a+(lvUnk(x.k)?0:lvl(x.k)),0),n99=list.filter(x=>lvl(x.k)>=99).length;return `<a class="btn" href="#skg-${id}" data-skjump="${id}">${t} <small>${list.length} skills, level ${sum}${n99?`, ${n99} at 99`:""}</small></a>`;}).join("")}</div>`;
-  return jump+groups.map(([t,id,list])=>`<section class="skgroup" id="skg-${id}" aria-labelledby="skh-${id}"><h3 class="skgh" id="skh-${id}">${t} <small>${list.length} skills</small></h3><div class="grid">${list.map(skillCard).join("")}</div></section>`).join("");}
+  /* each group is a dropdown, so the tab opens as four rows; an opened group stays open while you type levels */
+  return groups.map(([t,id,list])=>{const sum=list.reduce((a,x)=>a+(lvUnk(x.k)?0:lvl(x.k)),0),n99=list.filter(x=>lvl(x.k)>=99).length;
+    return `<details class="later skgroup" id="skg-${id}" data-skg="${id}" ${SOPEN["skg-"+id]?"open":""}><summary><span class="skgt">${t}</span> <small>${list.length} skills, level ${sum}${n99?`, ${n99} at 99`:""}</small></summary><div class="grid">${list.map(skillCard).join("")}</div></details>`;}).join("");}
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.matches&&d.matches("details.skgroup[data-skg]"))SOPEN["skg-"+d.dataset.skg]=d.open;},true);
 document.addEventListener("click",e=>{const a=e.target.closest("[data-skjump]");if(!a)return;e.preventDefault();const el=document.getElementById("skg-"+a.dataset.skjump);if(el)el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});});
 function skillCard(s){
   const gates=sklGates(s),L=lvl(s.k),unk=lvUnk(s.k),max=L>=99&&!unk,next=unk||max?null:gates.find(g=>L<g[0]),done=unk?0:gates.filter(g=>L>=g[0]).length,now=fastNow(s.k);
@@ -3597,11 +3611,11 @@ function storyTab(){const noq=!!logGoal().noq,st=chStates(noq);
   const storyLeft=CH.flatMap(c=>c.steps.map(stepId)).filter(x=>!on(x)).length;
   let h=storyLeft?"":`<div class="reward endstate"><b>Story complete.</b> Still open: ${QUESTS.filter(q=>!on("q:"+q.n)).length} in the Quest book, ${caIds().filter(x=>!on(x)).length} combat tasks, ${Object.keys(SK).filter(k=>lvl(k)<99).length} skills under 99.</div>`;
   if(noq)h+=`<div class="reward noqst"><b>Your quests aren't in the Log yet.</b> Quest steps show as ready until you tick them, so the chapter marks below go by your levels and the other steps. <button class="btn on" data-obopen="1" data-obquick="1">Tick quests with the quick list</button></div>`;
-  else h+=sec("⭐ Ready right now — best quest points first",null,`<p class="note">Updates as you tick quests and change levels. ${QREAL.filter(qOpen).length} quests are open to you at the moment.</p><ul class="cl">${ready.map(qli).join("")}</ul>`);
-  h+=`<div class="grid">${CH.map((c,i)=>{const s=st[i];return `<div class="card chap st-${s.k}" data-jump="ch${i}"><h3>${esc(c.t)}</h3><p class="chst">${chBadge(s)}</p><p>${esc(c.goal)}</p><div class="pbar"><i style="width:${s.d/s.n*100}%"></i></div><p>${s.d} of ${s.n} steps</p></div>`}).join("")}</div>`;
+  else h+=sec("⭐ Ready right now — best quest points first",null,`<p class="note">Updates as you tick quests and change levels. ${QREAL.filter(qOpen).length} quests are open to you at the moment.</p><ul class="cl">${ready.slice(0,5).map(qli).join("")}</ul>${ready.length>5?`<details class="later"><summary>Show ${ready.length-5} more</summary><ul class="cl">${ready.slice(5).map(qli).join("")}</ul></details>`:""}`);
+  h+=`<div class="grid chapgrid">${CH.map((c,i)=>{const s=st[i];return `<div class="card chap st-${s.k}" data-jump="ch${i}"><h3>${esc(c.t)}</h3><p class="chst">${chBadge(s)}</p><p>${esc(c.goal)}</p><div class="pbar"><i style="width:${s.d/s.n*100}%"></i></div><p>${s.d} of ${s.n} steps</p></div>`}).join("")}</div>`;
   let oi=st.findIndex(s=>s.k==="next");if(oi<0)oi=st.findIndex(s=>s.k!=="done"&&s.k!=="hand");
   CH.forEach((c,i)=>{const ids=c.steps.map(stepId);
-    h+=`<div id="ch${i}">`+sec(esc(c.t),ids,`<p class="note">${esc(c.goal)}</p><p class="chst">${chBadge(st[i])}</p><div class="reward"><b>Reward:</b> ${esc(c.reward)}</div>${qxpLine(c)}<ul class="cl">${c.steps.map(storyLi).join("")}</ul>${c.steps.some(x=>!x.startsWith("Q:")&&!on(stepId(x)))?`<p class="chall"><button class="btn" data-chdone="${i}">Mark this chapter's non-quest steps as done</button> <span class="note">For steps the game can't report. No points are given.</span></p>`:""}`,i===oi)+`</div>`;});
+    h+=`<div id="ch${i}">`+sec(esc(c.t),ids,`<p class="note">${esc(c.goal)}</p><p class="chst">${chBadge(st[i])}</p><div class="reward"><b>Reward:</b> ${esc(c.reward)}</div>${qxpLine(c)}<ul class="cl">${c.steps.map(storyLi).join("")}</ul>${c.steps.some(x=>!x.startsWith("Q:")&&!on(stepId(x)))?`<p class="chall"><button class="btn" data-chdone="${i}">Mark this chapter's non-quest steps as done</button> <span class="note">For steps the game can't report. No points are given.</span></p>`:""}`,false)+`</div>`;});
   return h+earlierSec(CH_OLD);}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-chdone]");if(!b)return;const c=CH[+b.dataset.chdone];if(!c)return;takeSnap("Before marking "+c.t+" as done");quiet(()=>{c.steps.forEach(x=>{if(!x.startsWith("Q:"))S.c[stepId(x)]=true;});});save();render(true);});
 /* setup's quick list from a card or banner (the shared data-obopen handler opens setup first) */
@@ -3918,8 +3932,10 @@ function todayTab(){
   /* closest unlocks and next quests */
   const close=SKL.filter(x=>!lvUnk(x.k)).map(x=>{const L=lvl(x.k),nx=nextGate(x.k);return nx?{k:x.k,nx,xp:XP[nx[0]]-XP[L]}:null;}).filter(Boolean).sort((a,b)=>a.xp-b.xp).slice(0,4);
   const rq=QREAL.filter(qOpen).sort((a,b)=>b.qp-a.qp).slice(0,4);
-  h+=`<div class="tdcols"><div><h3>Closest unlocks</h3>${close.length?table(["Skill","Unlock","XP to go"],close.map(c=>[`<button class="tdlink" data-guide="${c.k}">${c.k}</button>`,`${c.nx[0]} · ${esc(c.nx[1])}`,c.xp.toLocaleString()])):`<p class="note">Every unlock in the Log is reached.</p>`}</div>
-    <div><h3>Best quests you can start</h3>${logGoal().noq?`<p class="note">Your quests aren't in the Log yet. Tick them with the quick list to see what you can start.</p>`:rq.length?table(["Quest","Points"],rq.map(x=>[`<a href="${qurl(x.n)}" target="_blank" rel="noopener">${esc(x.n)}</a>`,"+"+x.qp])):`<p class="note">No quests left to start.</p>`}<p class="note">${esc(logGoal().text.replace(/\.$/,""))}.</p></div></div>`;
+  /* folded on a phone so the board stays the page; open on a wide screen where they sit side by side */
+  const wide=typeof matchMedia==="function"&&matchMedia("(min-width:861px)").matches?"open":"";
+  h+=`<div class="tdcols"><details class="later tdfold" ${wide}><summary>Closest unlocks${close.length?`: ${esc(close[0].k)} ${close[0].nx[0]} in ${close[0].xp.toLocaleString()} XP`:""}</summary>${close.length?table(["Skill","Unlock","XP to go"],close.map(c=>[`<button class="tdlink" data-guide="${c.k}">${c.k}</button>`,`${c.nx[0]} · ${esc(c.nx[1])}`,c.xp.toLocaleString()])):`<p class="note">Every unlock in the Log is reached.</p>`}</details>
+    <details class="later tdfold" ${wide}><summary>Best quests you can start${rq.length&&!logGoal().noq?`: ${rq.length} shown`:""}</summary>${logGoal().noq?`<p class="note">Your quests aren't in the Log yet. Tick them with the quick list to see what you can start.</p>`:rq.length?table(["Quest","Points"],rq.map(x=>[`<a href="${qurl(x.n)}" target="_blank" rel="noopener">${esc(x.n)}</a>`,"+"+x.qp])):`<p class="note">No quests left to start.</p>`}<p class="note">${esc(logGoal().text.replace(/\.$/,""))}.</p></details></div>`;
   h+=sec("ℹ️ How the board works",null,`<ul class="plain"><li><b>Points:</b> bounty 50, quest of the day 30 to 60, skill focus 30, main story 25, wildcard 20, diary task 15, harvest 15. Clearing the board adds 25, an achievement adds 15, and beating the weekly boss adds 100.</li><li><b>Ranks:</b> ranks count points earned on this board, not your account.</li><li><b>Words:</b> a reroll swaps one card for another option. A shield covers one missed day. The trophy shelf keeps the achievements you earn here.</li><li><b>Streak:</b> finish 3 tasks in a day (or every task, when the board has fewer). Every 7 days of streak earns a shield, which covers one missed day by itself. You can hold two.</li><li><b>Weekly boss:</b> every point from a board task is damage. It resets on Monday.</li><li><b>Fresh every day:</b> the board changes at midnight and only picks things you can do right now. You get two rerolls a day.</li></ul>`,false);
   return h;
 }
@@ -4484,9 +4500,10 @@ const TABS=[
 ["farm","🌾 Farming",()=>[],()=>farmTab()],
 ["diary","🏆 Diaries",()=>Object.keys(DI).flatMap(a=>DT.flatMap(([t,k])=>diIds(a,k))),()=>{
   let h=`<p class="note">Every diary task from the wiki, easy to elite, with the levels and quests each needs. If you did some before you started the Log, tick them from your in-game diary, or paste your WikiSync data in Sync and backup.</p>`;
-  for(const [a,d] of Object.entries(DI)){DT.forEach(([tier,key],ri)=>{if(!d[key])return;
-    const rows=d[key].map((x,i)=>`d:${a}:${key}${i}|${x.split("|")[0]}|${x.split("|")[1]||""}|`);
-    h+=sec(`${a} — ${tier}`,idsOf(rows),()=>`<div class="reward"><b>Reward:</b> ${esc(d.rew[ri]||"")}</div>${tierDone(idsOf(rows))}<ul class="cl">${rows.map(plain).join("")}</ul>`,false);});}
+  for(const [a,d] of Object.entries(DI)){let inner="";const all=[];DT.forEach(([tier,key],ri)=>{if(!d[key])return;
+    const rows=d[key].map((x,i)=>`d:${a}:${key}${i}|${x.split("|")[0]}|${x.split("|")[1]||""}|`);all.push(...idsOf(rows));
+    inner+=sec(`${a} — ${tier}`,idsOf(rows),()=>`<div class="reward"><b>Reward:</b> ${esc(d.rew[ri]||"")}</div>${tierDone(idsOf(rows))}<ul class="cl">${rows.map(plain).join("")}</ul>`,false);});
+    h+=sec(esc(a),all,inner,false);}
   return h;}],
 ["Combat"],
 ["ca","🎖️ Combat tasks",caIds,()=>{
@@ -4598,7 +4615,7 @@ function render(keepScroll){
   const PIN=["today","quests","skills","money"],pinned=PIN.includes(tab[0]),parts=x=>{const i=x.indexOf(" ");return [x.slice(0,i),x.slice(i+1)];},[ci,cn]=parts(tab[1]);
   $("#nav").innerHTML=`<input type="checkbox" id="navMore" class="navcb" aria-label="Show all tabs">`+deEmo(TABS.map(t=>{if(t.length===1)return `<div class="grp">${t[0]}</div>`;const ids=t[2]();const d=ids.filter(on).length,[ti,tn]=parts(t[1]);return `<button class="tab ${t[0]===tab[0]?"on":""} ${PIN.includes(t[0])?"pin":""}" data-tab="${t[0]}" ${t[0]===tab[0]?'aria-current="page"':""}><span class="tl"><span class="ti" aria-hidden="true">${ti}</span><span class="tn">${tn}</span>${t[0]==="quests"?'<span class="ts">Quests</span>':""}</span><small>${ids.length?d+"/"+ids.length:""}</small></button>`}).join("")+
    `<div class="tools"><button class="btn" data-io="export">Export</button><button class="btn" data-io="import">Import</button><button class="btn" data-io="reset" style="grid-column:1/-1">Reset everything</button></div>`)+
-   `<label for="navMore" class="navmore ${pinned?"":"on"}"><span class="ti" aria-hidden="true">${pinned?'<i class="burger"></i>':emoIcons(ci)}</span><span class="tn shut">${pinned?"All tabs":esc(({ca:"Combat",sync:"Sync",gear:"Gear"})[tab[0]]||cn)}</span><span class="tn open">Close</span></label><label for="navMore" class="navscrim" aria-hidden="true"></label>`+
+   `<label for="navMore" class="navmore ${pinned?"":"on"}"><span class="ti" aria-hidden="true"><i class="burger"></i></span><span class="tn shut">All tabs</span><span class="tn open">Close</span></label><label for="navMore" class="navscrim" aria-hidden="true"></label>`+
    `<button class="navalt ${pinned?"":"on"}" data-goto="sync"><span class="ti" aria-hidden="true"><i class="burger"></i></span><span class="tn">All tabs</span></button>`;
   const flt=fltOf(tab[0]);
   $("#main").className=(S.tab==="today"?"is-today":(S.hide?"hide-done ":"")+(flt!=="all"?"f-"+flt:""))+(S.tab!==LASTTAB?" enter":"");LASTTAB=S.tab;
@@ -4648,7 +4665,9 @@ document.addEventListener("input",e=>{
   if(e.target.id!=="search")return;const q=e.target.value.trim().toLowerCase();
   if(q)document.querySelectorAll("#main details.sec[data-lazy]").forEach(d=>{const b=d.querySelector(".body");if(b&&!b.innerHTML&&LAZY[d.dataset.k]){b.innerHTML=deEmo(LAZY[d.dataset.k]());uniqLabels(b);}});
   document.querySelectorAll("#main [data-find]").forEach(el=>el.classList.toggle("hidden",!!q&&!el.dataset.find.includes(q)));
-  document.querySelectorAll("#main details.sec").forEach(d=>{const f=d.querySelectorAll("[data-find]");d.classList.toggle("hidden",!!q&&f.length>0&&!d.querySelector("[data-find]:not(.hidden)"));});
+  document.querySelectorAll("#main details.sec").forEach(d=>{const f=d.querySelectorAll("[data-find]"),hit=!!d.querySelector("[data-find]:not(.hidden)");d.classList.toggle("hidden",!!q&&f.length>0&&!hit);
+    if(q&&f.length&&hit&&!d.open){d.dataset.o="1";d.open=true;}});
+  if(q)document.querySelectorAll("#main details.skgroup").forEach(d=>{if(d.querySelector("[data-find]:not(.hidden)"))d.open=true;});
   const nm=document.getElementById("noMatch");if(nm)nm.classList.toggle("hidden",!q||!!document.querySelector("#main [data-find]:not(.hidden)"));
 });
 
