@@ -46,7 +46,7 @@ Numbers at 06:46 UTC: equity 10,239,681; cash 3,019,421; in use 7,225,137. 7 clo
 - Antler guard (commit 977bb7b, one-item rule, 26 x 274,803): +160,394. Bought 26 in 61 min where the whole hour's two-sided volume was 26: the fill assumes we took every guard sold. Two thirds of the result; treat as not credible.
 - Six 8-item trades (commit bc3c903): +84,164 on about 2.24M placed (White lily seed, Nardah teleport, Civitas illa fortis teleport, Guam leaf, Swamp paste, Ardeaglais teleport). Worst +11,726.
 - Open from that batch: Super combat potion(2), 73 bought at 5,546, 35 sold at 5,870, low now 5,333 (3.8% under the buy): about -4,900 marked. First candidate loser.
-- After their sale, 4 of the 6 sit below the buy price (Guam 255 vs 267, Nardah 9,560 vs 9,758, Swamp paste 22 vs 25, White lily 2,222 vs 2,224): the targets were hit on spikes (maxHigh well above the ask), not on a stable margin.
+- After their sale the instant-sell price of 3 of the 6 is clearly under the buy (Guam 255 vs 267, Nardah 9,560 vs 9,758, Swamp paste 22 vs 25); the other 3 are at or above it. Weak signal: the instant-sell price normally sits near the bid. The asks were reached with room to spare (maxHigh above the ask in all six).
 - 7 new orders placed 06:46 UTC under commit 6c4c465 (first with the +0.3% bid / -0.3% ask and 10h buy window): Bloodbark legs, Saradomin sword, Tai bwo wannai teleport, Gold necklace, Rune crossbow, Dragon axe, Iron bar. Reserved 6.82M.
 - Capital: 9.79M reserved overnight, but freed coins idle for an unknown number of hours because no run happened.
 
