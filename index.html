@@ -4235,12 +4235,15 @@ async function flipAudit(maxN){const now=Date.now(),todo=LIVE.flog.filter(o=>!o.
 function flipLogHTML(){const L=LIVE.flog.filter(o=>o.r&&!o.r.x);
   if(!LIVE.flog.length)return "";
   const pred=o=>o.qty*(flipNet(o,o.sell)-o.buy),st=o=>!o.r.b?"Never filled":o.r.s>=o.r.b?(o.r.b>=o.qty?"Bought and sold":"Part filled, sold"):o.fin?"Bought, not sold":"Still open";
-  let h=`<h3>Track record</h3>`;
-  if(!L.length)return h+`<p class="note">${LIVE.flog.length} pick${LIVE.flog.length===1?"":"s"} remembered. Come back in a few hours and the Log checks what the prices really did.</p>`;
+  /* folded away by default so the page stays short; the summary line carries the result */
+  const sg=n=>(n>0?"+":"")+flipNum(n);
+  if(!L.length)return `<details class="later"><summary>Track record: ${LIVE.flog.length} pick${LIVE.flog.length===1?"":"s"} remembered</summary><p class="note">Come back in a few hours and the Log checks what the prices really did.</p></details>`;
+  let h="";
   const fin=L.filter(o=>o.fin),tp=fin.reduce((a,o)=>a+pred(o),0),tr=fin.reduce((a,o)=>a+o.r.pnl,0);
   if(fin.length)h+=`<div class="reward"><b>${fin.length} finished pick${fin.length===1?"":"s"}: ${flipNum(tr)} on paper, against ${flipNum(tp)} if every order had filled.</b> ${fin.filter(o=>o.r.b&&o.r.s>=o.r.b).length} sold as planned, ${fin.filter(o=>!o.r.b).length} never filled, ${fin.filter(o=>o.r.pnl<0).length} lost money.</div>`;
   h+=table(["Item","Picked","If all filled","Paper result","Outcome"],L.slice(-10).reverse().map(o=>[esc(o.n),esc(liveWhen(o.at)),flipNum(pred(o)),o.r.b?flipNum(o.r.pnl):"0",`<span class="tag ${!o.r.b?"chk":o.r.pnl<0?"no":o.r.s>=o.r.b?"ok":"chk"}">${st(o)}</span>`]));
-  return h+`<p class="note">A paper test of the picks shown on this device, not your real trades. It assumes the full order at the suggested prices, 10 hours to buy and 48 hours in total, with the asking price lowered to just above break-even after 24 hours, and counts anything unsold at the instant-sell price. Picks are checked for two days, then kept as they were.</p>`;}
+  const open=L.length-fin.length;
+  return `<details class="later"><summary>Track record: ${fin.length?`${fin.length} finished pick${fin.length===1?"":"s"}, ${sg(tr)} on paper`:`${L.length} pick${L.length===1?"":"s"} being checked`}${fin.length&&open?`, ${open} open`:""}</summary>`+h+`<p class="note">A paper test of the picks shown on this device, not your real trades. It assumes the full order at the suggested prices, 10 hours to buy and 48 hours in total, with the asking price lowered to just above break-even after 24 hours, and counts anything unsold at the instant-sell price. Picks are checked for two days, then kept as they were.</p></details>`;}
 const flipGp=()=>{const v=parseFloat(String(LIVE.flip.gp).replace(",","."));return v>0&&isFinite(v)?Math.round(v*1e6):0;};
 const flipN=()=>Math.min(8,Math.max(1,Math.round(+LIVE.flip.n)||8));
 const flipBox=()=>flipResHTML()+flipLogHTML()+flipPaperHTML();
