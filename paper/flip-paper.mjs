@@ -9,6 +9,12 @@ const START = 10_000_000, SLOTS = 8;
 /* hours. Set from a 9-day test on real prices (15 Dec 2026): 8 items beat 1, and waiting 48h for the sell beat 12h. */
 /* 12-day test of community tips (15 Dec 2026): a 10h buy window beat 4h (179k against 164k per 10M round). */
 const POLICY = { buyGiveUpH: 6, buyStopH: 10, sellFallbackH: 24, liquidateH: 48 };
+/* How fills are counted (model 2, 16 Dec 2026). Model 1 filled an order with everything that traded in a 5-minute window as soon as the
+   average touched the price, as if the test were alone and first in the queue: 14 trades, 14 at full target, which no real trader gets.
+   Model 2 is the cautious convention for limit orders: the average has to go THROUGH the price (lower than the bid, higher than the ask),
+   because at the same price you stand in a queue behind older offers, and the order gets at most a quarter of what traded in that window,
+   because other flippers are bidding too. The quarter is an assumption, not a measurement: only real trades can check it. */
+const MODEL = 2, FILL = { share: .25 };
 const UA = "osrs-adventure-log paper flip test (github.com/Callumpje1/osrs-adventure-log)";
 const API = "https://prices.runescape.wiki/api/v1/osrs";
 
@@ -24,6 +30,13 @@ const S = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, "utf8
   : { start: START, cash: START, positions: [], history: [], noPick: [], runs: 0 };
 if (!S.positions) { S.positions = S.pos ? [S.pos] : []; delete S.pos; }   /* state from the one-item version */
 const now = Math.floor(Date.now() / 1000), iso = t => new Date(t * 1000).toISOString().slice(0, 16) + "Z";
+/* a new fill model starts again from 10M; the old result is kept under archive, not mixed in */
+if ((S.model || 1) !== MODEL) {
+  S.archive = (S.archive || []).concat({ model: S.model || 1, ended: iso(now), equity: S.equity, summary: S.summary, history: S.history, open: S.positions });
+  Object.assign(S, { start: START, cash: START, positions: [], history: [], noPick: [], runs: 0, model: MODEL, started: iso(now) });
+}
+/* a share of a window's volume; the fraction left over is carried to the next window, so thin items still fill, only slower */
+const take = (p, k, vol, want) => { p[k] = (p[k] || 0) + (vol || 0) * FILL.share; const x = Math.min(want, Math.floor(p[k])); p[k] -= x; return x; };
 S.runs++; S.lastRun = iso(now); S.slots = SLOTS;
 
 function close(p, reason) {
@@ -32,7 +45,7 @@ function close(p, reason) {
   S.history.push({ id: p.id, n: p.n, buy: p.buy, sell: p.sell, ask: p.ask, qty: p.qty, bought: p.bought, sold: p.sold, be: p.be, fb: p.fb,
     predicted: p.predicted, pnl, reason, placed: iso(p.placed), closed: iso(now), firstBuyMin: p.firstBuy ? Math.round((p.firstBuy - p.placed) / 60) : null,
     buyDoneMin: p.buyDone ? Math.round((p.buyDone - p.placed) / 60) : null, heldMin: Math.round(((p.sellDone || now) - p.placed) / 60),
-    lastLow: p.lastLow, lastHigh: p.lastHigh, minLow: p.minLow, maxHigh: p.maxHigh, pos: p.pos, bars: p.bars, vol: p.vol, slots: p.slots || 1, commit: p.commit });
+    lastLow: p.lastLow, lastHigh: p.lastHigh, minLow: p.minLow, maxHigh: p.maxHigh, pos: p.pos, bars: p.bars, vol: p.vol, slots: p.slots || 1, commit: p.commit, model: MODEL });
   p.closed = 1;
 }
 
@@ -45,10 +58,10 @@ for (const p of S.positions) {
     if (w.avgHighPrice) { p.lastHigh = w.avgHighPrice; p.maxHigh = Math.max(p.maxHigh || 0, w.avgHighPrice); }
     const had = p.bought;
     /* sell what was bought in earlier windows */
-    if (p.sold < had && w.avgHighPrice && w.avgHighPrice >= p.ask) { const x = Math.min(had - p.sold, w.highPriceVolume || 1); p.sold += x; p.proceeds += x * algo.flipNet(p, p.ask); }
+    if (p.sold < had && w.avgHighPrice && w.avgHighPrice > p.ask) { const x = take(p, "sc", w.highPriceVolume, had - p.sold); p.sold += x; p.proceeds += x * algo.flipNet(p, p.ask); }
     /* buy */
-    if (!p.buyDone && age < POLICY.buyStopH && w.avgLowPrice && w.avgLowPrice <= p.buy) {
-      const x = Math.min(p.qty - p.bought, w.lowPriceVolume || 1); p.bought += x; p.spent += x * p.buy; if (!p.firstBuy) p.firstBuy = w.timestamp;
+    if (!p.buyDone && age < POLICY.buyStopH && w.avgLowPrice && w.avgLowPrice < p.buy) {
+      const x = take(p, "bc", w.lowPriceVolume, p.qty - p.bought); p.bought += x; p.spent += x * p.buy; if (x && !p.firstBuy) p.firstBuy = w.timestamp;
       if (p.bought >= p.qty) p.buyDone = w.timestamp; }
     if (!p.buyDone && age >= POLICY.buyStopH) p.buyDone = w.timestamp;
     /* 24-day test (16 Dec 2026): a day after the first buy, ask just above break-even; better in both halves than waiting or dumping */

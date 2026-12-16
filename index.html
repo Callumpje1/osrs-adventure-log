@@ -4251,17 +4251,23 @@ async function flipPaperGo(){const box=document.getElementById("flipRes"),show=(
   try{const r=await fetch(FLIP_PAPER+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("http "+r.status);FLIP.paper=await r.json();FLIP.pmsg="";}
   catch(e){FLIP.pmsg="Couldn't read the paper test results. Check your connection and try again.";}
   show();}
-function flipPaperHTML(){const S=FLIP.paper;let h=`<h3>Paper test: fake 10M, traded every hour</h3>`;
+function flipPaperHTML(){const S=FLIP.paper;let h=`<h3>Paper test</h3>`;
   if(FLIP.pmsg)h+=`<p class="note" role="alert">${esc(FLIP.pmsg)}</p>`;
-  if(!S)return h+`<p class="note">A fake 10M is traded with these rules every hour, 8 items at a time. Pressing the button reads the results from GitHub.</p><div class="frow"><button class="btn" data-flip-paper="1">Show paper test</button></div>`;
+  if(!S)return h+`<p class="note">A fake 10M is traded with these rules every hour, 8 items at a time, with fills counted cautiously. Pressing the button reads the results from GitHub.</p><div class="frow"><button class="btn" data-flip-paper="1">Show paper test</button></div>`;
   const H=S.history||[],P=S.positions||[],d=S.equity-S.start,sg=n=>(n>0?"+":"")+flipNum(n),when=t=>liveWhen(Date.parse(String(t).replace(/Z$/,":00Z")));
-  const real=H.reduce((a,t)=>a+t.pnl,0),pred=H.reduce((a,t)=>a+(t.bought?t.predicted:0),0),nf=H.filter(t=>!t.bought).length;
+  const real=H.reduce((a,t)=>a+t.pnl,0),pred=H.reduce((a,t)=>a+(t.bought?t.predicted:0),0),nf=H.filter(t=>!t.bought).length,won=H.filter(t=>t.pnl>0).length,lost=H.filter(t=>t.pnl<0).length;
   const openPnl=o=>Math.round(o.proceeds+(o.bought-o.sold)*flipNet(o,o.lastLow||o.buy)-o.spent),op=P.reduce((a,o)=>a+openPnl(o),0);
-  h+=`<div class="reward"><b>${flipNum(S.equity)} now, from ${flipNum(S.start)}: ${sg(d)} on paper.</b> ${H.length} closed trade${H.length===1?"":"s"} made ${sg(real)}${pred?` against ${flipNum(pred)} if every order had filled`:""}: ${H.filter(t=>t.pnl>0).length} won, ${H.filter(t=>t.pnl<0).length} lost, ${nf} never filled. ${P.length} open order${P.length===1?"":"s"} stand${P.length===1?"s":""} at ${sg(op)}. ${gpf(S.inUse||0)} of the coins is in use. Last run ${esc(when(S.lastRun))}.</div>`;
-  if(H.length)h+=table(["Item","Closed","If all filled","Result","Outcome"],H.slice(-12).reverse().map(t=>[esc(t.n),esc(when(t.closed)),flipNum(t.predicted),t.bought?sg(t.pnl):"0",
-    `<span class="tag ${!t.bought?"chk":t.pnl<0?"no":t.reason==="sold at target"?"ok":"chk"}">${esc(t.reason.charAt(0).toUpperCase()+t.reason.slice(1))}</span>`]));
-  if(P.length)h+=table(["Open order","Bought","Sold","Buy / sell at","So far"],P.map(o=>[esc(o.n),flipNum(o.bought)+" of "+flipNum(o.qty),flipNum(o.sold),flipNum(o.buy)+" / "+flipNum(o.ask),o.bought?sg(openPnl(o)):"0"]));
-  return h+`<p class="note">Not real coins and not your trades. Fills are worked out from 5-minute average prices and assume every order is first in the queue, so this is the best case: real results will be lower. Trades that close early are the ones that hit their target; losers take a day or two to show. Unsold items are counted at the instant-sell price after tax.</p><div class="frow"><button class="btn" data-flip-paper="1">Refresh paper test</button></div>`;}
+  /* first view: the result and the count; the lists stay folded */
+  h+=`<div class="reward"><b style="display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--${d<0?"red":"green"})">${sg(d)} gp</b>
+    on a fake ${gpf(S.start)}${S.started?`, since ${esc(when(S.started))}`:""}. Balance now ${flipNum(S.equity)}, with open orders counted at what they would sell for now.<br>
+    <b>${H.length} trade${H.length===1?"":"s"} done:</b> ${won} won, ${lost} lost, ${nf} never filled. <b>${P.length} open.</b></div>`;
+  /* one compact line per trade: a 5-column table stacks into a long card per row on a phone */
+  const row=(n,sub,v,show)=>`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 2px;border-bottom:1px dashed var(--paper-edge)"><span style="min-width:0"><b>${esc(n)}</b><br><small style="color:var(--dim)">${esc(sub)}</small></span><b style="flex:none;font-variant-numeric:tabular-nums;color:var(--${v<0?"red":v>0?"green":"dim"})">${show}</b></div>`;
+  const cap=x=>x.charAt(0).toUpperCase()+x.slice(1),short=t=>new Date(Date.parse(String(t).replace(/Z$/,":00Z"))).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  if(H.length)h+=`<details class="later"><summary>Trades done: ${H.length}, ${sg(real)}</summary>${pred?`<p class="note">${sg(real)} made, against ${flipNum(pred)} if every order had filled at the target.</p>`:""}`+H.slice(-20).reverse().map(t=>row(t.n,cap(t.reason)+" · "+short(t.closed),t.pnl,t.bought?sg(t.pnl):"0")).join("")+(H.length>20?`<p class="note">The last 20 of ${H.length}.</p>`:"")+`</details>`;
+  if(P.length)h+=`<details class="later"><summary>Open orders: ${P.length}, ${sg(op)} so far</summary>`+P.map(o=>row(o.n,`Bought ${flipNum(o.bought)} of ${flipNum(o.qty)} at ${flipNum(o.buy)} · sold ${flipNum(o.sold)} at ${flipNum(o.ask)}`,o.bought?openPnl(o):0,o.bought?sg(openPnl(o)):"0")).join("")+`<p class="note" style="margin-top:8px">${gpf(S.inUse||0)} of the coins is tied up in these orders. Unsold items are counted at the instant-sell price after tax.</p></details>`;
+  h+=`<details class="later"><summary>How this is counted</summary><p class="note">Not real coins and not your trades. Fills are counted cautiously: an order only fills when the 5-minute average price goes through it (not when it just touches it), and it gets at most a quarter of what traded in those 5 minutes, because other players are in the queue too. That quarter is an assumption; only your own trades show what really fills. Trades that close early are the ones that hit their target; losers take a day or two to show.</p></details>`;
+  return h+`<p class="note">A cautious paper result, not real coins. Last run ${esc(when(S.lastRun))}.</p><div class="frow"><button class="btn" data-flip-paper="1">Refresh</button></div>`;}
 function flipResHTML(){
   if(FLIP.busy)return `<p class="note">Reading live Grand Exchange prices…</p>`;
   let h=FLIP.msg?`<p class="note" role="alert" style="color:var(--red)">${esc(FLIP.msg)}</p>`:"";
