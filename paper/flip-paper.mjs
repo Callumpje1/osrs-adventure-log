@@ -31,7 +31,7 @@ function close(p, reason) {
   S.cash += Math.round(p.proceeds) + (p.reserved - p.spent);
   S.history.push({ id: p.id, n: p.n, buy: p.buy, sell: p.sell, ask: p.ask, qty: p.qty, bought: p.bought, sold: p.sold, be: p.be, fb: p.fb,
     predicted: p.predicted, pnl, reason, placed: iso(p.placed), closed: iso(now), firstBuyMin: p.firstBuy ? Math.round((p.firstBuy - p.placed) / 60) : null,
-    buyDoneMin: p.buyDone ? Math.round((p.buyDone - p.placed) / 60) : null, heldMin: Math.round((now - p.placed) / 60),
+    buyDoneMin: p.buyDone ? Math.round((p.buyDone - p.placed) / 60) : null, heldMin: Math.round(((p.sellDone || now) - p.placed) / 60),
     lastLow: p.lastLow, lastHigh: p.lastHigh, minLow: p.minLow, maxHigh: p.maxHigh, pos: p.pos, bars: p.bars, vol: p.vol, slots: p.slots || 1, commit: p.commit });
   p.closed = 1;
 }
@@ -53,6 +53,9 @@ for (const p of S.positions) {
     if (!p.buyDone && age >= POLICY.buyStopH) p.buyDone = w.timestamp;
     /* 24-day test (16 Dec 2026): a day after the first buy, ask just above break-even; better in both halves than waiting or dumping */
     if (p.firstBuy && p.ask === p.sell && (w.timestamp - p.firstBuy) / 3600 >= POLICY.sellFallbackH) p.ask = Math.min(p.sell, p.be + Math.max(1, Math.round(p.be * .001)));
+    /* done: remember when (runs can be many hours apart, so the time of the run says nothing) and leave the later windows alone,
+       or a run after a long gap would lower the ask of a flip that had already sold at its target */
+    if (p.buyDone && p.bought > 0 && p.sold >= p.bought) { p.sellDone = w.timestamp + 300; break; }
   }
   const age = (now - p.placed) / 3600;
   if (!p.bought && age >= POLICY.buyGiveUpH) close(p, "buy never filled");
@@ -72,8 +75,9 @@ if (free > 0 && S.cash >= 100_000) {
     /* the 4-hour buy limit also counts what the test bought earlier */
     if (o.lim) { const used = S.history.filter(t => t.id === o.id && now - Date.parse(t.placed.replace("Z", ":00Z")) / 1000 < 14400).reduce((x, t) => x + t.bought, 0); qty = Math.min(qty, o.lim - used); }
     if (qty < 1) continue;
+    /* lastTs: now, so only 5-minute windows that start after the order was placed can fill it (now - 300 counted trades from before it existed) */
     const p = { id: o.id, n: o.n, free: o.free ? 1 : 0, buy: o.buy, sell: o.sell, ask: o.sell, be: o.be, fb: o.fb || 0, qty, predicted: qty * o.net,
-      reserved: qty * o.buy, spent: 0, proceeds: 0, bought: 0, sold: 0, placed: now, lastTs: now - 300, pos: o.pos, bars: o.bars, vol: o.vol, slots: SLOTS,
+      reserved: qty * o.buy, spent: 0, proceeds: 0, bought: 0, sold: 0, placed: now, lastTs: now, pos: o.pos, bars: o.bars, vol: o.vol, slots: SLOTS,
       commit: process.env.ALGO_SHA || "" };
     S.positions.push(p); S.cash -= p.reserved; held.add(o.id); placed++; }
   if (!placed) { S.noPick.push({ at: iso(now), free, err }); S.noPick = S.noPick.slice(-200); }
