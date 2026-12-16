@@ -4243,7 +4243,31 @@ function flipLogHTML(){const L=LIVE.flog.filter(o=>o.r&&!o.r.x);
   return h+`<p class="note">A paper test of the picks shown on this device, not your real trades. It assumes the full order at the suggested prices, 10 hours to buy and 48 hours in total, with the asking price lowered to just above break-even after 24 hours, and counts anything unsold at the instant-sell price. Picks are checked for two days, then kept as they were.</p>`;}
 const flipGp=()=>{const v=parseFloat(String(LIVE.flip.gp).replace(",","."));return v>0&&isFinite(v)?Math.round(v*1e6):0;};
 const flipN=()=>Math.min(8,Math.max(1,Math.round(+LIVE.flip.n)||8));
-const flipBox=()=>flipResHTML()+flipLogHTML();
+const flipBox=()=>flipResHTML()+flipLogHTML()+flipPaperHTML();
+/* ---- the hourly paper test (paper/flip-paper.mjs): a fake 10M traded with these rules, results in paper.json on the paper-test branch ---- */
+const FLIP_PAPER="https://raw.githubusercontent.com/Callumpje1/osrs-adventure-log/paper-test/paper.json";
+async function flipPaperGo(){const box=document.getElementById("flipRes"),show=()=>{if(box)box.innerHTML=deEmo(flipBox());};
+  FLIP.pmsg="Reading the paper test…";show();
+  try{const r=await fetch(FLIP_PAPER+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("http "+r.status);FLIP.paper=await r.json();FLIP.pmsg="";}
+  catch(e){FLIP.pmsg="Couldn't read the paper test results. Check your connection and try again.";}
+  show();}
+function flipPaperHTML(){const S=FLIP.paper;let h=`<h3>Paper test</h3>`;
+  if(FLIP.pmsg)h+=`<p class="note" role="alert">${esc(FLIP.pmsg)}</p>`;
+  if(!S)return h+`<p class="note">A fake 10M is traded with these rules every hour, 8 items at a time, with fills counted cautiously. Pressing the button reads the results from GitHub.</p><div class="frow"><button class="btn" data-flip-paper="1">Show paper test</button></div>`;
+  const H=S.history||[],P=S.positions||[],d=S.equity-S.start,sg=n=>(n>0?"+":"")+flipNum(n),when=t=>liveWhen(Date.parse(String(t).replace(/Z$/,":00Z")));
+  const real=H.reduce((a,t)=>a+t.pnl,0),pred=H.reduce((a,t)=>a+(t.bought?t.predicted:0),0),nf=H.filter(t=>!t.bought).length,won=H.filter(t=>t.pnl>0).length,lost=H.filter(t=>t.pnl<0).length;
+  const openPnl=o=>Math.round(o.proceeds+(o.bought-o.sold)*flipNet(o,o.lastLow||o.buy)-o.spent),op=P.reduce((a,o)=>a+openPnl(o),0);
+  /* first view: the result and the count; the lists stay folded */
+  h+=`<div class="reward"><b style="display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--${d<0?"red":"green"})">${sg(d)} gp</b>
+    on a fake ${gpf(S.start)}${S.started?`, since ${esc(when(S.started))}`:""}. Balance now ${flipNum(S.equity)}, with open orders counted at what they would sell for now.<br>
+    <b>${H.length} trade${H.length===1?"":"s"} done:</b> ${won} won, ${lost} lost, ${nf} never filled. <b>${P.length} open.</b></div>`;
+  /* one compact line per trade: a 5-column table stacks into a long card per row on a phone */
+  const row=(n,sub,v,show)=>`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 2px;border-bottom:1px dashed var(--paper-edge)"><span style="min-width:0"><b>${esc(n)}</b><br><small style="color:var(--dim)">${esc(sub)}</small></span><b style="flex:none;font-variant-numeric:tabular-nums;color:var(--${v<0?"red":v>0?"green":"dim"})">${show}</b></div>`;
+  const cap=x=>x.charAt(0).toUpperCase()+x.slice(1),short=t=>new Date(Date.parse(String(t).replace(/Z$/,":00Z"))).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  if(H.length)h+=`<details class="later"><summary>Trades done: ${H.length}, ${sg(real)}</summary>${pred?`<p class="note">${sg(real)} made, against ${flipNum(pred)} if every order had filled at the target.</p>`:""}`+H.slice(-20).reverse().map(t=>row(t.n,cap(t.reason)+" · "+short(t.closed),t.pnl,t.bought?sg(t.pnl):"0")).join("")+(H.length>20?`<p class="note">The last 20 of ${H.length}.</p>`:"")+`</details>`;
+  if(P.length)h+=`<details class="later"><summary>Open orders: ${P.length}, ${sg(op)} so far</summary>`+P.map(o=>row(o.n,`Bought ${flipNum(o.bought)} of ${flipNum(o.qty)} at ${flipNum(o.buy)} · sold ${flipNum(o.sold)} at ${flipNum(o.ask)}`,o.bought?openPnl(o):0,o.bought?sg(openPnl(o)):"0")).join("")+`<p class="note" style="margin-top:8px">${gpf(S.inUse||0)} of the coins is tied up in these orders. Unsold items are counted at the instant-sell price after tax.</p></details>`;
+  h+=`<details class="later"><summary>How this is counted</summary><p class="note">Not real coins and not your trades. Fills are counted cautiously: an order only fills when the 5-minute average price goes through it (not when it just touches it), and it gets at most a quarter of what traded in those 5 minutes, because other players are in the queue too. That quarter is an assumption; only your own trades show what really fills. Trades that close early are the ones that hit their target; losers take a day or two to show.</p></details>`;
+  return h+`<p class="note">A cautious paper result, not real coins. Last run ${esc(when(S.lastRun))}.</p><div class="frow"><button class="btn" data-flip-paper="1">Refresh</button></div>`;}
 function flipResHTML(){
   if(FLIP.busy)return `<p class="note">Reading live Grand Exchange prices…</p>`;
   let h=FLIP.msg?`<p class="note" role="alert" style="color:var(--red)">${esc(FLIP.msg)}</p>`:"";
@@ -4330,6 +4354,7 @@ document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
   if(t.closest("[data-bud-go]")){budGo();return;}
   if(t.closest("[data-flip-go]")){flipGo();return;}
   if(t.closest("[data-flip-audit]")){flipGo(true);return;}
+  if(t.closest("[data-flip-paper]")){flipPaperGo();return;}
   const own=t.closest("input[data-bud-own]");if(own&&own.checked){LIVE.had=[...new Set([...(LIVE.had||[]),own.getAttribute("data-id")])];liveSave();}
   if(t.closest("[data-mm-load]")){mmGo();return;}
   if(t.closest("[data-mmf-more]")){LIVE.mf.n=(+LIVE.mf.n||30)+30;const b=document.getElementById("mmLiveRes");if(b)b.innerHTML=mmLiveResHTML();}});
