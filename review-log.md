@@ -81,3 +81,41 @@ State then: equity 10,454,326, 12 closed (all at target, predicted = realised 39
 - New data source to use when it appears: `real-trades.md` on this branch (Callum's real flips). Real fills are the only way to check the 25% share.
 - End of test: the realistic week starts at the merge of #29, so judge "a week" from that time, not from 15 Dec.
 - 2026-12-16, 11:26 UTC: #29 merged (57975e9). On Callum's "do it now" the sleeping run 6 was cancelled and run 7 started by hand. Restart worked: model 2, started 2026-12-16T11:26Z, equity 10,000,000, 8 orders placed (7.66M reserved), model 1 archived (14 trades, equity 10,547,435). The realistic week runs from here to 23 Dec 11:26 UTC.
+
+## 2026-12-17 (day 2 review, 06:45 UTC / 07:45 Dutch time; model 2, 18.4 hours after the restart at 16 Dec 11:26 UTC)
+
+Workflow: healthy. Runs 7 to 29 of "Paper flip test": 21 succeeded, one every 55 minutes with no gap; 2 cancelled (16 and 23 were GitHub's own cron runs, pushed out of the queue by the chain: harmless). No failures. No pull request was open.
+
+Numbers at the 05:52 UTC run: equity 10,433,698 (+433,698, +4.3%); cash 158,406; 8 open. Closed 13: 12 won, 0 lost, 1 never filled.
+- Predicted on filled trades 560,496, realised 545,845 (97%); against all 13 placed, 602,112 (91%). Average filled trade +45,487, worst closed +6,223 (Burning amulet(5), only 127 of 426 bought).
+- 11 bought in full and sold at target, 1 part-bought and sold at target, 1 never filled (Bloodbark body: price ran 6% above the bid), 0 fallback, 0 liquidated.
+- Open orders are worth -112,147 together. Blighted manta ray alone is -280,503 at an instant-sell price of 128 (bought 7,062 at 177, sold 1,503 at 182, forecast +14,124). The other seven are +168k.
+- The 97% is survivor bias: winners close in 2 to 10 hours (average 6h), losers stay open up to 48h. The manta is due for liquidation on 18 Dec 11:26 UTC; at 128 that takes realised from 546k to about 265k plus whatever else closes.
+- Idle: 0 hours without a pick; all 8 item slots were full at every run.
+- Money in use, average of 20 hourly snapshots: unfilled buy offers 4.42M, stock held 2.59M, sale coins waiting inside open flips 2.96M, free cash 0.41M. So about a quarter of the money was in goods at any time.
+
+Findings
+- F1 (measuring, fixed in pull request #33): open stock and liquidations used the single latest 5-minute instant-sell average. Manta read 157 (03:07), 78 (04:02), 128 (04:57): equity 10,446k, 10,106k, 10,381k. A liquidation on the 78 window would book about -553k instead of -280k.
+- F2 (realism gap, not fixed, needs Callum's call): the test holds 8 ITEMS and sells while still buying, so it had 9.7 offers open on average and up to 15. A member has 8 Grand Exchange slots. A real run of the log's advice with 8 items cannot sell while buying on all of them. Options: count offers (8) instead of items in the paper test, or advise about 5 items. Not changed: no evidence yet on which is better, and it changes what the week measures.
+- F3: sale coins stay inside a flip until it closes (Dragon spear: 22 of 23 sold since 04:57, 869k waiting on the last spear for hours). With all slots full this does not change trades, only shows that "in use" (10.39M reserved) overstates the money at work.
+- F4: one freed slot takes all free cash: Looting bag note got 2.35M and the second Antler guard 2.18M (over 20% of the balance each). Both won, but the day-0 test said concentration is the one thing that hurts. Candidate rule: at most equity/8 per item. 2 cases, wait.
+- Commits: trades carry 57975e9 (8 closed) and f7898e6 (5 closed). The flip block differs between them only in the track-record HTML; picking rules are identical, so there is nothing to compare.
+
+The one loser so far (open): Blighted manta ray. Lowest ROI of all 21 picks (1.13%, 2 gp net on a 177 gp item; the others 2.1% to 7.2%), placed 11:26 UTC on Wednesday, four minutes before the usual update time, bought in full in 144 min (first fill after 4 min), price under the bid within 2 hours, 157 by the evening, 128 in the night. No update note found that explains it (one web search, nothing on this item).
+Hypotheses (1 loser, not acted on):
+- H1 (fast fill means falling price): still open. First fill within 5 min: manta (loser), Mort myre fungus, White lily seed, Burning amulet, Maple longbow (u) (all won). Does not separate.
+- H3/H4: 1 to 2 gp net on an item under 200 gp leaves no room (a 1 gp move is half the profit); minimum net of 3 gp or ROI of 2% would have skipped the manta only. The 12-day backtest said skipping 1-coin margins gained nothing. Wait for more cheap-item trades (model 2 so far: 3 won, 1 losing).
+- H5: orders placed just before the Wednesday update. 8 placed at 11:26 UTC Wed: 6 closed winners, Dragon spear 22/23 sold, manta losing. Check next Wednesday (23 Dec) what the orders open across 11:30 UTC do.
+- H6: night-time 5-minute windows (around 04:00 UTC) give wild averages on cheap, busy items; F1 covers the valuation side.
+
+Changed: pull request #33 (branch paper-steady-mark, commit 858a7a9), NOT merged, waits for Callum. Order handling and the log's panel only:
+`mark` = lower middle of the last 12 instant-sell averages per open flip, used for equity and for the 48h liquidation; history gets `liq`; the panel reads `mark`.
+Trades closed before the merge were valued the old way. No picking rule changed, so the skill osrs-flip-finder needs no edit.
+
+Tomorrow
+- Is #33 merged? If not, remind Callum (the manta liquidates 18 Dec 11:26 UTC and Dragon spear at the same time).
+- Manta: did it recover, where is `mark` against `lastLow`.
+- First 24h break-even asks fall due (24h after first buy): manta's is 182, the same as its target, so nothing changes for it.
+- Tzhaar-ket-om (0 of 11 after 2h), Camelot teleport (149 of 3,028 after 8h): never-filled share; buy window ends 10h after placing.
+- Count closed trades by ROI band and price level once there are 20 or more.
+- Ask Callum about F2 (8 slots against 8 items).
