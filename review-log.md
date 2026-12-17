@@ -124,3 +124,10 @@ Tomorrow
 Open flips have no `lows` until their next run, so `mark` builds up over the first hour and falls back to `lastLow` until then. Orders placed from now on carry commit e0efcad: same picking rules as 57975e9 and f7898e6.
 State at the last run before the merge (15:05 UTC): equity 10,588,297, 19 closed (17 won, 0 lost, 2 never filled), realised 746,570 against 877,043 predicted on filled trades. Manta still open, instant-sell 144.
 Tomorrow: confirm the first run after 15:38 UTC wrote `mark` on every open flip, and that the manta's liquidation (18 Dec 11:26 UTC) records `liq`.
+
+2026-12-17, 22:25 UTC, after talking with Callum: he asked why profit does not grow with 100M. Answer given: orders are capped at one hour's volume and the buy limit, and there are 8 items; not measured.
+- Pull request "Paper test: add a 100M run next to the 10M one" (branch paper-100m), NOT merged yet: `PAPER_START=100000000`, state in `paper-100m.json` on this branch, same rules. Temporary: Callum wants the learnings fused into the 10M test later and the 100M run removed (that removal needs a pull request too).
+- Daily reviews from now on: read `paper-100m.json` too once it exists. Compare with the 10M test: share of the 100M actually reserved, order size against `vol`, part-fill share, profit per coin reserved, which items it picks (pricier ones?).
+- State of the 10M test at 21:33 UTC: equity 10,870,753; 25 closed (23 won, 0 lost, 2 never filled); realised 968,672 against 1,247,347 predicted on filled trades (78%).
+- Part-fill pattern (about 7 of 25, check tomorrow with exact counts): Camelot teleport 149/3,028 (+3,874), Wilderness crabs teleport 2/135 (+870), Maple longbow (u) 2,249/10,000 (+15,743), Adamant bolts 4,985/11,000, Burning amulet(5) 127/426, plus 2 never filled. Each reserved 1.1M to 1.7M for the full 10h. Candidate rules to test, not yet acted on: size orders to a share of hourly volume consistent with the 25% fill share; cancel the unfilled rest earlier.
+- Dragon spear closed "sold at fallback" (+52,420): first use of the 24h break-even ask.
