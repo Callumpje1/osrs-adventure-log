@@ -8,7 +8,7 @@
    "btc": 0.023789019939956517,
    "eur": 0,
    "trades": [],
-   "lastCandle": "2026-12-15"
+   "lastCandle": "2026-12-16"
   },
   "sma20_band2": {
    "pos": 0,
@@ -23,7 +23,7 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-15"
+   "lastCandle": "2026-12-16"
   },
   "sma50_band2": {
    "pos": 0,
@@ -38,7 +38,7 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-15"
+   "lastCandle": "2026-12-16"
   },
   "sma100_band2": {
    "pos": 0,
@@ -53,7 +53,7 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-15"
+   "lastCandle": "2026-12-16"
   },
   "ema10_30": {
    "pos": 0,
@@ -68,7 +68,7 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-15"
+   "lastCandle": "2026-12-16"
   },
   "momentum30": {
    "pos": 0,
@@ -83,14 +83,14 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-15"
+   "lastCandle": "2026-12-16"
   },
   "breakout20_10": {
    "pos": 1,
    "btc": 0.023789019939956517,
    "eur": 0,
    "trades": [],
-   "lastCandle": "2026-12-15"
+   "lastCandle": "2026-12-16"
   }
  },
  "days": [
@@ -128,26 +128,44 @@
     "momentum30": 996,
     "breakout20_10": 975.69
    }
+  },
+  {
+   "at": "2026-12-17T06:16Z",
+   "candle": "2026-12-16",
+   "close": 41225,
+   "bid": 42152.8,
+   "ask": 42152.9,
+   "spreadPct": 0.0002,
+   "main": "sma50_band2",
+   "values": {
+    "hold": 1002.77,
+    "sma20_band2": 996,
+    "sma50_band2": 996,
+    "sma100_band2": 996,
+    "ema10_30": 996,
+    "momentum30": 996,
+    "breakout20_10": 1002.77
+   }
   }
  ],
  "backtest": {
-  "asOf": "2026-12-15",
+  "asOf": "2026-12-16",
   "candles": 720,
   "note": "1000 euro starting in BTC; windows end today",
   "rows": {
    "hold": {
     "last520d": {
-     "end": 401,
+     "end": 406,
      "trades": 0,
      "maxDrawdownPct": 62
     },
     "last365d": {
-     "end": 559,
+     "end": 551,
      "trades": 0,
      "maxDrawdownPct": 52
     },
     "last180d": {
-     "end": 749,
+     "end": 745,
      "trades": 0,
      "maxDrawdownPct": 48
     },
@@ -159,7 +177,7 @@
    },
    "sma20_band2": {
     "last520d": {
-     "end": 869,
+     "end": 879,
      "trades": 21,
      "maxDrawdownPct": 29
     },
@@ -169,19 +187,19 @@
      "maxDrawdownPct": 13
     },
     "last180d": {
-     "end": 1097,
+     "end": 1065,
      "trades": 7,
-     "maxDrawdownPct": 7
+     "maxDrawdownPct": 8
     },
     "last90d": {
-     "end": 1093,
+     "end": 1091,
      "trades": 1,
      "maxDrawdownPct": 6
     }
    },
    "sma50_band2": {
     "last520d": {
-     "end": 878,
+     "end": 888,
      "trades": 13,
      "maxDrawdownPct": 26
     },
@@ -196,14 +214,14 @@
      "maxDrawdownPct": 10
     },
     "last90d": {
-     "end": 1044,
+     "end": 1041,
      "trades": 1,
      "maxDrawdownPct": 10
     }
    },
    "sma100_band2": {
     "last520d": {
-     "end": 836,
+     "end": 846,
      "trades": 9,
      "maxDrawdownPct": 26
     },
@@ -218,14 +236,14 @@
      "maxDrawdownPct": 14
     },
     "last90d": {
-     "end": 990,
+     "end": 988,
      "trades": 1,
      "maxDrawdownPct": 14
     }
    },
    "ema10_30": {
     "last520d": {
-     "end": 881,
+     "end": 892,
      "trades": 15,
      "maxDrawdownPct": 30
     },
@@ -240,14 +258,14 @@
      "maxDrawdownPct": 8
     },
     "last90d": {
-     "end": 1070,
+     "end": 1068,
      "trades": 1,
      "maxDrawdownPct": 8
     }
    },
    "momentum30": {
     "last520d": {
-     "end": 758,
+     "end": 767,
      "trades": 49,
      "maxDrawdownPct": 41
     },
@@ -262,29 +280,29 @@
      "maxDrawdownPct": 11
     },
     "last90d": {
-     "end": 1122,
+     "end": 1119,
      "trades": 1,
      "maxDrawdownPct": 6
     }
    },
    "breakout20_10": {
     "last520d": {
-     "end": 665,
+     "end": 673,
      "trades": 17,
      "maxDrawdownPct": 35
     },
     "last365d": {
-     "end": 883,
-     "trades": 13,
+     "end": 930,
+     "trades": 11,
      "maxDrawdownPct": 18
     },
     "last180d": {
-     "end": 927,
+     "end": 919,
      "trades": 7,
      "maxDrawdownPct": 15
     },
     "last90d": {
-     "end": 1044,
+     "end": 1041,
      "trades": 1,
      "maxDrawdownPct": 10
     }
@@ -301,24 +319,24 @@
    "rows": {
     "hold": {
      "last520d": [
-      401,
-      401,
-      401,
-      401
+      406,
+      406,
+      406,
+      406
      ],
      "last365d": [
-      559,
-      559,
-      559,
-      559
+      551,
+      551,
+      551,
+      551
      ]
     },
     "sma20_band2": {
      "last520d": [
-      897,
-      869,
-      798,
-      688
+      907,
+      879,
+      808,
+      696
      ],
      "last365d": [
       1165,
@@ -329,10 +347,10 @@
     },
     "sma50_band2": {
      "last520d": [
-      896,
-      878,
-      833,
-      760
+      906,
+      888,
+      843,
+      769
      ],
      "last365d": [
       1011,
@@ -343,10 +361,10 @@
     },
     "sma100_band2": {
      "last520d": [
-      847,
-      836,
-      806,
-      757
+      857,
+      846,
+      816,
+      765
      ],
      "last365d": [
       1027,
@@ -357,10 +375,10 @@
     },
     "ema10_30": {
      "last520d": [
-      901,
-      881,
-      830,
-      746
+      912,
+      892,
+      839,
+      755
      ],
      "last365d": [
       1051,
@@ -371,10 +389,10 @@
     },
     "momentum30": {
      "last520d": [
-      816,
-      758,
-      623,
-      440
+      826,
+      767,
+      630,
+      445
      ],
      "last365d": [
       912,
@@ -385,16 +403,16 @@
     },
     "breakout20_10": {
      "last520d": [
-      682,
-      665,
-      621,
-      551
+      690,
+      673,
+      628,
+      557
      ],
      "last365d": [
-      900,
-      883,
-      838,
-      764
+      946,
+      930,
+      890,
+      823
      ]
     }
    }
@@ -402,7 +420,7 @@
  },
  "main": "sma50_band2",
  "fee": 0.004,
- "lastRun": "2026-12-16T11:50Z",
+ "lastRun": "2026-12-17T06:16Z",
  "signals": {
   "hold": "in BTC",
   "sma20_band2": "in EUR",
