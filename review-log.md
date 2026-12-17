@@ -119,3 +119,8 @@ Tomorrow
 - Tzhaar-ket-om (0 of 11 after 2h), Camelot teleport (149 of 3,028 after 8h): never-filled share; buy window ends 10h after placing.
 - Count closed trades by ROI band and price level once there are 20 or more.
 - Ask Callum about F2 (8 slots against 8 items).
+
+2026-12-17, 15:40 UTC addendum: Callum merged pull request #33 (merge commit e0efcad) at 15:38 UTC. Runs after that value open stock and 48h liquidations with `mark` (middle of the last 12 instant-sell averages); closed trades get `liq`.
+Open flips have no `lows` until their next run, so `mark` builds up over the first hour and falls back to `lastLow` until then. Orders placed from now on carry commit e0efcad: same picking rules as 57975e9 and f7898e6.
+State at the last run before the merge (15:05 UTC): equity 10,588,297, 19 closed (17 won, 0 lost, 2 never filled), realised 746,570 against 877,043 predicted on filled trades. Manta still open, instant-sell 144.
+Tomorrow: confirm the first run after 15:38 UTC wrote `mark` on every open flip, and that the manta's liquidation (18 Dec 11:26 UTC) records `liq`.
