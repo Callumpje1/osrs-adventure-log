@@ -4275,7 +4275,7 @@ function flipPaperHTML(){const S=FLIP.paper;let h=`<h3>Paper test</h3>`;
   if(!S)return h+`<p class="note">A fake 10M is traded with these rules every hour, 8 items at a time, with fills counted cautiously. Pressing the button reads the results from GitHub.</p><div class="frow"><button class="btn" data-flip-paper="1">Show paper test</button></div>`;
   const H=S.history||[],P=S.positions||[],d=S.equity-S.start,sg=n=>(n>0?"+":"")+flipNum(n),when=t=>liveWhen(Date.parse(String(t).replace(/Z$/,":00Z")));
   const real=H.reduce((a,t)=>a+t.pnl,0),pred=H.reduce((a,t)=>a+(t.bought?t.predicted:0),0),nf=H.filter(t=>!t.bought).length,won=H.filter(t=>t.pnl>0).length,lost=H.filter(t=>t.pnl<0).length;
-  const openPnl=o=>Math.round(o.proceeds+(o.bought-o.sold)*flipNet(o,o.lastLow||o.buy)-o.spent),op=P.reduce((a,o)=>a+openPnl(o),0);
+  const openPnl=o=>Math.round(o.proceeds+(o.bought-o.sold)*flipNet(o,o.mark||o.lastLow||o.buy)-o.spent),op=P.reduce((a,o)=>a+openPnl(o),0);
   /* first view: the result and the count; the lists stay folded */
   h+=`<div class="reward"><b style="display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--${d<0?"red":"green"})">${sg(d)} gp</b>
     on a fake ${gpf(S.start)}${S.started?`, since ${esc(when(S.started))}`:""}. Balance now ${flipNum(S.equity)}, with open orders counted at what they would sell for now.<br>

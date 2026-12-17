@@ -37,6 +37,10 @@ if ((S.model || 1) !== MODEL) {
 }
 /* a share of a window's volume; the fraction left over is carried to the next window, so thin items still fill, only slower */
 const take = (p, k, vol, want) => { p[k] = (p[k] || 0) + (vol || 0) * FILL.share; const x = Math.min(want, Math.floor(p[k])); p[k] -= x; return x; };
+/* What unsold stock is worth: the middle of the last 12 five-minute instant-sell averages, not the very last one. One thin window can be
+   far off: on 17 Dec 2026 Blighted manta ray read 157, then 78, then 128 in three runs, which moved the balance by 340k and back,
+   and a 48-hour liquidation landing on such a window would have booked about 270k of loss that was never there. */
+const mark = p => { const a = [...(p.lows || [])].sort((x, y) => x - y); return a.length ? a[(a.length - 1) >> 1] : p.lastLow || 0; };
 S.runs++; S.lastRun = iso(now); S.slots = SLOTS;
 
 function close(p, reason) {
@@ -45,7 +49,7 @@ function close(p, reason) {
   S.history.push({ id: p.id, n: p.n, buy: p.buy, sell: p.sell, ask: p.ask, qty: p.qty, bought: p.bought, sold: p.sold, be: p.be, fb: p.fb,
     predicted: p.predicted, pnl, reason, placed: iso(p.placed), closed: iso(now), firstBuyMin: p.firstBuy ? Math.round((p.firstBuy - p.placed) / 60) : null,
     buyDoneMin: p.buyDone ? Math.round((p.buyDone - p.placed) / 60) : null, heldMin: Math.round(((p.sellDone || now) - p.placed) / 60),
-    lastLow: p.lastLow, lastHigh: p.lastHigh, minLow: p.minLow, maxHigh: p.maxHigh, pos: p.pos, bars: p.bars, vol: p.vol, slots: p.slots || 1, commit: p.commit, model: MODEL });
+    liq: p.liqPrice || 0, lastLow: p.lastLow, lastHigh: p.lastHigh, minLow: p.minLow, maxHigh: p.maxHigh, pos: p.pos, bars: p.bars, vol: p.vol, slots: p.slots || 1, commit: p.commit, model: MODEL });
   p.closed = 1;
 }
 
@@ -54,7 +58,7 @@ for (const p of S.positions) {
   try { data = ((await J("/timeseries?timestep=5m&id=" + p.id)).data || []).filter(w => w.timestamp > p.lastTs); } catch (e) { continue; }
   for (const w of data) {
     p.lastTs = w.timestamp; const age = (w.timestamp - p.placed) / 3600;
-    if (w.avgLowPrice) { p.lastLow = w.avgLowPrice; p.minLow = Math.min(p.minLow || 1e18, w.avgLowPrice); }
+    if (w.avgLowPrice) { p.lastLow = w.avgLowPrice; p.minLow = Math.min(p.minLow || 1e18, w.avgLowPrice); p.lows = (p.lows || []).concat(w.avgLowPrice).slice(-12); }
     if (w.avgHighPrice) { p.lastHigh = w.avgHighPrice; p.maxHigh = Math.max(p.maxHigh || 0, w.avgHighPrice); }
     const had = p.bought;
     /* sell what was bought in earlier windows */
@@ -73,7 +77,7 @@ for (const p of S.positions) {
   const age = (now - p.placed) / 3600;
   if (!p.bought && age >= POLICY.buyGiveUpH) close(p, "buy never filled");
   else if (p.buyDone && p.sold >= p.bought && p.bought > 0) close(p, p.ask === p.sell ? "sold at target" : "sold at fallback");
-  else if (age >= POLICY.liquidateH) { const px = p.lastLow || p.buy * .97, left = p.bought - p.sold; p.proceeds += left * algo.flipNet(p, px); p.liqPrice = px; p.sold = p.bought; close(p, "liquidated after " + POLICY.liquidateH + "h"); }
+  else if (age >= POLICY.liquidateH) { const px = mark(p) || p.buy * .97, left = p.bought - p.sold; p.proceeds += left * algo.flipNet(p, px); p.liqPrice = px; p.sold = p.bought; close(p, "liquidated after " + POLICY.liquidateH + "h"); }
 }
 S.positions = S.positions.filter(p => !p.closed);
 
@@ -96,7 +100,8 @@ if (free > 0 && S.cash >= 100_000) {
   if (!placed) { S.noPick.push({ at: iso(now), free, err }); S.noPick = S.noPick.slice(-200); }
 }
 
-const open = S.positions.reduce((x, p) => x + p.reserved - p.spent + p.proceeds + (p.bought - p.sold) * algo.flipNet(p, p.lastLow || p.buy), 0);
+for (const p of S.positions) p.mark = mark(p);   /* the log's Paper test panel values open orders with this */
+const open = S.positions.reduce((x, p) => x + p.reserved - p.spent + p.proceeds + (p.bought - p.sold) * algo.flipNet(p, p.mark || p.buy), 0);
 S.equity = Math.round(S.cash + open); S.inUse = Math.round(S.positions.reduce((x, p) => x + p.reserved, 0));
 S.summary = { trades: S.history.length, won: S.history.filter(t => t.pnl > 0).length, lost: S.history.filter(t => t.pnl < 0).length,
   neverFilled: S.history.filter(t => !t.bought).length, predicted: S.history.reduce((x, t) => x + (t.bought ? t.predicted : 0), 0),
