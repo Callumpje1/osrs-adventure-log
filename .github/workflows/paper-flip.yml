@@ -1,7 +1,7 @@
 name: Paper flip test
 
 # Trades a fake 10M with the flip finder from index.html, once an hour, and keeps the results in
-# paper.json on the paper-test branch. Nothing on the site changes. Delete this file to stop it.
+# paper.json on the paper-test branch (and a fake 100M in paper-100m.json, same rules). Nothing on the site changes. Delete this file to stop it.
 # GitHub's own scheduler cannot be trusted here: it started 0 of the first 9 hourly runs of this test, and 9 of 132 hourly
 # runs of the Pages workflow (10 to 15 Dec 2026). So every run waits 55 minutes and then starts the next one itself;
 # the cron line stays only to restart the chain if it ever breaks. That keeps one free runner busy for as long as the test lasts.
@@ -38,12 +38,17 @@ jobs:
           fi
       - name: Trade
         run: ALGO_SHA="$(git rev-parse --short HEAD)" node paper/flip-paper.mjs index.html ../results/paper.json
+      # the same rules with a fake 100M, to see how far profit grows with more coins; a failure here must not stop the 10M test
+      - name: Trade with 100M
+        continue-on-error: true
+        run: PAPER_START=100000000 ALGO_SHA="$(git rev-parse --short HEAD)" node paper/flip-paper.mjs index.html ../results/paper-100m.json
       - name: Save
         run: |
           cd ../results
           git config user.name "paper-flip"
           git config user.email "paper-flip@users.noreply.github.com"
           git add paper.json
+          [ -f paper-100m.json ] && git add paper-100m.json
           git commit -q -m "Paper flip: $(date -u +%Y-%m-%dT%H:%MZ)" || exit 0
           git push -q origin paper-test
       - name: Start the next run in 55 minutes

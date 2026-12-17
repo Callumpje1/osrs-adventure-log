@@ -5,7 +5,9 @@
    Only the order handling below (how long to wait, when to give up) belongs to this file. */
 import fs from "node:fs";
 const [, , pagePath, statePath] = process.argv;
-const START = 10_000_000, SLOTS = 8;
+/* PAPER_START: a second test with other coins (100M, started 17 Dec 2026, in paper-100m.json) runs next to the 10M one, same rules, same hours.
+   It answers one question: how much more does ten times the coins earn, when orders are capped by what trades in an hour and the buy limit? */
+const START = Number(process.env.PAPER_START) || 10_000_000, SLOTS = 8;
 /* hours. Set from a 9-day test on real prices (15 Dec 2026): 8 items beat 1, and waiting 48h for the sell beat 12h. */
 /* 12-day test of community tips (15 Dec 2026): a 10h buy window beat 4h (179k against 164k per 10M round). */
 const POLICY = { buyGiveUpH: 6, buyStopH: 10, sellFallbackH: 24, liquidateH: 48 };
@@ -27,7 +29,7 @@ const algo = new Function("PRICE_API", "fetch", page.slice(a, b) + "\nreturn {fl
 const J = async u => { const r = await wfetch(API + u); if (!r.ok) throw new Error("http " + r.status + " " + u); return r.json(); };
 
 const S = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, "utf8"))
-  : { start: START, cash: START, positions: [], history: [], noPick: [], runs: 0 };
+  : { start: START, cash: START, positions: [], history: [], noPick: [], runs: 0, model: MODEL };
 if (!S.positions) { S.positions = S.pos ? [S.pos] : []; delete S.pos; }   /* state from the one-item version */
 const now = Math.floor(Date.now() / 1000), iso = t => new Date(t * 1000).toISOString().slice(0, 16) + "Z";
 /* a new fill model starts again from 10M; the old result is kept under archive, not mixed in */
@@ -41,6 +43,7 @@ const take = (p, k, vol, want) => { p[k] = (p[k] || 0) + (vol || 0) * FILL.share
    far off: on 17 Dec 2026 Blighted manta ray read 157, then 78, then 128 in three runs, which moved the balance by 340k and back,
    and a 48-hour liquidation landing on such a window would have booked about 270k of loss that was never there. */
 const mark = p => { const a = [...(p.lows || [])].sort((x, y) => x - y); return a.length ? a[(a.length - 1) >> 1] : p.lastLow || 0; };
+if (!S.started) S.started = iso(now);
 S.runs++; S.lastRun = iso(now); S.slots = SLOTS;
 
 function close(p, reason) {
