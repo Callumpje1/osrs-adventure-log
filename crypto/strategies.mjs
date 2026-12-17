@@ -11,6 +11,15 @@ const don = (a, b) => (C, i, pos) => { if (i < a) return pos; let hi = 0, lo = I
   for (let j = i - a; j < i; j++) hi = Math.max(hi, C[j].h); for (let j = i - b; j < i; j++) lo = Math.min(lo, C[j].l);
   return C[i].c > hi ? 1 : C[i].c < lo ? 0 : pos; };
 
+/* Majority vote of the 20-, 50- and 100-day band rules: in when at least two say in, out when at least two say out, else stay.
+   Added 17 Dec 2026 (review day 2) as a shadow account only. Why: the trend-following research uses a blend of short, medium and
+   long look-backs rather than one length (Hurst, Ooi and Pedersen 2017; Babu and others 2020), and the best single setting in a
+   backtest tends to fail afterwards (Hudson and Urquhart 2019: the best in-sample bitcoin rules lost money in the next six months).
+   A vote does not depend on picking one length. Not yet backtested on real prices: read its rows in crypto.json before trusting it. */
+const vote = (ns, b) => (C, i, pos) => { let up = 0, down = 0;
+  for (const n of ns) { const m = sma(C, i, n); if (m === null) continue; if (C[i].c > m * (1 + b)) up++; else if (C[i].c < m * (1 - b)) down++; }
+  return up >= 2 ? 1 : down >= 2 ? 0 : pos; };
+
 export const MAIN = "sma50_band2";
 export const STRATS = {
   hold: () => 1,
@@ -20,6 +29,7 @@ export const STRATS = {
   ema10_30: (C, i) => ema(C, i, 10) > ema(C, i, 30) ? 1 : 0,
   momentum30: (C, i, pos) => i < 30 ? pos : C[i].c > C[i - 30].c ? 1 : 0,
   breakout20_10: don(20, 10),
+  vote20_50_100: vote([20, 50, 100], .02),
 };
 /* Assumed cost of one switch (fee plus spread). Checked 16 Dec 2026 against the exchanges' own fee pages:
    Bitvavo lowest tier 0.15% maker / 0.25% taker; Kraken Pro lowest tier 0.40% maker / 0.80% taker (since 9 July 2026);

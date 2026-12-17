@@ -16,3 +16,10 @@ The test assumes 0.4% per switch. Real fees at the smallest size: Bitvavo 0.15% 
 Kraken Pro 0.40% or 0.80%; "instant buy" screens in apps cost far more (a TUM study measured a 100 euro buy-and-sell
 round trip at 0.58% on Bitvavo and 5.81% on Kraken's simple app). `crypto.json` has the backtest at several cost levels
 under `backtest.feeCheck`.
+
+## Whipsaws and the vote rule (added 17 December 2026)
+
+Trend rules lose in sideways markets: they buy, the price turns, they sell lower, and pay the cost twice. Each backtest row in
+`crypto.json` now also has `stints` (completed periods in BTC), `losingStints`, `worstStintPct` and `daysInBtcPct`, so this is
+visible per rule. `vote20_50_100` is a shadow account that follows the majority of the 20-, 50- and 100-day band rules; it started
+on the day it was added (see `since` on the account), so compare it from that day.
