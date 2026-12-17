@@ -13,7 +13,7 @@ const tk = Object.values(await J("Ticker?pair=" + PAIR))[0], bid = +tk.b[0], ask
 const i = C.length - 1, day = new Date(C[i].t * 1000).toISOString().slice(0, 10), nowIso = new Date().toISOString().slice(0, 16) + "Z";
 
 const S = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, "utf8")) : { start: START, startedAt: nowIso, startBid: bid, accounts: {}, days: [] };
-for (const name of Object.keys(STRATS)) if (!S.accounts[name]) S.accounts[name] = { pos: 1, btc: START / bid, eur: 0, trades: [], lastCandle: "" };
+for (const name of Object.keys(STRATS)) if (!S.accounts[name]) S.accounts[name] = { pos: 1, btc: START / bid, eur: 0, trades: [], lastCandle: "", since: nowIso };   /* a rule added later starts its 1000 euro on that day: compare it from `since` */
 const value = a => a.eur + a.btc * bid;
 for (const [name, f] of Object.entries(STRATS)) { const a = S.accounts[name]; if (a.lastCandle === day) continue; a.lastCandle = day;
   const want = f(C, i, a.pos); if (want === a.pos) continue;
@@ -22,11 +22,17 @@ for (const [name, f] of Object.entries(STRATS)) { const a = S.accounts[name]; if
   a.pos = want; }
 
 /* the same rules over the candle history Kraken gives (about two years), with the same costs */
+/* Since the review of 17 Dec 2026 it also counts whipsaws, the known weak spot of trend rules: `stints` = completed periods in BTC
+   (a buy followed by a sell; the first one starts at the window start), `losingStints` = how many of those ended with fewer euros
+   than they began with (after costs), `worstStintPct` = the worst of them, `daysInBtcPct` = share of days held in BTC. */
 function backtest(f, from, fee = FEE) { let pos = 1, btc = START / C[from].c, eur = 0, tr = 0, peak = START, dd = 0, v = START;
+  let entry = START, stints = 0, losing = 0, worst = 0, inDays = 0;
   for (let k = from; k <= i; k++) { const want = f(C, k, pos);
-    if (want !== pos) { if (want === 0) { eur = btc * C[k].c * (1 - fee); btc = 0; } else { btc = eur * (1 - fee) / C[k].c; eur = 0; } pos = want; tr++; }
+    if (want !== pos) { if (want === 0) { eur = btc * C[k].c * (1 - fee); btc = 0; stints++; if (eur < entry) losing++; worst = Math.min(worst, eur / entry - 1); }
+      else { entry = eur; btc = eur * (1 - fee) / C[k].c; eur = 0; } pos = want; tr++; }
+    if (pos) inDays++;
     v = eur + btc * C[k].c; peak = Math.max(peak, v); dd = Math.max(dd, 1 - v / peak); }
-  return { end: Math.round(v), trades: tr, maxDrawdownPct: Math.round(dd * 100) }; }
+  return { end: Math.round(v), trades: tr, maxDrawdownPct: Math.round(dd * 100), stints, losingStints: losing, worstStintPct: +(worst * 100).toFixed(1), daysInBtcPct: Math.round(inDays / (i - from + 1) * 100) }; }
 S.backtest = { asOf: day, candles: C.length, note: "1000 euro starting in BTC; windows end today", rows: {} };
 for (const [name, f] of Object.entries(STRATS)) S.backtest.rows[name] = { last520d: backtest(f, Math.max(200, i - 520)), last365d: backtest(f, i - 365), last180d: backtest(f, i - 180), last90d: backtest(f, i - 90) };
 /* the same backtest at other costs per switch (review of 16 Dec 2026): Bitvavo taker 0.25%, the assumed 0.4%, Kraken Pro
