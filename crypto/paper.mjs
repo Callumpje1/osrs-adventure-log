@@ -42,7 +42,27 @@ S.backtest.feeCheck = { fees: FEES, note: "end value of 1000 euro per cost per s
 for (const [name, f] of Object.entries(STRATS)) S.backtest.feeCheck.rows[name] = {
   last520d: FEES.map(x => backtest(f, Math.max(200, i - 520), x).end), last365d: FEES.map(x => backtest(f, i - 365, x).end) };
 
-const snap = { at: nowIso, candle: day, close: C[i].c, bid, ask, spreadPct: +((ask - bid) / bid * 100).toFixed(4), main: MAIN, values: {} };
+/* Position size check (review of 18 Dec 2026). The size of the position, not a cleverer signal, is the lever for smaller drops:
+   volatility targeting cut extreme losses in the research (Harvey and others 2018), while its extra return did not hold up out of
+   sample (Cederburg and others 2020). Backtest only, no account follows this. For each rule: `full` = all in when the rule says in,
+   `half` = never more than 50% in BTC, `volTarget` = share in BTC = 40% divided by the yearly volatility of the last 30 days (at most
+   100%), in steps of 25%, and only adjusted when the step changes, so it stays a one-check-a-day rule. Cost is paid on the euros moved. */
+const vol30 = k => { if (k < 30) return null; let s = 0, q = 0; for (let j = k - 29; j <= k; j++) { const r = Math.log(C[j].c / C[j - 1].c); s += r; q += r * r; }
+  return Math.sqrt(Math.max(0, (q - s * s / 30) / 29) * 365); };
+const VOL_TARGET = 0.4;
+const SIZES = { full: () => 1, half: () => 0.5, volTarget: k => { const v = vol30(k); return v ? Math.min(1, Math.max(0.25, Math.round(VOL_TARGET / v * 4) / 4)) : 1; } };
+function backtestSized(f, from, size, fee = FEE) { let sig = 1, w = size(from), btc = START * w / C[from].c, eur = START * (1 - w), tr = 0, peak = START, dd = 0, v = START, wSum = 0;
+  for (let k = from; k <= i; k++) { sig = f(C, k, sig); const want = sig ? size(k) : 0; v = eur + btc * C[k].c;
+    if (want !== w) { const move = want * v - btc * C[k].c, cost = Math.abs(move) * fee;   /* euros of BTC to buy (+) or sell (-) */
+      btc += (move - (move > 0 ? cost : 0)) / C[k].c; eur -= move + (move < 0 ? cost : 0); w = want; tr++; v = eur + btc * C[k].c; }
+    wSum += w; peak = Math.max(peak, v); dd = Math.max(dd, 1 - v / peak); }
+  return { end: Math.round(v), trades: tr, maxDrawdownPct: Math.round(dd * 100), avgSharePct: Math.round(wSum / (i - from + 1) * 100) }; }
+S.backtest.sizeCheck = { volTargetPct: VOL_TARGET * 100, vol30NowPct: vol30(i) === null ? null : Math.round(vol30(i) * 100), shareNowPct: Math.round(SIZES.volTarget(i) * 100),
+  note: "backtest only: the same rules at full size, half size, and sized by 30-day volatility", rows: {} };
+for (const name of ["hold", MAIN, "sma100_band2", "vote20_50_100"]) if (STRATS[name]) S.backtest.sizeCheck.rows[name] = Object.fromEntries(Object.entries(SIZES).map(([sz, g]) =>
+  [sz, { last520d: backtestSized(STRATS[name], Math.max(200, i - 520), g), last365d: backtestSized(STRATS[name], i - 365, g) }]));
+
+const snap = { at: nowIso, candle: day, close: C[i].c, bid, ask, spreadPct: +((ask - bid) / bid * 100).toFixed(4), vol30Pct: S.backtest.sizeCheck.vol30NowPct, main: MAIN, values: {} };
 for (const name of Object.keys(STRATS)) snap.values[name] = +value(S.accounts[name]).toFixed(2);
 S.days = S.days.filter(d => d.candle !== day).concat(snap).slice(-120);
 S.main = MAIN; S.fee = FEE; S.lastRun = nowIso;

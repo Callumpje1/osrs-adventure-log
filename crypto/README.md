@@ -23,3 +23,11 @@ Trend rules lose in sideways markets: they buy, the price turns, they sell lower
 `crypto.json` now also has `stints` (completed periods in BTC), `losingStints`, `worstStintPct` and `daysInBtcPct`, so this is
 visible per rule. `vote20_50_100` is a shadow account that follows the majority of the 20-, 50- and 100-day band rules; it started
 on the day it was added (see `since` on the account), so compare it from that day.
+
+## Position size (added 18 December 2026)
+
+Research on sizing: making the position smaller when prices swing more cut the extreme losses in long studies, but its extra
+return did not hold up out of sample; fixed stop-losses did not help in our own long backtest. So `crypto.json` now has
+`backtest.sizeCheck`: MAIN, the 100-day rule, the vote rule and holding at full size, at half size, and sized by the last
+30 days of volatility (target 40% a year, steps of 25%). It is a backtest only; no fake account follows it. Each day also
+records `vol30Pct`, the yearly volatility of the last 30 days.
