@@ -578,6 +578,9 @@ label.hit{display:grid;place-items:center;width:44px;height:44px;margin:-11px -7
 details.later{margin:4px 0 0;border-top:1px dashed var(--paper-edge)}
 details.later>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 2px;font-weight:600;font-size:15px;color:var(--dim)}
 details.later>summary::-webkit-details-marker{display:none}
+.mytrade{margin:8px 0;padding:12px}.mytrade .mth{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.mytrade .mth small{color:var(--dim);font-size:14px}
+.mtd{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 14px;margin:8px 0}.mtd div{min-width:0}.mtd dt{font-size:14px;color:var(--dim)}.mtd dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mts{margin:6px 0 10px;font-size:15px;line-height:1.4}
 details.tdfold>summary{color:var(--ink);font-size:16px}
 details.later>summary::before{content:"";flex:none;width:0;height:0;border-left:6px solid var(--dim);border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform var(--dur-1) var(--ease-out)}
 details.later[open]>summary::before{transform:rotate(90deg)}
@@ -4104,7 +4107,7 @@ function moneyTab(){
    Offline, the last copy is used; without one, the built-in lists still work. */
 const LIVE_KEY="flip0matic-adventure-log-live";
 let LIVE={ids:{},pr:{},prT:0,mm:[],mmT:0,bud:{gp:"",style:"melee"},flip:{gp:"",n:8,f2p:false},flog:[],mf:{show:"open",cat:"",it:"",min:0,q:"",n:30}};
-try{const x=JSON.parse(localStorage.getItem(LIVE_KEY)||"null");if(x&&typeof x==="object"){if(Array.isArray(x.had))LIVE.had=x.had.filter(v=>typeof v==="string").slice(0,60);for(const k of ["ids","pr","bud","flip","mf"])if(x[k]&&typeof x[k]==="object"&&!Array.isArray(x[k]))Object.assign(LIVE[k],x[k]);if(Array.isArray(x.flog))LIVE.flog=x.flog.filter(o=>o&&o.id>0&&o.buy>0&&o.sell>0&&o.qty>0&&o.at>0&&typeof o.n==="string").slice(-60);if(Array.isArray(x.mm))LIVE.mm=x.mm.filter(m=>m&&typeof m.n==="string"&&typeof m.gp==="number");LIVE.prT=+x.prT||0;LIVE.mmT=+x.mmT||0;}}catch(e){}
+try{const x=JSON.parse(localStorage.getItem(LIVE_KEY)||"null");if(x&&typeof x==="object"){if(Array.isArray(x.had))LIVE.had=x.had.filter(v=>typeof v==="string").slice(0,60);for(const k of ["ids","pr","bud","flip","mf"])if(x[k]&&typeof x[k]==="object"&&!Array.isArray(x[k]))Object.assign(LIVE[k],x[k]);if(Array.isArray(x.flog))LIVE.flog=x.flog.filter(o=>o&&o.id>0&&o.buy>0&&o.sell>0&&o.qty>0&&o.at>0&&typeof o.n==="string"&&o.mine).slice(-60);if(Array.isArray(x.mm))LIVE.mm=x.mm.filter(m=>m&&typeof m.n==="string"&&typeof m.gp==="number");LIVE.prT=+x.prT||0;LIVE.mmT=+x.mmT||0;}}catch(e){}
 const liveSave=()=>{try{localStorage.setItem(LIVE_KEY,JSON.stringify(LIVE));}catch(e){}};
 const liveWhen=t=>new Date(t).toLocaleString("en-GB",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
 let LIVE_MSG={bud:"",mm:""},LIVE_BUSY={bud:false,mm:false};
@@ -4248,18 +4251,32 @@ async function flipAudit(maxN){const now=Date.now(),todo=LIVE.flog.filter(o=>!o.
     try{const r=flipSim(o,(await flipJ("/timeseries?timestep=1h&id="+o.id)).data||[]);o.r=r;
       if(age>=49*36e5||(r.b>0&&r.s>=r.b&&r.b>=o.qty))o.fin=1;}catch(e){}}
   liveSave();}
-function flipLogHTML(){const L=LIVE.flog.filter(o=>o.r&&!o.r.x);
-  if(!LIVE.flog.length)return "";
-  const pred=o=>o.qty*(flipNet(o,o.sell)-o.buy),st=o=>!o.r.b?"Never filled":o.r.s>=o.r.b?(o.r.b>=o.qty?"Bought and sold":"Part filled, sold"):o.fin?"Bought, not sold":"Still open";
-  /* folded away by default so the page stays short; the summary line carries the result */
-  const sg=n=>(n>0?"+":"")+flipNum(n);
-  if(!L.length)return `<details class="later"><summary>Track record: ${LIVE.flog.length} pick${LIVE.flog.length===1?"":"s"} remembered</summary><p class="note">Come back in a few hours and the Log checks what the prices really did.</p></details>`;
-  let h="";
-  const fin=L.filter(o=>o.fin),tp=fin.reduce((a,o)=>a+pred(o),0),tr=fin.reduce((a,o)=>a+o.r.pnl,0);
-  if(fin.length)h+=`<div class="reward"><b>${fin.length} finished pick${fin.length===1?"":"s"}: ${flipNum(tr)} on paper, against ${flipNum(tp)} if every order had filled.</b> ${fin.filter(o=>o.r.b&&o.r.s>=o.r.b).length} sold as planned, ${fin.filter(o=>!o.r.b).length} never filled, ${fin.filter(o=>o.r.pnl<0).length} lost money.</div>`;
-  h+=table(["Item","Picked","If all filled","Paper result","Outcome"],L.slice(-10).reverse().map(o=>[esc(o.n),esc(liveWhen(o.at)),flipNum(pred(o)),o.r.b?flipNum(o.r.pnl):"0",`<span class="tag ${!o.r.b?"chk":o.r.pnl<0?"no":o.r.s>=o.r.b?"ok":"chk"}">${st(o)}</span>`]));
-  const open=L.length-fin.length;
-  return `<details class="later"><summary>Track record: ${fin.length?`${fin.length} finished pick${fin.length===1?"":"s"}, ${sg(tr)} on paper`:`${L.length} pick${L.length===1?"":"s"} being checked`}${fin.length&&open?`, ${open} open`:""}</summary>`+h+`<p class="note">A paper test of the picks shown on this device, not your real trades. It assumes the full order at the suggested prices, 10 hours to buy and 48 hours in total, with the asking price lowered to just above break-even after 24 hours, and counts anything unsold at the instant-sell price. Picks are checked for two days, then kept as they were.</p></details>`;}
+/* ---- my trades: only the suggestions you chose to track ("Track this trade"); nothing is remembered unless you pick it ---- */
+const flipKey=o=>o.id+"-"+o.at;
+const flipTaken=(id,at)=>LIVE.flog.some(x=>x.id===id&&x.at===at);
+function flipTake(id){const r=FLIP.res,o=r&&r.picks.find(x=>x.id===id);if(!o)return;
+  if(flipTaken(o.id,r.at))LIVE.flog=LIVE.flog.filter(x=>!(x.id===o.id&&x.at===r.at));
+  else LIVE.flog.push({mine:1,id:o.id,n:o.n,buy:o.buy,sell:o.sell,qty:o.qty,fb:o.fb||0,be:o.be,free:o.free?1:0,at:r.at});
+  LIVE.flog=LIVE.flog.slice(-60);liveSave();}
+function flipLogHTML(){const L=LIVE.flog;if(!L.length)return "";
+  const now=Date.now(),sg=n=>(n>0?"+":"")+flipNum(n),clock=t=>new Date(t).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"});
+  const be=o=>o.be||(o.free?o.buy+1:Math.ceil(o.buy/.98)),low=o=>Math.min(o.sell,be(o)+flipTick(be(o)));
+  /* what to do now, from the age of the trade and what market prices did since; your own offers are not visible to the Log */
+  const step=o=>{const h=(now-o.at)/36e5,r=o.r&&!o.r.x?o.r:null;
+    if(r&&r.b>0&&r.s>=r.b)return ["ok",`The market reached your sell price. On paper: ${sg(r.pnl)}.`];
+    if(h>=48)return ["chk","Two days have passed. Sell what is left for what you can get."];
+    if(r&&r.b>0)return h>=24?["chk",`A day has passed. Lower your sell offer to ${flipNum(low(o))}.`]:["ok",`The market reached your buy price. List what you bought at ${flipNum(o.sell)}.`];
+    if(h>=10)return ["no","The buy price was not reached in 10 hours. Cancel the buy offer."];
+    return ["chk",r?`Buy price not reached yet. Leave the buy offer up until ${clock(o.at+36e6)}.`:`Place the buy offer and leave it up until ${clock(o.at+36e6)}.`];};
+  const open=L.filter(o=>!o.fin).length,done=L.filter(o=>o.r&&!o.r.x&&o.r.b>0&&o.r.s>=o.r.b),tot=done.reduce((a,o)=>a+o.r.pnl,0);
+  const card=o=>{const [cls,txt]=step(o);return `<div class="card mytrade"><div class="mth"><b><a href="https://prices.runescape.wiki/osrs/item/${o.id}" target="_blank" rel="noopener">${esc(o.n)}</a></b><small>${esc(liveWhen(o.at))}</small></div>
+    <dl class="mtd"><div><dt>Buy</dt><dd>${flipNum(o.qty)} at <b>${flipNum(o.buy)}</b></dd></div><div><dt>Sell at</dt><dd><b>${flipNum(o.sell)}</b></dd></div>
+    <div><dt>Safer sell</dt><dd>${o.fb?flipNum(o.fb):"none"}</dd></div><div><dt>Never below</dt><dd>${flipNum(be(o))}</dd></div>
+    <div><dt>Profit if filled</dt><dd>${flipNum(o.qty*(flipNet(o,o.sell)-o.buy))}</dd></div></dl>
+    <p class="mts"><span class="tag ${cls}">Now</span> ${txt}</p>
+    <button class="btn" data-flip-drop="${flipKey(o)}">Stop tracking</button></div>`;};
+  return `<details class="later" ${open?"open":""}><summary>My trades: ${L.length}${open?`, ${open} open`:""}${done.length?`, ${sg(tot)} on paper`:""}</summary>`+L.slice().reverse().map(card).join("")+
+    `<p class="note">Only the trades you chose to track. The Log cannot see your offers in the game: the "Now" line follows what market prices did since you picked the trade, checked on hourly prices. Use it as a guide and trust what your own offers show.</p></details>`;}
 const flipGp=()=>{const v=parseFloat(String(LIVE.flip.gp).replace(",","."));return v>0&&isFinite(v)?Math.round(v*1e6):0;};
 const flipN=()=>Math.min(8,Math.max(1,Math.round(+LIVE.flip.n)||8));
 const flipBox=()=>flipResHTML()+flipLogHTML()+flipPaperHTML();
@@ -4294,11 +4311,12 @@ function flipResHTML(){
   if(!r.picks.length)return h+`<div class="reward"><b>No flip passes the checks right now for ${gpf(r.budget)}.</b> Margins are thin or prices are moving. Try again in a few minutes or with a different amount.</div>`;
   const mins=o=>{const m=Math.round(o.qty/Math.max(1,o.vol)*60);return m<5?"a few minutes":m<90?"about "+m+" min":"about "+(m/60).toFixed(1)+" hours";};
   let cost=0,prof=0;
-  h+=table(["Item","Buy","Sell at","Profit if filled","Safer sell","Break-even","Fills in"],r.picks.map(o=>{const c=o.qty*o.buy,p=o.qty*o.net;cost+=c;prof+=p;
+  h+=`<p class="note">Press "Track this trade" on the ones you are going to do. Only those are kept under My trades, with their sell prices.</p>`+table(["Item","Buy","Sell at","Profit if filled","Safer sell","Break-even","Fills in","Track"],r.picks.map(o=>{const c=o.qty*o.buy,p=o.qty*o.net;cost+=c;prof+=p;
     const fbp=o.fb?o.qty*(flipNet(o,o.fb)-o.buy):0;
     return [`<b><a href="https://prices.runescape.wiki/osrs/item/${o.id}" target="_blank" rel="noopener">${esc(o.n)}</a></b>${o.lim?"":`<span class="gsrc">Buy limit unknown</span>`}`,
       `<span>${flipNum(o.qty)} at <b>${flipNum(o.buy)}</b> (${gpf(c)})</span>`,`<b>${flipNum(o.sell)}</b>`,`<b>${flipNum(p)}</b>`,
-      o.fb?`${flipNum(o.fb)} (${flipNum(fbp)} profit)`:"None that is safe",flipNum(o.be),mins(o)+" a side"];}));
+      o.fb?`${flipNum(o.fb)} (${flipNum(fbp)} profit)`:"None that is safe",flipNum(o.be),mins(o)+" a side",
+      `<button class="btn${flipTaken(o.id,r.at)?" on":""}" data-flip-take="${o.id}" aria-pressed="${flipTaken(o.id,r.at)}">${flipTaken(o.id,r.at)?"Tracking":"Track this trade"}</button>`];}));
   const k=FLIP_REAL[Math.min(8,Math.max(1,r.picks.length))];
   h+=`<div class="reward"><b>Expect about ${flipNum(prof*k)} profit on ${gpf(cost)}</b>${r.left>=1e5?`, with ${gpf(r.left)} left over`:""}. If every order fills at these prices it is ${flipNum(prof)}, but that rarely happens: in a 24-day test on real prices, ${r.picks.length>=6?"picks like these earned about two thirds of that figure and more than 9 in 10 rounds ended in profit":r.picks.length>=3?"a spread of this size earned about half of that figure":"so few items earned well under half of that figure on average, and single rounds swung widely"}. Some orders never fill and some items drop.${r.n<4?" 8 items did best, so spread your coins if you can.":""}${r.picks.length<r.n?` Only ${r.picks.length} of ${r.n} items passed the checks.`:""}</div>
     <p class="note">Live prices from the OSRS Wiki, read at ${esc(new Date(r.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}. Check them in game first. Profit is after the 2% tax and is not guaranteed: prices move, often after a Wednesday game update, and the data shows past trades, not the offers waiting now. Buy one first to see that the prices still hold. How to run it, from testing: leave the buy offer up for 10 hours, list what you have bought straight away, and if a sell has not filled a day after you bought, lower it to just above the break-even price and give it one more day. Selling out early after a drop did worse. Press the button again for fresh prices.</p>`;
@@ -4308,13 +4326,12 @@ function flipSec(){if(noGE())return "";
     <div class="frow"><label>Coins to flip (M) <input id="flipGp" class="lvin" type="text" inputmode="decimal" value="${esc(LIVE.flip.gp)}" placeholder="e.g. 10"></label>
     <label>Items <select id="flipN" class="lvin" style="width:auto">${[1,2,3,4,5,6,7,8].map(i=>`<option value="${i}" ${flipN()===i?"selected":""}>${i}</option>`).join("")}</select></label>
     <label class="pref"><input type="checkbox" id="flipF2p" ${LIVE.flip.f2p?"checked":""}> Free-to-play items only</label>
-    <button class="btn on" data-flip-go="1">Find flips</button>${LIVE.flog.length?` <button class="btn" data-flip-audit="1">Check past picks</button>`:""}</div><div id="flipRes" aria-live="polite">${flipBox()}</div>`,true);}
+    <button class="btn on" data-flip-go="1">Find flips</button>${LIVE.flog.length?` <button class="btn" data-flip-audit="1">Check my trades</button>`:""}</div><div id="flipRes" aria-live="polite">${flipBox()}</div>`,true);}
 async function flipGo(auditOnly){const box=()=>document.getElementById("flipRes"),show=()=>{if(box())box().innerHTML=deEmo(flipBox());};if(FLIP.busy)return;FLIP.msg="";
   if(!auditOnly&&!flipGp()){FLIP.msg="Type how many million coins you want to flip, for example 10.";show();return;}
   FLIP.busy=true;show();
   try{if(!auditOnly){FLIP.res=await flipFind(flipGp(),flipN(),!!LIVE.flip.f2p);
-      FLIP.res.picks.forEach(o=>{if(!LIVE.flog.some(x=>x.id===o.id&&FLIP.res.at-x.at<18e5))LIVE.flog.push({id:o.id,n:o.n,buy:o.buy,sell:o.sell,qty:o.qty,free:o.free?1:0,at:FLIP.res.at});});
-      LIVE.flog=LIVE.flog.slice(-60);liveSave();}
+}
     await flipAudit(auditOnly?30:8);
   }catch(e){if(!auditOnly)FLIP.res=null;FLIP.msg="Couldn't reach the wiki's live prices. Check your connection and try again.";}
   FLIP.busy=false;show();}
@@ -4394,6 +4411,9 @@ async function mmGo(){LIVE_MSG.mm="";LIVE_BUSY.mm=true;const box=()=>document.ge
 document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
   if(t.closest("[data-bud-go]")){budGo();return;}
   if(t.closest("[data-flip-go]")){flipGo();return;}
+  {const tk=t.closest("[data-flip-take]"),dr=t.closest("[data-flip-drop]");
+   if(tk||dr){if(tk)flipTake(+tk.dataset.flipTake);else{LIVE.flog=LIVE.flog.filter(o=>flipKey(o)!==dr.dataset.flipDrop);liveSave();}
+     const b=document.getElementById("flipRes");if(b)b.innerHTML=deEmo(flipBox());return;}}
   if(t.closest("[data-flip-audit]")){flipGo(true);return;}
   if(t.closest("[data-flip-paper]")){flipPaperGo();return;}
   const own=t.closest("input[data-bud-own]");if(own&&own.checked){LIVE.had=[...new Set([...(LIVE.had||[]),own.getAttribute("data-id")])];liveSave();}
