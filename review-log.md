@@ -133,3 +133,45 @@ Tomorrow: confirm the first run after 15:38 UTC wrote `mark` on every open flip,
 - Dragon spear closed "sold at fallback" (+52,420): first use of the 24h break-even ask.
 - 2026-12-17, 22:23 UTC: Callum merged the 100M pull request, #35 (merge commit 86264e0). The 100M test starts on the first hourly run after that (run 50, due about 22:28 UTC); its trades carry commit 86264e0 or later and `start` 100,000,000 in `paper-100m.json`. Same picking rules as before.
 - 2026-12-17, 23:13 UTC: run 50 (22:28 UTC, commit 86264e0) wrote `paper-100m.json`: 8 orders placed, 28,701,881 of 100M reserved (29%), 71.3M left unused because 6 of 8 orders hit the hourly-volume cap (qty == vol). Full-fill forecast for the 8 orders 731,784 (2.5% of what was reserved, 0.73% of the 100M). Largest: Chinchompa 7.57M, Grimy irit leaf 6.36M, Antler guard 5.78M. No fills yet. The 10M run in the same job was unaffected (equity 10,854,943).
+
+## 2026-12-18 (day 3 review, 06:45 UTC / 07:45 Dutch time; model 2, 42.4 hours after the restart)
+
+Workflow: healthy. Runs 30 to 59 of "Paper flip test": every hourly result is there, 55 minutes apart, no failure. Cancelled: 32, 47, 52 (GitHub's own cron, pushed out by the chain) and 42 (a chain run replaced by cron run 41: no hour lost). Run 41 ran the old script once after the merge of #33. No pull request is open. No script bug found.
+
+Numbers at the 05:51 UTC run (10M test): equity 11,023,425 (+1,023,425, +10.2%); cash 984; 8 open. Closed 30: 27 won, 0 lost, 3 never filled.
+- Since the day 2 review: 17 closed (15 won, 2 never filled), realised +606,834 against 877,853 predicted on the filled ones (69%); equity +589,727.
+- Whole test: predicted on filled trades 1,438,349, realised 1,152,679 (80%); against all 30 placed 1,596,607 (72%). Average filled trade +42,692, worst +870 (Wilderness crabs teleport, 2 of 135 bought). Average time from order to sold: 8.1 h.
+- 17 bought in full and sold at target, 8 part-bought and sold at target, 2 sold at the 24h break-even ask (Dragon spear, Amulet of glory(4): cost 3,638 together), 3 never filled, 0 liquidated.
+- Open orders: -129,254 together. Blighted manta ray -224,913 (5,559 left, mark 138 against 177 paid; liquidates at the first run after 18 Dec 11:26 UTC, about 12:18). Chasm teleport scroll -91,300 (50 bought in 1.8 h, 0 sold in 8 h, mark 3.3% under the buy). The other six +187k.
+- After the manta is booked the realised figure will be about 0.93M: that is the first number with a loser in it.
+- Idle: 0 hours without a pick, 8 items at every run. Money, average of 47 hourly snapshots: unfilled buy offers 4.59M, stock 2.41M, sale coins waiting inside open flips 3.34M, free cash 0.34M.
+- Offers open at once: 9.4 on average, up to 15, above 8 in 33 of 47 runs (F2, still unanswered).
+
+Still too good to be true as a forecast: +10% in under two days. The fill share (25%) is an assumption, the test has more offers open than the game allows, and only one loser has matured.
+
+Findings
+- F5: the gap between forecast and result is now part-fills, not bad prices. Of 285,670 gp missed, 282,032 is from 8 part-filled orders, 3,638 from the two break-even sales. Never-filled orders add 158,258 of forecast that never started.
+- F6: part-fills stall. Camelot teleport 149 of 3,028 in the first hour, then nothing for 9 h (1.42M waiting); Wilderness crabs teleport 2 of 135 (1.64M waiting); Maple longbow (u) 2,249 of 10,000 (0.88M waiting); Adamant bolts 330 for 6.5 h, then 4,655 more in hours 7 to 9.
+- F7: what goes with part-fills (30 closed trades):
+  - first fill within 5 minutes: 12 trades, 5 part-filled, 59% of forecast earned; first fill later: 15 trades, 3 part-filled, 95%.
+  - buy price under 5,000 gp: 10 trades, 6 part-filled, 56% earned; 5,000 gp and up: 20 trades, 2 part-filled, 3 never filled, 80% earned.
+  - order size against the hour's volume (qty = vol, over half, under half): 73%, 73%, 71%. No difference, so sizing orders smaller would not have helped.
+  - ROI band (<3%, 3 to 5%, >5%): 74%, 77%, 64%. Placed 00-06 / 06-12 / 12-18 / 18-24 UTC: 81% / 68% / 91% / 44% (5, 12, 9, 4 trades: too few per band).
+- F8 (100M test, 7.4 h, 9 runs): 36.0M of 100M reserved, 64.2M never used. Equity +342,618 against +168,482 for the 10M test in the same hours: ten times the coins, about twice the gain so far. Wilderness crabs teleport: the 100M order for 717 got the same 227 as the 10M order for 227, because fills are capped by what trades, not by the order. 2 closed, both at target. Too early for more.
+- Commits: 57975e9 (9), f7898e6 (17), d775b39 (3), 86264e0 (1). Picking rules are identical in all four (only valuation and the 100M run changed), so the 96% against 63% between the first two is time (Wednesday afternoon against Wednesday night and Thursday), not a rule.
+
+Rules tested on paper against these trades, not adopted
+- H7, cancel the unfilled rest when a part-filled buy has had no new fill for 4 h: frees about 27M gp-hours (Camelot, crabs, Maple, Adamant, Mokhaiotl waystone, Magic shortbow), loses 49k of late fills (Adamant 27.9k, Mokhaiotl 19.5k, Extended stamina 1.5k). At the test's own rate of about 2,400 gp per 1M per hour that is +65k against -49k: a wash. Not adopted.
+- H7b, give up an unfilled buy after 4 h instead of 6: would have cost nothing on the 3 never-filled orders and freed about 8M gp-hours (about +20k), but Super combat potion(2) first filled at 3.4 h and earned 58,800. Too close. Not adopted.
+- H8, skip items under 5,000 gp: with the manta and Chasm marked in, cheap items earned about 56k on 11 trades and the rest about 780k on 21. That is one loser deciding the band, and the 12-day backtest said a minimum price lowered profit. Wait for more losers.
+- H1 (fast full fill means falling price): bought in full within 3 h: Antler guard twice, Bloodbark legs, Maple longbow (u), Magic shortbow scroll, Elder chaos hood (all won), Games necklace(8) (open, fine), manta and Chasm (open, losing). 2 of 9. Does not separate yet.
+- F4 (one freed slot takes all free cash): third case, Wilderness crabs teleport 2.90M (26% of the balance), 215 of 227 sold at target. 3 cases, 3 winners. Wait.
+
+Changed: nothing. No pull request, no skill edit. Reason: 0 closed losers, 2 open ones, and the part-fill rules tested above come out even. Trades continue under commit 86264e0.
+
+Tomorrow
+- Manta liquidation: did it record `liq`, at which mark, and what is realised afterwards.
+- Chasm teleport scroll (24h break-even ask from about 19 Dec 22:00 UTC), Steel dart tip (7,710 bought, 0 sold), Games necklace(8) (489 left).
+- Redo F7 with the new trades: do "first fill within 5 minutes" and "under 5,000 gp" keep their gap? Both are near the 8-trade bar but have only part-fills behind them, no losses.
+- 100M test: first full day. Share reserved, profit per coin reserved against the 10M test, part-fill share.
+- Still open for Callum: F2 (8 game offers against 8 items).
