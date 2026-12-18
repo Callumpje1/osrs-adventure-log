@@ -102,3 +102,48 @@ Hypotheses and what to check next:
 - H3: the vote rule lands between the 20- and 100-day rules on end value with a drawdown no worse than the 50-day. If it is not clearly better on drawdown or losing stints in both windows, it is not worth the extra complexity.
 - Tomorrow: topic 3 (position sizing, volatility targeting, maximum loss rules, why most short-term traders lose). Check #34 merged and read the new fields. Check the scheduler delay again.
 - Still open: walk-forward choice of length needs more than Kraken's 720 candles (Binance data API from Actions, untested).
+
+## 2026-12-18 (day 3 review, 06:52 UTC / 07:52 Dutch time)
+
+Workflow: scheduled run at 05:41 UTC for the 00:25 slot (late again, about 5 hours), success. Pull request #34 was merged on 17 Dec; the new backtest fields and the vote account are in crypto.json.
+
+Results (bid 41,744.9 at 05:41 UTC; start bid 42,036.2):
+- MAIN (50-day band) 996.00, in euros. Holding 993.07. MAIN is 2.93 ahead. The sign has now flipped twice in three days (+20, -7, +3): noise.
+- 20-day band, 100-day band, EMA 10/30, 30-day momentum: 996.00, in euros. 20/10 breakout: in BTC, 993.07.
+- vote20_50_100 started today at 05:41 with 1000 at bid 41,744.9 and sold at once, as predicted: 996.00, cost 4.00. Compare it from today only.
+- Trades in the test: 6 sells in total (5 on day 0, 1 today by the new account), 4.00 euro each. MAIN: 1 trade.
+- Why in euros: close 41,749 on 17 Dec; dollar price about 44,800 against EMA20 49,971, EMA50 58,881, EMA200 68,686 (news item below). About 10% under the 20-day average, 24% under the 50-day.
+- Backtest to 17 Dec, 520 days: hold 409 (62% worst drop); 50-day band 883 (13 switches, 26% drop); 20-day 874 (21, 29%); 100-day 841 (9, 26%); EMA 887 (15, 30%); vote 890 (15, 26%); momentum 763 (49, 41%); breakout 669 (17, 35%).
+  365 days: hold 569; 20-day 1142; 50-day 995; 100-day 1019; EMA 1034; vote 1032; momentum 860; breakout 947.
+- H2 confirmed: most stints in BTC ended at a loss. 520 days: 50-day 5 of 7, 20-day 7 of 11, 100-day 4 of 5, EMA 6 of 8, vote 6 of 8, momentum 21 of 25, breakout 7 of 9. Worst single stint -5% to -13%.
+  The rules are in BTC only 37% to 45% of days. So following such a rule means losing small most of the time and waiting for a rare long winner. In these 520 days no such winner came.
+- H3 not supported: the vote rule (890, 26% drop, 6 of 8 losing) is within noise of the 50-day rule (883, 26%, 5 of 7). Its worst stint is milder (-5.3% vs -8.4%), from one sample. Not worth promoting; keep as shadow.
+
+Research topic 3: position sizing, risk, and why most short-term traders lose.
+- Volatility targeting (smaller position when prices swing more): Harvey and others (Man Group, 2018), 60+ assets, daily data from 1926: it improves return per unit of risk for shares and credit, effect "negligible" for bonds, currencies and commodities;
+  in all asset classes it makes extreme returns less likely and the worst drops milder, because big falls tend to come when volatility is already high. https://www.man.com/insights/the-impact-of-volatility-targeting (the firm's own summary; no numbers on the page; bitcoin not in the study).
+- But as a source of extra return it fails out of sample: Cederburg, O'Doherty, Wang and Yan (2020), 103 share strategies: volatility-managed versions "do not systematically outperform" the plain ones in real time, although 77 of 103 looked better in sample.
+  https://alphaarchitect.com/does-portfolio-timing-based-on-volatility-signals-outperform-buy-and-hold/ (summary, not the paper).
+- Stop-losses: Kaminski and Lo: if prices follow a random walk a simple stop-loss always lowers expected return; it only adds value when returns trend. Their positive result is for US shares switching into bonds, monthly, 1950 to 2004.
+  https://ideas.repec.org/p/hhs/sifrwp/0063.html (abstract). Fits our day-0 backtest: trailing stops of 15% to 25% on top of the band rule lowered return without a smaller drop. The band rule already is the exit.
+- Why most short-term traders lose: Brazil, everyone who day-traded futures for 300+ days (2013 to 2015): 97% lost money, 0.4% earned more than a bank teller, "no evidence of learning". https://ideas.repec.org/p/fgv/eesptd/525.html (abstract).
+  Taiwan, all day traders 1992 to 2006 (about 360,000 a year): about 13% to 15% profitable after fees in a given year, under 1% (about 1,000) reliably so. https://faculty.haas.berkeley.edu/odean/papers/day%20traders/Day%20Trading%20Skill%20110523.pdf
+  Bitcoin app users: BIS Bulletin 69: "a majority of crypto app users in nearly all economies made losses on their bitcoin holdings" (2015 to 2022); in the 2022 crashes large holders sold while small retail investors bought. https://www.bis.org/publ/bisbull69.htm (the exact percentage is in the PDF, which did not load: not quoted).
+  These are day traders in futures and shares, not once-a-day BTC switching: the direction carries over (costs and frequency), the percentages do not.
+What holds up: (a) position size is the one reliable lever on how bad the worst period gets; it buys a milder ride, not more return. (b) Volatility sizing reduces tail losses in the long studies; untested on bitcoin here.
+(c) Extra stop-losses on a trend rule: no support. (d) The more often people trade, the more surely they lose after costs; skill that lasts exists but is under 1%. This matches our momentum30 row (49 switches, worst result of the trend rules).
+Consequence for the test: nothing changes in MAIN. Judge a rule on worst drop and on how it behaves when most of its trades lose (H2), and treat size as a separate, personal choice.
+
+News (context, not a signal): bitcoin about 44,800 dollars, below EMA20/50/200 (49,971 / 58,881 / 68,686), Fear and Greed 8; a revised "Waystone" quantum-security proposal for Bitcoin was published; other outlets report a bounce to 46,000 led by ether.
+https://en.cryptonomist.ch/2026/12/18/bitcoin-price-needs-hourly-close-above-confirm-december-18-2026/
+
+Changed: pull request #36 (branch crypto-review-day3), NOT merged, waits for Callum: https://github.com/Callumpje1/osrs-adventure-log/pull/36
+- paper.mjs: `backtest.sizeCheck` (MAIN, 100-day, vote, hold at full size, half size, and sized by 30-day volatility with a 40% target in steps of 25%); `vol30Pct` per day. Backtest only, no account follows it.
+- MAIN and FEE unchanged. Tested against made-up prices only (the full-size rows equal the existing backtest rows exactly); node --check passes.
+
+Hypotheses and what to check next:
+- H1 stands: no MAIN trade expected this week.
+- H4: on real candles, volatility sizing lowers the worst drop of the 50-day rule by less than half size does, and costs a few extra switches. If its drop is not clearly below full size in both windows, it is not worth the complexity: half size is the simple answer.
+- H5: bitcoin's 30-day volatility is now far above 40% a year (crash month), so `shareNowPct` will read 25% to 50%. Check after merge.
+- Tomorrow: topic 4 (mean reversion and buying sharp drops). Read sizeCheck if #36 is merged. Scheduler delay: 6h, 6h, 5h so far.
+- Still open: walk-forward choice of length (needs Binance history from Actions); BIS exact loss percentage.
