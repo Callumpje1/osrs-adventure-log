@@ -62,7 +62,26 @@ S.backtest.sizeCheck = { volTargetPct: VOL_TARGET * 100, vol30NowPct: vol30(i) =
 for (const name of ["hold", MAIN, "sma100_band2", "vote20_50_100"]) if (STRATS[name]) S.backtest.sizeCheck.rows[name] = Object.fromEntries(Object.entries(SIZES).map(([sz, g]) =>
   [sz, { last520d: backtestSized(STRATS[name], Math.max(200, i - 520), g), last365d: backtestSized(STRATS[name], i - 365, g) }]));
 
-const snap = { at: nowIso, candle: day, close: C[i].c, bid, ask, spreadPct: +((ask - bid) / bid * 100).toFixed(4), vol30Pct: S.backtest.sizeCheck.vol30NowPct, main: MAIN, values: {} };
+/* Sharp-drop check (review of 19 Dec 2026). "Buy the dip" is the opposite bet to a trend rule. In the research it did not beat
+   holding (AQR "Hold the Dip" 2025: 196 variants on US shares) and next-day bitcoin results after a big one-day move were mixed and
+   untested after costs (Caporale and Plastun 2019). This measures it on our own candles, backtest only, no account follows it:
+   after a day that closed 5% or more lower, and after a week that closed 15% or more lower, what did bitcoin do over the next 1 and
+   7 days, against all days, and split by whether the close was above or below its 50-day average (a drop inside a rise or inside a fall).
+   avg = average % change before costs (a round trip costs 2 x fee), upPct = share of cases that ended higher, n = number of cases
+   (overlapping, so not independent: read small n as anecdote). */
+const fwd = (k, d) => k + d <= i ? (C[k + d].c / C[k].c - 1) * 100 : null;
+const dipStats = pick => { const o = {}; for (const d of [1, 7]) { const r = []; for (let k = 200; k <= i; k++) if (pick(k)) { const x = fwd(k, d); if (x !== null) r.push(x); }
+    o["next" + d + "d"] = { n: r.length, avg: r.length ? +(r.reduce((a, b) => a + b, 0) / r.length).toFixed(2) : null, upPct: r.length ? Math.round(r.filter(x => x > 0).length / r.length * 100) : null }; } return o; };
+const drop1 = k => C[k].c / C[k - 1].c - 1 <= -0.05, drop7 = k => C[k].c / C[k - 7].c - 1 <= -0.15, above50 = k => C[k].c > sma50(k);
+const sma50 = k => { let s = 0; for (let j = k - 49; j <= k; j++) s += C[j].c; return s / 50; };
+S.backtest.dipCheck = { note: "what bitcoin did after sharp drops in the candle history, before costs; backtest only", allDays: dipStats(() => true),
+  day5pct: { all: dipStats(drop1), above50d: dipStats(k => drop1(k) && above50(k)), below50d: dipStats(k => drop1(k) && !above50(k)) },
+  week15pct: { all: dipStats(drop7), above50d: dipStats(k => drop7(k) && above50(k)), below50d: dipStats(k => drop7(k) && !above50(k)) } };
+/* Where the main rule's switch points are today, so the daily review does not depend on news sites for the averages. */
+const mAvg = sma50(i), levels = { sma50: Math.round(mAvg), buyAbove: Math.round(mAvg * 1.02), sellBelow: Math.round(mAvg * 0.98), closeVsSma50Pct: +((C[i].c / mAvg - 1) * 100).toFixed(1),
+  closeVsSma20Pct: +((C[i].c / (C.slice(i - 19, i + 1).reduce((a, c) => a + c.c, 0) / 20) - 1) * 100).toFixed(1) };
+
+const snap = { at: nowIso, candle: day, close: C[i].c, bid, ask, spreadPct: +((ask - bid) / bid * 100).toFixed(4), vol30Pct: S.backtest.sizeCheck.vol30NowPct, levels, main: MAIN, values: {} };
 for (const name of Object.keys(STRATS)) snap.values[name] = +value(S.accounts[name]).toFixed(2);
 S.days = S.days.filter(d => d.candle !== day).concat(snap).slice(-120);
 S.main = MAIN; S.fee = FEE; S.lastRun = nowIso;
