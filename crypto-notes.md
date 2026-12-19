@@ -147,3 +147,52 @@ Hypotheses and what to check next:
 - H5: bitcoin's 30-day volatility is now far above 40% a year (crash month), so `shareNowPct` will read 25% to 50%. Check after merge.
 - Tomorrow: topic 4 (mean reversion and buying sharp drops). Read sizeCheck if #36 is merged. Scheduler delay: 6h, 6h, 5h so far.
 - Still open: walk-forward choice of length (needs Binance history from Actions); BIS exact loss percentage.
+
+## 2026-12-19 (day 4 review, 06:52 UTC / 07:52 Dutch time)
+
+Workflow: scheduled run at 05:30 UTC for the 00:25 slot (5 hours late again), success. Pull request #36 was merged on 18 Dec; `backtest.sizeCheck` and `vol30Pct` are in crypto.json. No open pull request at the start of the review.
+
+Results (bid 44,005.1 at 05:30 UTC; start bid 42,036.2):
+- MAIN (50-day band) 996.00, in euros. Holding 1046.84. MAIN is 50.84 BEHIND holding: bitcoin rose about 5.4% since yesterday's snapshot (41,745 to 44,005), news says over 11% in two days from the low.
+  Difference by day: +20, -7, +3, -51. This is the V-shaped bounce that trend rules are known to miss (day 2, point c). Still one bounce in one week: it says nothing about the rule, in either direction.
+- 20-day band, 100-day band, EMA 10/30, 30-day momentum, vote: 996.00, all in euros. 20/10 breakout: in BTC, 1046.84 (it never sold: price did not close under its 10-day low).
+- No trades today. Total in the test: 6 sells, 4.00 euro each. MAIN: 1 trade.
+- Why in euros: close 42,846 on 18 Dec. The rule buys only on a close 2% above the 50-day average; by the dollar figures of 18 Dec the 50-day EMA was about 24% above price, so one or two up days do not come close. Exact levels come from the `levels` field after #38.
+- Backtest to 18 Dec, 520 days: hold 418 (62% worst drop); 50-day band 879 (13 switches, 26%); 20-day 869 (21, 29%); 100-day 837 (9, 26%); EMA 882 (15, 30%); vote 885 (15, 26%); momentum 759 (49, 41%); breakout 666 (17, 35%).
+  365 days: hold 588; 20-day 1142; 50-day 995; 100-day 1019; EMA 1034; vote 1032; momentum 860; breakout 954. Unchanged picture.
+- Size check (first real numbers), 50-day rule, 520 days / 365 days: full 879 (26% drop) / 995 (19%); half 943 (14%) / 1002 (10%); volatility-sized 881 (25%) / 997 (18%), with 2 extra switches.
+  H4 confirmed: volatility sizing changed almost nothing (average share in BTC 43% both ways). Reason: 30-day volatility was under the 40% target for most of the period and only rose once the crash was under way, and by then the rule was already in euros.
+  Same for the 100-day rule (820 vs 837, drop 26% both) and for holding (427 vs 418, drop 60% vs 62%). Half size halves the drop, as on day 0. Volatility sizing is not worth the complexity here; half size is the simple lever. One 520-day period, so "no use here", not "no use ever".
+  H5 confirmed: 30-day volatility 83% a year, the sizing rule would hold 50%.
+
+Research topic 4: mean reversion and buying sharp drops.
+- Shares, long history: AQR, "Hold the Dip" (2025): 196 buy-the-dip variants on the S&P 500 (drops of 5% to 20% over 1 week to 1 year, held 1 month to 5 years), 1965 to 2025. On average a slightly lower return per unit of risk than holding (Sharpe -0.04; -0.27 since 1989),
+  over 60% of variants worse than holding, only 16 of 196 statistically significant, before costs. Their reason: a dip buyer is usually positioned against the trend. In the four worst falls since 2000 the average dip variant lost 18% while a trend-fund index gained 29%.
+  https://www.aqr.com/-/media/AQR/Documents/Alternative-Thinking/AQR-Alternative-Thinking---Hold-the-Dip.pdf?sc_lang=en (read through a summary tool; AQR sells trend funds, so not a neutral party; shares, not bitcoin). Independent summary with the same numbers: https://alphaarchitect.com/is-trend-following-better-than-buy-the-dip/
+- Bitcoin, the day after a big move: Caporale and Plastun (2019), BTC, ETH, LTC to Sep 2019: on the day itself the price keeps going in the direction of the shock; the next day is mixed (bitcoin: continuation after sharp drops, reversal after sharp rises; ether the opposite),
+  bitcoin's next-day results were not statistically different from random trading, and costs were not included. https://www.brunel.ac.uk/economics-finance-and-accounting/research/pdf/1917-Oct-GMC-Momentum-effect-in-the-Cryptocurrency-Market-after-One-day-Abnormal-Returns.pdf
+- Across coins: Zaremba and others (2021), 3,600+ coins, daily: yesterday's losers beat yesterday's winners, but that comes from illiquid small coins; "the handful of largest and most tradeable coins exhibit daily momentum rather than a reversal". https://ideas.repec.org/a/eee/finana/v78y2021ics1057521921002349.html (abstract only).
+- Within the day: a study of intraday bitcoin finds negative autocorrelation at 1, 2 and 4 hours and stronger reversals after larger moves (https://epub.ub.uni-muenchen.de/97651/, abstract only, authors not shown on the page).
+  But Wu and Pinsky (2026), hourly Kraken BTC 2016 to 2025, 12-hour sessions: the best reversal rule ended near 95,000 against 20,200 for holding in sample at zero cost, not significant after correcting for trying 300 combinations, and when picked on 2016 to 2020 it underperformed holding in 2021 to 2025.
+  https://www.mdpi.com/1911-8074/19/9/692 (first 100,000 characters read). Not usable with one check a day anyway.
+- Not reached: Caporale and Plastun (2018) "Price overreactions in the cryptocurrency market" (PDF failed), "Asymmetric mean reversion of bitcoin price returns" (blocked). Not quoted.
+What holds up: (a) on the largest coin, at daily frequency, there is no reliable bounce after a sharp drop; evidence is mixed and untested after costs. (b) Reversal effects that do show up sit in small illiquid coins or inside the day, where costs and effort are highest.
+(c) The one long study that tests dip buying as a rule finds it no better than holding and worse than trend following in deep falls. (d) Every apparent winner here failed out of sample or was never tested after costs: same lesson as day 2.
+Consequence for the test: no dip-buying shadow account. Today's bounce after a crash looks like a case for buying dips, but one bounce is an anecdote; the falls of October to early December contained many dips that kept falling.
+
+News (context, not a signal): bitcoin about 46,900 dollars early Saturday, Friday close 45,700 (+2.1%) on turnover about two thirds of the 20-day average; over 11% up in two days. Reasons given: shares rallied (S&P 500 +5.9% in three sessions), short covering (416 million dollars of shorts liquidated in 24h),
+easing quantum-computing fears. US spot ETFs still had net outflows above 1.16 billion dollars over six sessions, so the move is put down to sentiment and derivatives, not spot buying.
+https://www.kucoin.com/news/flash/bitcoin-rallies-over-11-in-two-days-amid-market-recovery-and-short-squeeze , https://thecryptobasic.com/2026/12/19/crypto-price-analysis-btc-eth-pepe-sol-and-sui-dec-19-ethereum-closes-above-1500-as-bitcoin-rebounds-to-46881/
+
+Changed: pull request #38 (branch crypto-review-day4), NOT merged, waits for Callum: https://github.com/Callumpje1/osrs-adventure-log/pull/38
+- paper.mjs: `backtest.dipCheck` (what bitcoin did 1 and 7 days after a day of -5% or worse and after a week of -15% or worse, against all days, split above/below the 50-day average; before costs; backtest only);
+  `levels` per day (50-day average, close needed for MAIN to buy and to sell, distance of the close from the 20- and 50-day averages).
+- MAIN and FEE unchanged, no new account. Tested against made-up prices only; node --check passes.
+
+Hypotheses and what to check next:
+- H1 stands: no MAIN trade expected this week. With `levels` this becomes checkable: how many percent must the close rise to reach buyAbove.
+- H6: in our candles, the average 7-day change after a sharp drop is not clearly better than for all days once 0.8% round-trip cost is taken off, and it is worse for drops below the 50-day average than above it. Expect few cases (n under 30): treat as anecdote either way.
+- H7: if the bounce continues, the 20-day band and momentum30 buy first (momentum30 when the close passes the close of 30 days earlier). Watch whether those purchases end as losing stints (whipsaw).
+- Tomorrow: topic 5 (market context signals with free data: funding rates, ETF flows, fear and greed, on-chain; any out-of-sample evidence). Read dipCheck and levels if #38 is merged.
+- Final report is due 23 Dec. Lessons so far for the skill: costs (day 1), judge on drawdown and losing stints (days 2 and 3), half size is the lever (days 0, 3, 4), no stop-loss add-ons (day 0, 3), no dip buying (day 4), a week proves plumbing only.
+- Still open: walk-forward choice of length (needs Binance history from Actions); BIS exact loss percentage; scheduler runs 5 to 11 hours late every day.
