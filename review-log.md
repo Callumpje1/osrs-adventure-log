@@ -175,3 +175,42 @@ Tomorrow
 - Redo F7 with the new trades: do "first fill within 5 minutes" and "under 5,000 gp" keep their gap? Both are near the 8-trade bar but have only part-fills behind them, no losses.
 - 100M test: first full day. Share reserved, profit per coin reserved against the 10M test, part-fill share.
 - Still open for Callum: F2 (8 game offers against 8 items).
+
+## 2026-12-19 (day 4 review, 06:45 UTC / 07:45 Dutch time; model 2, 66.4 hours after the restart)
+
+Workflow: healthy. Runs 60 to 90 of "Paper flip test": every hourly result is there (26 results since the day 3 review, 55 minutes apart), no failure. Cancelled: 60, 69, 75, 80, 85 (GitHub's own cron, pushed out by the chain: no hour lost). No pull request is open. No script bug found.
+Main moved to 9c540b7 (pull request #37, 18 Dec 22:19 UTC: "My trades" tracking in the log). The picking rules in the flip block are unchanged, so trades under 9c540b7 compare one to one with the earlier ones.
+
+Numbers at the 05:50 UTC run (10M test): equity 11,518,531 (+1,518,531, +15.2%); cash 340; 8 open. Closed 44: 40 won, 1 lost, 3 never filled.
+- Since the day 3 review: 14 closed (13 won, 1 lost), realised +501,112 against 872,408 predicted (57%); equity +495,106.
+- Whole test: predicted on filled trades 2,310,757, realised 1,653,791 (72%); against all 44 placed 2,469,015 (67%). Average filled trade +40,336, worst -219,354. Average time from order to sold 10.1 h.
+- 27 bought in full and sold at target, 10 part-bought and sold at target, 3 sold at the 24h break-even ask, 1 liquidated after 48h, 3 never filled.
+- First closed loser: Blighted manta ray, liquidated 18 Dec 12:18 UTC at the mark of 139 (`liq` recorded, as built in #33): -219,354 against a forecast of +14,124. One trade took back 13% of everything the other 43 earned.
+- Chasm teleport scroll sold at the break-even ask: +1,800 against 88,250 forecast. The 24h rule turned a 3% drop into zero instead of a loss.
+- Open orders: -135,260 together. Guthan's chainskirt -104k (12 bought at 167,922, 1 sold, mark 161,021), Dodgy necklace -62k (534 left, on its break-even ask of 1,349, mark 1,171; liquidates about 20 Dec 05:00 UTC), Mort'ton teleport -28k, Mixed hide top -16k; Divine super strength potion(4) +58k, Lumbridge teleport +17k. Fenkenstrain's castle teleport: 0 of 174 after 5.5 h, will be given up at the next run.
+- Idle: 0 hours without a pick, 8 items at every one of 73 runs. Money, average of 73 hourly snapshots: unfilled buy offers 4.06M, stock 3.53M, sale coins waiting inside open flips 3.08M, free cash 0.32M. Last 26 runs: stock 5.57M, unfilled 3.06M (more coins sit in goods now, because the slow ones pile up).
+- Offers open at once: 9.5 on average, up to 15, above 8 in 54 of 73 runs (F2, still unanswered).
+- Per coin: 2,789 gp per 1M reserved per hour over all closed trades.
+
+Still not a forecast: +15% in under three days rests on the assumed 25% fill share and on more offers than the game allows, and the losers are only starting to close (1 closed, 4 open under water).
+
+Findings
+- F9: the patterns from day 3 are the manta, not a rule. With that one trade left out:
+  - under 5,000 gp: 16 trades, 66% of forecast, 3,209 gp per 1M per hour; 5,000 gp and up: 27 trades, 90%, 3,667. Cheap items still part-fill more (8 of 16 against 2 of 27), but per coin and hour they earn nearly the same, so a minimum price would not have helped. H8 stays rejected.
+  - first fill within 5 minutes: 14 trades, 69%, 3,683 per 1M per hour; later: 26 trades, 88%, 3,724. No difference per coin. H1 as a warning sign: not supported.
+  - ROI under 3%: 8 trades, 90% of forecast without the manta (with it: -25,700 on 9). One trade decides the band.
+- F10: bought in full within 3 hours: 15 closed, 14 of them winners (manta the exception). Open and under water: Mort'ton (full in 2.7 h), Mixed hide top (3.8 h), Dodgy necklace (4.3 h), Guthan's chainskirt (6.4 h). Every loser was bought in full, as it must be when a price falls through the bid, but most fast full buys still win. Not usable as a rule.
+- F11: losers so far come from every price level (177, 1,321, 8,415, 22,967, 34,705, 167,922 gp) and ROI 1.1% to 5.3%. Nothing known when picking separates them, the same as the 24-day test said.
+- F12 (100M test, 31.4 h, 35 runs): equity 100,345,181 (+345,181, +0.35%). The 10M test gained +663,588 in the same hours. 10 closed, all won (+1,242,632 of 1,432,119 forecast), but open orders are -897k: Guthan's armour set -517k (8 at 672,270, mark 620,002), Harralander -193k, Grimy irit leaf -119k. On average 38.7M reserved, 61.6M never used, never less than 42.7M free. More coins bought bigger positions in the same thin items, and one 8% drop in a 5.4M position costs more than a day of winners. Guthan's fell in both tests at once (bought 18 Dec 23:23 to 19 Dec 00:18 UTC).
+- F13 (small gap, not changed): the paper buy-limit check counts earlier buys by the time the order was PLACED (within 4 h), not when the coins were bought; a buy window is 10 h. It has not changed any trade so far (checked all 6 repeat items).
+- Time of day (placed 00-06 / 06-12 / 12-18 / 18-24 UTC): 99% / 48% / 96% / 56% of forecast (7, 16, 12, 9 trades); 06-12 without the manta 78%. Still too few per band.
+- Commits: 57975e9 (10 trades, 37%: the manta is in it), f7898e6 (17, 69%), d775b39 (6, 68%), 86264e0 (10, 95%), 9c540b7 (1, 100%). Picking rules are identical in all five, so the differences are timing and one loser, not a rule.
+
+Changed: nothing. No pull request, no skill edit. Reason: 1 closed loser and 4 open ones is far under the 8 needed, and the two day-3 patterns that had enough trades behind them (cheap items, fast first fill) disappear when the single loser is left out.
+
+Tomorrow
+- Dodgy necklace liquidation (about 20 Dec 05:00 UTC); Mort'ton teleport and Mixed hide top reach their 24h break-even ask today; Guthan's chainskirt on 20 Dec about 00:00 UTC.
+- Count losers again: with 5 or more closed, redo F11 (what losers share) across both tests, but count an item once when both tests hold it.
+- 100M: Guthan's armour set, Harralander, irit outcomes. If the 100M test stays behind the 10M one, the answer to "why does profit not grow with 100M" is measured: it does not, under these rules.
+- Wednesday 23 Dec 11:30 UTC update: note what is open across it (H5). The realistic week ends 23 Dec 11:26 UTC.
+- Still open for Callum: F2 (8 game offers against 8 items).
