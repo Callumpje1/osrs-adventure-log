@@ -31,3 +31,13 @@ return did not hold up out of sample; fixed stop-losses did not help in our own 
 `backtest.sizeCheck`: MAIN, the 100-day rule, the vote rule and holding at full size, at half size, and sized by the last
 30 days of volatility (target 40% a year, steps of 25%). It is a backtest only; no fake account follows it. Each day also
 records `vol30Pct`, the yearly volatility of the last 30 days.
+
+## Context signals: fear and greed (added 20 December 2026)
+
+Research on "context signals" (ETF flows, funding rates, fear and greed, on-chain measures): they mostly describe what the price
+has already done. ETF flows followed the price and did not lead it in the one study that measured both directions; the funding-rate
+"buy signal" rests on seven cases; half of the fear and greed index is built from price itself. So `crypto.json` now has
+`backtest.fngCheck`: what bitcoin did 7 and 30 days after a day with the index at 10 or lower, under 25 and above 75, against all
+days, and how often such a day was already on the matching side of the 50-day average. Backtest only, before costs, no fake
+account follows it. Each day also records `fearGreed`. The index comes from alternative.me's free API; if it cannot be reached
+the daily run goes on without it.
