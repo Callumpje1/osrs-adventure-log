@@ -196,3 +196,61 @@ Hypotheses and what to check next:
 - Tomorrow: topic 5 (market context signals with free data: funding rates, ETF flows, fear and greed, on-chain; any out-of-sample evidence). Read dipCheck and levels if #38 is merged.
 - Final report is due 23 Dec. Lessons so far for the skill: costs (day 1), judge on drawdown and losing stints (days 2 and 3), half size is the lever (days 0, 3, 4), no stop-loss add-ons (day 0, 3), no dip buying (day 4), a week proves plumbing only.
 - Still open: walk-forward choice of length (needs Binance history from Actions); BIS exact loss percentage; scheduler runs 5 to 11 hours late every day.
+
+## 2026-12-20 (day 5 review, 06:52 UTC / 07:52 Dutch time)
+
+Workflow: scheduled run at 05:25 UTC for the 00:25 slot (5 hours late, as every day), success. Pull request #38 was merged on 19 Dec; `backtest.dipCheck` and `levels` are in crypto.json. No open pull request at the start of the review.
+
+Results (bid 43,420.6 at 05:25 UTC; start bid 42,036.2):
+- MAIN (50-day band) 996.00, in euros. Holding 1032.93. MAIN is 36.93 BEHIND holding. Difference by day: +20, -7, +3, -51, -37. Bitcoin slipped 1.3% since yesterday's snapshot (44,005 to 43,421).
+  Still one bounce in one week: says nothing about the rule in either direction.
+- 20-day band, 100-day band, EMA 10/30, 30-day momentum, vote: 996.00, all in euros. 20/10 breakout: in BTC, 1032.93.
+- No trades today. Total in the test: 6 sells, 4.00 euro each. MAIN: 1 trade.
+- Why in euros, now with exact levels: close 44,113 on 19 Dec; 50-day average 54,889; MAIN buys on a close above 55,987, which is 27% above the close. The close is 19.6% under the 50-day and 2.0% under the 20-day average.
+  H1 is now checkable and stands: no MAIN purchase is possible this week short of a 27% jump (the average itself falls a little each day, but not that fast).
+  H7 is live: the 20-day band buys on a close 2% above the 20-day average, about 4% above yesterday's close. It could trigger within days if the bounce resumes. Watch whether that purchase ends as a losing stint.
+- Backtest to 19 Dec, 520 days: hold 435 (62% worst drop); 50-day band 888 (13 switches, 26%); 20-day 879 (21, 29%); 100-day 846 (9, 26%); EMA 891 (15, 30%); vote 894 (15, 26%); momentum 767 (49, 41%); breakout 673 (17, 35%).
+  365 days: hold 586; 20-day 1125; 50-day 995; 100-day 1019; EMA 1034; vote 1032; momentum 860; breakout 925. Unchanged picture.
+- Dip check (first real numbers, 520 days of candles, before costs). All days: next 7 days -0.98% on average, 43% ended higher.
+  After a day of -5% or worse (14 cases, 13 of them below the 50-day average): next day -0.26% (50% up), next 7 days -4.44% (29% up). Worse than an ordinary day.
+  After a week of -15% or worse (10 cases, all below the 50-day average): next day +1.04% (50% up), next 7 days +1.09% (60% up). Better than an ordinary day, but 0.8% of that goes to the round trip, and 10 overlapping cases from two or three crashes are really two or three cases.
+  H6: confirmed for one-day drops (no bounce, the fall went on), not testable for the above/below split (1 and 0 cases above the average), weakly against it for weekly drops. Anecdote size. No reason to revisit day 4's conclusion: no dip-buying account.
+
+Research topic 5: market context signals with free data (funding rates, ETF flows, fear and greed, on-chain). Is there out-of-sample evidence?
+- ETF flows follow the price: DWF Labs (Oct 2026), 694 trading days since Jan 2024: flows against the previous five sessions' price change 0.54, against the next five sessions 0.03; outflows in 7 of 8 drops of 15% or more, inflows in all 9 rallies. "ETF flows confirm moves; they don't predict them."
+  https://cointelegraph.com/news/bitcoin-etf-flows-follow-price-trends-dwf-labs (news report on a market maker's study, not peer reviewed).
+  The opposite claim, Mazur and Polyzos (2025): flows "predict" price LEVELS with R-squared 95% in the first weeks of ETF trading. Two rising series over a few weeks always correlate; that is not a forecast. https://zuscholars.zu.ac.ae/works/7267 (abstract only).
+- Funding rates: Das (Brave New Coin, 2023), BitMEX, Nov 2022 to Feb 2023: funding rate against the next period's return R-squared 0.001: nothing. https://bravenewcoin.com/insights/testing-theory-is-perpetual-swap-funding-rate-predictive (industry blog, four months of data).
+  Nimmagadda and Sasanka (2019), 2016 to 2019: statistical link in both directions (price moves funding and funding moves price), no trading test. https://arxiv.org/pdf/1912.03270
+  K33 (Sep 2024): after the 30-day average funding turned negative, average 90-day return +79%, median +55%, but that was "the seventh time since 2018". Seven cases, dates not listed, all in a market that rose overall. https://www.theblock.co/post/315831/perp-signal-bitcoin-bottom-bullish-year-end-k33
+- Fear and greed: He, Shen, Zhang and Zhang (2023): the index has "significant in-sample and out-of-sample predictive power" for crypto returns one day to one week ahead and "substantial economic benefits". Abstract only: direction, sample period and costs not given. A daily-to-weekly signal means frequent trading, which our own table punishes (momentum30).
+  https://ideas.repec.org/a/eee/finlet/v58y2023ipas154461232300778x.html
+  Gaies and others (2023), 2018 to 2020: the link between the index and price is not constant, runs both ways and changes sign between sub-periods. https://ideas.repec.org/a/eee/ecofin/v67y2023ics1062940823000475.html (abstract only).
+  Cavalheiro and others (2024): "notably predicts", but on 52 weekly observations (Jul 2022 to Jun 2023) with a feedback loop. https://ideas.repec.org/a/eme/rbfpps/rbf-08-2023-0224.html (abstract only).
+  What the index is made of: volatility 25%, momentum and volume 25%, social media 15%, surveys 15% (paused), bitcoin dominance 10%, search trends 10%. Half is price history. Kraken's own explainer says using it alone "would likely lead to losses" and calls its own examples cherry-picked. https://www.kraken.com/au/learn/crypto-fear-greed-index
+- On-chain and other fundamentals: Guidolin and Ionta (2026), 40 coins, weekly, out-of-sample 2018 to 2025: factors built from active users, hashrate and Google searches predict next week's return a little (out-of-sample R-squared about 2.6% to 2.8%; bitcoin user factor 5.7%).
+  This is the strongest evidence found today. But: weekly rebalancing across 40 coins with long-short portfolios, no cost analysis in the part read (first 100,000 of 131,000 characters), and factor portfolios are not something one check a day on BTC can follow.
+  https://iris.unibocconi.it/retrieve/ca0d5636-301d-4177-b28c-1e88a6b6cdb1/Guidolin%20and%20Ionta%20JIFMIM%202026.pdf
+  Glassnode's "predictive power" pieces are a data seller describing its own product: not read, not counted.
+- A model of how to test such a signal: Zhang (Nov 2026), ETF options flow against the weekend move, 60 weekends, 84 combinations written down in advance: none passes after correcting for the number tried; the direction call was right about 50% of the time. He then froze one rule for a forward test that will take about two years. https://arxiv.org/pdf/2612.02319
+What holds up: (a) flows and sentiment mostly describe what the price already did; a trend rule reads the same information straight from the price, for free. (b) "Extreme fear marks the bottom" claims rest on a handful of cases, all picked after the fact.
+(c) Some out-of-sample predictability exists in academic work (fear and greed up to a week, on-chain factors weekly) but it is small, short-horizon, and not shown after costs for one coin and one check a day. (d) Nothing here justifies a rule change.
+This week is a live example: fear and greed was 5 to 8 from 16 to 18 Dec (14 days in single digits), then bitcoin bounced 11%. It was also in single digits while bitcoin fell in early December. A reading that is "extreme" for two weeks does not say which day to act.
+
+News (context, not a signal): bitcoin about 46,400 dollars on Sunday, down about 1.4% on the day after touching 47,300 on Saturday; fear and greed 12 (first reading above 9 in 14 days); US spot ETFs had 12.55 million dollars of inflow on Friday after six sessions of outflow (1.15 billion); year to date 7.55 billion out.
+On-chain: coins moved at a loss for 18 days in a row (SOPR 0.95), exchange inflows up 68% on November; CME futures open interest down from 18.5 to 4.5 billion dollars. A Bloomberg analyst gives a 2027 range of 10,000 to 60,000 dollars: forecasts like that are opinions.
+https://finance.yahoo.com/markets/crypto/articles/bitcoin-holds-above-46k-etf-061801687.html , https://news.bitcoin.com/market-updates/bitcoins-weekend-price-rally-above-47k-masks-mounting-christmas-selling-pressure/
+
+Changed: pull request #39 (branch crypto-review-day5), NOT merged, waits for Callum: https://github.com/Callumpje1/osrs-adventure-log/pull/39
+- paper.mjs: `backtest.fngCheck` (what bitcoin did 7 and 30 days after fear and greed at 10 or lower, under 25, above 75, against all days; how often those days were already on the matching side of the 50-day average; before costs; backtest only); `fearGreed` per day.
+  Source: alternative.me free API, fetched in the daily run; if it fails the run continues and keeps the last result.
+- MAIN and FEE unchanged, no new account. Tested against made-up prices and a made-up index only (also with a failing fetch); node --check passes. The real API was NOT reachable from the review session: the first run after merge is the real test.
+
+Hypotheses and what to check next:
+- H1 stands (MAIN needs +27%). H7 live (20-day band about 4% from buying).
+- H8: on our candles, over 90% of extreme-fear days (index under 25) were already below the 50-day average, so the index adds little to what the rule sees. And the 30-day change after extreme fear is not clearly better than after all days once you allow for the cases overlapping.
+  If fear days turn out clearly better at 30 days with n above 100, note it as a question for a longer history, not as a rule.
+- Tomorrow: check #39 merged and that `fngCheck` is present (if absent, read the workflow log line "fear and greed index not available"). Topic 6 (what the well-known trading books teach about process; summaries and reviews only, say so). Topic 7 (Dutch tax, official sources only) on 22 Dec.
+- Final report is due 23 Dec. Lessons so far for the skill: costs (day 1); judge on drawdown and losing stints (days 2, 3); half size is the lever (days 0, 3, 4); no stop-loss add-ons (days 0, 3); no dip buying (days 4, 5);
+  context signals follow the price, treat them as background (day 5); a week proves plumbing only; and the method itself: write the hypothesis down before looking, count the cases, distrust anything picked after the fact.
+- Still open: walk-forward choice of length (needs Binance history from Actions); BIS exact loss percentage; scheduler runs 5 to 11 hours late every day; rest of Guidolin and Ionta (cost section, if any).
