@@ -33,6 +33,7 @@ function backtest(f, from, fee = FEE) { let pos = 1, btc = START / C[from].c, eu
     if (pos) inDays++;
     v = eur + btc * C[k].c; peak = Math.max(peak, v); dd = Math.max(dd, 1 - v / peak); }
   return { end: Math.round(v), trades: tr, maxDrawdownPct: Math.round(dd * 100), stints, losingStints: losing, worstStintPct: +(worst * 100).toFixed(1), daysInBtcPct: Math.round(inDays / (i - from + 1) * 100) }; }
+const prevFng = S.backtest && S.backtest.fngCheck;   /* kept if today's fear and greed fetch fails, see below */
 S.backtest = { asOf: day, candles: C.length, note: "1000 euro starting in BTC; windows end today", rows: {} };
 for (const [name, f] of Object.entries(STRATS)) S.backtest.rows[name] = { last520d: backtest(f, Math.max(200, i - 520)), last365d: backtest(f, i - 365), last180d: backtest(f, i - 180), last90d: backtest(f, i - 90) };
 /* the same backtest at other costs per switch (review of 16 Dec 2026): Bitvavo taker 0.25%, the assumed 0.4%, Kraken Pro
@@ -70,18 +71,43 @@ for (const name of ["hold", MAIN, "sma100_band2", "vote20_50_100"]) if (STRATS[n
    avg = average % change before costs (a round trip costs 2 x fee), upPct = share of cases that ended higher, n = number of cases
    (overlapping, so not independent: read small n as anecdote). */
 const fwd = (k, d) => k + d <= i ? (C[k + d].c / C[k].c - 1) * 100 : null;
-const dipStats = pick => { const o = {}; for (const d of [1, 7]) { const r = []; for (let k = 200; k <= i; k++) if (pick(k)) { const x = fwd(k, d); if (x !== null) r.push(x); }
+const dipStats = (pick, ds = [1, 7]) => { const o = {}; for (const d of ds) { const r = []; for (let k = 200; k <= i; k++) if (pick(k)) { const x = fwd(k, d); if (x !== null) r.push(x); }
     o["next" + d + "d"] = { n: r.length, avg: r.length ? +(r.reduce((a, b) => a + b, 0) / r.length).toFixed(2) : null, upPct: r.length ? Math.round(r.filter(x => x > 0).length / r.length * 100) : null }; } return o; };
 const drop1 = k => C[k].c / C[k - 1].c - 1 <= -0.05, drop7 = k => C[k].c / C[k - 7].c - 1 <= -0.15, above50 = k => C[k].c > sma50(k);
 const sma50 = k => { let s = 0; for (let j = k - 49; j <= k; j++) s += C[j].c; return s / 50; };
 S.backtest.dipCheck = { note: "what bitcoin did after sharp drops in the candle history, before costs; backtest only", allDays: dipStats(() => true),
   day5pct: { all: dipStats(drop1), above50d: dipStats(k => drop1(k) && above50(k)), below50d: dipStats(k => drop1(k) && !above50(k)) },
   week15pct: { all: dipStats(drop7), above50d: dipStats(k => drop7(k) && above50(k)), below50d: dipStats(k => drop7(k) && !above50(k)) } };
+/* Fear and greed check (review of 20 Dec 2026). The most quoted "context signal" is the Crypto Fear and Greed Index (alternative.me,
+   0 = extreme fear, 100 = extreme greed, free, daily since 2018). Half of it is built from price itself (volatility 25%, momentum and
+   volume 25%), so the question is whether it says anything the price does not already say. Research: flows and sentiment mostly follow
+   the price (DWF Labs 2026: ETF flows against the previous five days' price change 0.54, against the next five days 0.03); one paper finds
+   the index predicts returns up to a week ahead (He and others 2023) but costs are not in its abstract. This measures it on our own
+   candles, backtest only, no account follows it: after a day with the index at 10 or lower, under 25 ("extreme fear") and above 75
+   ("extreme greed"), what did bitcoin do over the next 7 and 30 days, against all days; and how often an extreme-fear day was also
+   below the 50-day average (then the price had already said it). The index of day D is published at the start of D, so it is known
+   before that day's close: no look-ahead. Cases overlap, so they are not independent: read small n as anecdote.
+   If the index cannot be fetched the daily run goes on and keeps the last result. */
+let fng = null;
+try { const r = await fetch("https://api.alternative.me/fng/?limit=0&format=json", { headers: { "User-Agent": "osrs-adventure-log crypto paper test" }, signal: AbortSignal.timeout(15000) });
+  const j = await r.json(); if (!r.ok || !Array.isArray(j.data) || !j.data.length) throw new Error("status " + r.status);
+  fng = {}; for (const d of j.data) { const v = +d.value, t = +d.timestamp; if (Number.isFinite(v) && Number.isFinite(t)) fng[new Date(t * 1000).toISOString().slice(0, 10)] = v; }
+} catch (e) { console.log("fear and greed index not available:", e.message); }
+const dayOf = k => new Date(C[k].t * 1000).toISOString().slice(0, 10), fg = k => { const v = fng && fng[dayOf(k)]; return v === undefined || v === null ? null : v; };
+const share = (pick, of) => { let n = 0, m = 0; for (let k = 200; k <= i; k++) if (of(k)) { m++; if (pick(k)) n++; } return m ? Math.round(n / m * 100) : null; };
+let fgNow = null;
+if (fng) { const has = k => fg(k) !== null, f10 = k => has(k) && fg(k) <= 10, f25 = k => has(k) && fg(k) < 25, g75 = k => has(k) && fg(k) > 75;
+  fgNow = fng[nowIso.slice(0, 10)] ?? fg(i);
+  S.backtest.fngCheck = { asOf: day, now: fgNow, note: "what bitcoin did after fear and greed readings in the candle history, before costs; backtest only",
+    allDays: dipStats(has, [7, 30]), fear10orLess: dipStats(f10, [7, 30]), fearUnder25: dipStats(f25, [7, 30]), greedOver75: dipStats(g75, [7, 30]),
+    fearUnder25BelowSma50Pct: share(k => !above50(k), f25), greedOver75AboveSma50Pct: share(above50, g75) }; }
+else if (prevFng) S.backtest.fngCheck = prevFng;   /* keeps its own asOf, so a stale result is visible */
+
 /* Where the main rule's switch points are today, so the daily review does not depend on news sites for the averages. */
 const mAvg = sma50(i), levels = { sma50: Math.round(mAvg), buyAbove: Math.round(mAvg * 1.02), sellBelow: Math.round(mAvg * 0.98), closeVsSma50Pct: +((C[i].c / mAvg - 1) * 100).toFixed(1),
   closeVsSma20Pct: +((C[i].c / (C.slice(i - 19, i + 1).reduce((a, c) => a + c.c, 0) / 20) - 1) * 100).toFixed(1) };
 
-const snap = { at: nowIso, candle: day, close: C[i].c, bid, ask, spreadPct: +((ask - bid) / bid * 100).toFixed(4), vol30Pct: S.backtest.sizeCheck.vol30NowPct, levels, main: MAIN, values: {} };
+const snap = { at: nowIso, candle: day, close: C[i].c, bid, ask, spreadPct: +((ask - bid) / bid * 100).toFixed(4), vol30Pct: S.backtest.sizeCheck.vol30NowPct, fearGreed: fgNow, levels, main: MAIN, values: {} };
 for (const name of Object.keys(STRATS)) snap.values[name] = +value(S.accounts[name]).toFixed(2);
 S.days = S.days.filter(d => d.candle !== day).concat(snap).slice(-120);
 S.main = MAIN; S.fee = FEE; S.lastRun = nowIso;
