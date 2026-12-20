@@ -214,3 +214,42 @@ Tomorrow
 - 100M: Guthan's armour set, Harralander, irit outcomes. If the 100M test stays behind the 10M one, the answer to "why does profit not grow with 100M" is measured: it does not, under these rules.
 - Wednesday 23 Dec 11:30 UTC update: note what is open across it (H5). The realistic week ends 23 Dec 11:26 UTC.
 - Still open for Callum: F2 (8 game offers against 8 items).
+
+## 2026-12-20 (day 5 review, 06:45 UTC / 07:45 Dutch time; model 2, 90.4 hours after the restart)
+
+Workflow: healthy. Runs 91 to 122 of "Paper flip test": every hourly result is there (26 results since the day 4 review, 55 minutes apart), no failure. Cancelled: 92, 100, 106, 111, 114, 121 (GitHub's own cron, pushed out by the chain: no hour lost). No pull request is open. No script bug found.
+Main moved to 36f4f60 (pull request #38, crypto test only). The flip block is byte for byte the same as under 9c540b7, so trades under both compare one to one.
+
+Numbers at the 05:49 UTC run (10M test): equity 12,013,645 (+2,013,645, +20.1%); cash 388; 8 open. Closed 56: 50 won, 2 lost, 4 never filled.
+- Since the day 4 review: 12 closed (10 won, 1 lost, 1 never filled), realised +560,294 against 772,874 predicted on the filled ones (72%); equity +495,114.
+- Whole test: predicted on filled trades 3,083,631, realised 2,214,085 (72%); against all 56 placed 3,285,911 (67%). Average filled trade +42,579, worst -219,354. Average time from order to sold 11.2 h.
+- 34 bought in full and sold at target, 12 part-bought and sold at target, 4 sold at the 24h break-even ask, 2 liquidated after 48h, 4 never filled.
+- Second closed loser: Dodgy necklace, liquidated 20 Dec 05:49 UTC at the mark of 1,156 (1,175 bought at 1,321, 641 sold at target, 534 dumped): -70,265 against a forecast of +55,225. The two liquidations together (-289,619) took back 12% of what the other 50 earned.
+- Mort'ton teleport sold at the break-even ask: +870 against 38,280. Guthan's chainskirt, -104k on paper yesterday, sold at target: +86,676. A marked loss at 7 hours said nothing about the outcome.
+- Open orders: -200,440 together. Tai bwo wannai teleport -87k (296 at 6,136, 0 sold in 11 h, mark 5,962), Armadyl d'hide boots -83k (3 left of 4, mark 130,001 against 158,341 paid; thin item), Granite boots -76k (6 at 328,094, 0 sold in 8 h), Mixed hide top -45k (20 left, on its break-even ask, liquidates about 20 Dec 17:00 UTC). Fenkenstrain's +54k, Elder chaos top +35k. Jute fibre and Grimy tarromin just placed.
+- Idle: 0 hours without a pick, 8 items at every one of 99 runs. Money, average of 99 hourly snapshots: unfilled buy offers 3.65M, stock 3.96M, sale coins waiting inside open flips 3.39M, free cash 0.26M. Last 26 runs: stock 5.16M, unfilled 2.50M.
+- Offers open at once: 9.4 on average, up to 15, above 8 in 73 of 99 runs (F2, still unanswered).
+- Per coin: 2,564 gp per 1M reserved per hour over all closed trades (2,789 a day ago: the slow ones are closing).
+
+Still not a forecast: +20% in under four days rests on the assumed 25% fill share and on more offers than the game allows.
+
+Findings
+- F14: "stuck" trades (liquidated, sold at the break-even ask, or open on it or about to be): 8 of 54 filled in the 10M test (Dragon spear, Amulet of glory(4), manta, Chasm, Mort'ton, Dodgy, Mixed hide top, Armadyl boots); 15 of 70 with the 100M test added (an item both tests hold in the same hour counted once). First time there are 8. What they share, 10M / both tests:
+  - ROI under 3%, 3 to 5%, over 5%: 2 of 8, 2 of 25, 4 of 21 / 3 of 14, 8 of 34, 4 of 22. Nothing.
+  - price under 1k, 1k to 10k, 10k to 100k, over 100k: 1 of 15, 2 of 11, 4 of 13, 1 of 15 / 3 of 17, 5 of 18, 5 of 15, 2 of 20. A bump in the middle, no line to draw.
+  - placed 00-06 / 06-12 / 12-18 / 18-24 UTC: 2 of 11, 3 of 19, 2 of 14, 1 of 10. Nothing. By day placed: 2 of 16, 2 of 15, 3 of 15, 1 of 6. Nothing.
+  - first fill within 5 min, within 30, later: 3 of 17, 4 of 21, 1 of 16 / 5 of 21, 7 of 28, 3 of 21. Weak.
+  - bought in full in 2 to 5 hours: 7 of 17 stuck, against 1 of 13 for full within 2 hours, 0 of 12 over 5 hours, 0 of 12 part-filled. With the 100M test: 9 of 22, against 1 of 14, 4 of 17, 1 of 17. Strongest split so far, but it is known only after the buy, there is no reason why 3 hours would be worse than 1, and the day-0 test said stop-losses lose money. Watch, no rule.
+  - order size against the hour's volume, and coins per item (under 1.3M, 1.3 to 2M, over 2M: 4 of 24, 4 of 24, 0 of 6): nothing. F4 (one slot taking over 2M) now has 6 cases, 0 stuck.
+- H9 (new, not acted on): margin positive in fewer than 90% of the last 24 hourly bars (`pos`/`bars`; the rule asks for 19 of 24). 10M: 8 trades, 2 stuck, 37% of forecast earned (+150k of 408k), against 69% and 72% in the two higher bands. Both tests: 14 trades, 5 stuck, -248k. But without Dodgy necklace the 10M band earns 62%, and without Guthan's armour set the two-test band is +426k. One trade decides each number. Check again with the full week; if it holds, the test is raising 19/24 to 22/24.
+- F15 (100M test, 55.4 h, 61 runs): equity 99,574,061 (-425,939, -0.43%). The 10M test gained +1,159k in the same hours. 16 closed (15 won, 1 lost, +1,756,519 of 2,595,785 forecast), but open orders are -2.18M: Antler guard -905k (33 bought at 311,407 in 4.5 h, mark 289,789), Guthan's armour set -674k (8 at 672,270, mark 600,000), Chasm teleport scroll -425k (245 at 33,855; the 10M test held 50 of the same item two days earlier and got out at +1,800), Harralander -312k (liquidates about 20 Dec 09:00 UTC). On average 45% of the 100M was never placed (54.9M free cash), and never less than 19.6M. 7 of 16 filled-and-decided 100M orders got stuck, against 8 of 54 in the 10M test. Ten times the coins means buying a whole hour's supply of thin items (order = hourly volume in 12 of 16), and that is where prices fall through. Callum's question from 17 Dec is answered for these rules: profit does not grow with 100M, it shrinks.
+- Commits (10M): 57975e9 (10 trades, 37%), f7898e6 (17, 69%), d775b39 (6, 68%), 86264e0 (12, 74%), 9c540b7 (9, 91%), 36f4f60 (2, 100%). Picking rules identical in all six. The rising line is survivor bias: young commits have only their fast winners closed.
+
+Changed: nothing. No pull request, no skill edit. Reason: no bug; 2 closed losers; the one split with 8 trades behind it (full buy in 2 to 5 hours) is not something a picking rule can use, and H9 hangs on one trade per test.
+
+Tomorrow
+- Mixed hide top liquidation (about 20 Dec 17:00 UTC); Armadyl boots, Tai bwo, Granite boots outcomes (three open orders at 7% forecast ROI, all under water).
+- 100M: Harralander liquidation, Antler guard, Guthan's set (liquidates 21 Dec about 00:20 UTC), Chasm.
+- Redo F14 and H9 with the new closes. Keep counting an item once when both tests hold it.
+- Wednesday 23 Dec: the realistic week ends 11:26 UTC, four minutes before the update. The day 8 run (23 Dec 06:45 UTC) writes the final summary; note what is open across 11:30 UTC afterwards if a later run happens (H5).
+- For the final summary: F2 (8 game offers against 8 items) was never answered; the week's number has to carry that caveat. Proposal for after the week: remove the 100M run (its question is answered) and rerun with at most 8 offers.
