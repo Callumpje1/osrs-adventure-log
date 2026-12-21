@@ -254,3 +254,61 @@ Hypotheses and what to check next:
 - Final report is due 23 Dec. Lessons so far for the skill: costs (day 1); judge on drawdown and losing stints (days 2, 3); half size is the lever (days 0, 3, 4); no stop-loss add-ons (days 0, 3); no dip buying (days 4, 5);
   context signals follow the price, treat them as background (day 5); a week proves plumbing only; and the method itself: write the hypothesis down before looking, count the cases, distrust anything picked after the fact.
 - Still open: walk-forward choice of length (needs Binance history from Actions); BIS exact loss percentage; scheduler runs 5 to 11 hours late every day; rest of Guidolin and Ionta (cost section, if any).
+
+## 2026-12-21 (day 6 review, 06:52 UTC / 07:52 Dutch time)
+
+Workflow: scheduled run at 05:58 UTC for the 00:25 slot (5.5 hours late, as every day), success. Pull request #39 was merged on 20 Dec; `backtest.fngCheck` and `fearGreed` are in crypto.json, so the real fear and greed API works from Actions. No open pull request at the start of the review.
+
+Results (bid 42,790.8 at 05:58 UTC; start bid 42,036.2):
+- MAIN (50-day band) 996.00, in euros. Holding 1017.95. MAIN is 21.95 BEHIND holding. Difference by day: +20, -7, +3, -51, -37, -22. Bitcoin slipped another 1.5% since yesterday's snapshot (43,421 to 42,791).
+  Half of the bounce of 18 Dec is gone again. Still one bounce in one week: says nothing about the rule in either direction.
+- 20-day band, 100-day band, EMA 10/30, 30-day momentum, vote: 996.00, all in euros. 20/10 breakout: in BTC, 1017.95.
+- No trades today. Total in the test: 6 sells, 4.00 euro each. MAIN: 1 trade.
+- Why in euros: close 43,457 on 20 Dec; 50-day average 54,370; MAIN buys on a close above 55,457 (28% above the close). Close is 20.1% under the 50-day and 2.2% under the 20-day average. H1 stands. H7: the 20-day band needs a close about 4.3% higher; not triggered.
+- Backtest to 20 Dec, 520 days: hold 429 (62% worst drop); 50-day band 889 (13 switches, 26%); 20-day 879 (21, 29%); 100-day 846 (9, 26%); EMA 892 (15, 30%); vote 895 (15, 26%); momentum 768 (49, 41%); breakout 673 (17, 35%).
+  365 days: hold 576; 20-day 1122; 50-day 995; 100-day 1019; EMA 1034; vote 1032; momentum 867; breakout 922. Unchanged picture.
+- Fear and greed check (first real numbers, before costs). Index now 14. All days: next 7 days -0.98% (43% up, n 513), next 30 days -3.51% (42% up, n 490).
+  Index under 25 (202 days): next 7 days -1.28% (48% up): no better than an ordinary day. Next 30 days +0.12% (60% up, n 179): better than an ordinary day by about 3.6 points.
+  Index 10 or lower: next 7 days -0.83% (40% up, n 45); next 30 days +2.64% (74% up, n 34). Index over 75: one day in the whole history, so nothing.
+  87% of fear days were already below the 50-day average (H8 predicted over 90%: close).
+  H8 reading, as written down yesterday before seeing the numbers: 30-day result is better with n above 100, so it becomes a QUESTION for a longer history, not a rule. Reasons it is weak: the 179 days are a few long fear episodes, not 179 cases
+  (30-day windows overlap almost completely); the most recent fear days have no 30-day result yet and are left out; one bear market; before costs; and "+0.12%" is still about zero, it only looks good next to a falling average.
+  The 7-day result points the other way. Not evidence for buying on fear.
+
+Research topic 6: what the well-known trading books teach about process. I did NOT read the books: this is from summaries, reviews and one author interview. Several of the summary sites sell courses or use affiliate links; said per source.
+- Schwager (Market Wizards series), in his own words in a CFA Institute interview: "It's really a matter of finding a method that is right for the person"; "The approach has to have an edge"; "Virtually every trader I ever interviewed said the risk management part is more important than the method";
+  "You need the discipline to take your method ... and stay true to it"; "There is no single way that works continuously. If it did, it would stop working anyway because everyone would follow it"; and "most people will lose when they start trading", so start small.
+  https://blogs.cfainstitute.org/blog/2014/04/16/what-makes-a-great-trader-an-interview-with-jack-schwager/
+  CFA Institute review of Hedge Fund Market Wizards: the 40 lessons read "as if the interviews could be distilled into a rule book"; "A strategy that works for one could be a disaster for another"; stops belong where the idea is proven wrong, "not a pain threshold"; "no shortcut for the reader".
+  https://rpc.cfainstitute.org/blogs/enterprising-investor/2013/book-review-hedge-fund-market-wizards
+  Limit, stated by a reader review and not by the books: the people interviewed are the survivors ("Those that don't respect risk don't last long enough to be interviewed for a book"). Nobody interviews the thousands who used the same ideas and lost. https://cowboycomputer.substack.com/p/book-review-market-wizards (personal blog).
+- Douglas (Trading in the Zone), via Shortform's overview (a paid summary service; preview only): each result is random, the edge only shows over many trades; write exact rules for getting in, getting out and cutting losses; follow them without adjusting; judge a rule over "at least 20 trades" before changing anything, then test the change over the next 20.
+  Shortform's own caveats: the claim that 95% of errors come from fear cannot be checked; knowing probabilities does not make people act on them; the book gives no system. https://www.shortform.com/blog/trading-in-the-zone-book/
+- Faith (Way of the Turtle), via TraderLion's review (a site that sells trading courses, affiliate book link): judge by "process compliance, not short-term results"; "variance is not failure"; size positions by volatility; simple rules; "Over-optimized rules fail when conditions change".
+  https://traderlion.com/trading-books/way-of-the-turtle-by-curtis-faith/
+  Covel (Complete TurtleTrader) via his own site, which sells courses: same rules for everyone, results differed by who kept following them in losing streaks; the worst drawdown of the Turtle system was researched at about 80%, against the 50% the founder had told them to expect.
+  https://www.turtletrader.com/winners-losers/ . Read as: even the famous trend rules came with losses most people could not sit through. The "discipline explains everything" story is the seller's; luck and survivorship are not discussed there.
+- The scientific version of the same warning: Bailey and Lopez de Prado (2021, Significance, Royal Statistical Society): "as few as three independent trials suffice to produce an investment strategy that is likely false"; overfit rules "target the random patterns" in the test data and then behave erratically on new data;
+  researchers should report ALL variants tried, not the best one; halving a backtest's result as a rule of thumb "has no scientific basis". https://academic.oup.com/jrssig/article/18/6/22/7038278
+What holds up (the books agree with each other and with days 0 to 5):
+(a) Process over outcome: write the rule down, follow it, judge it on a sample, not on a day or a week. (b) Risk first: size and the loss you can sit through matter more than the entry rule (day 3: half size was the only lever that cut the worst drop).
+(c) Simple rules, few changes: every extra variant tested makes the backtest worth less. (d) No method works all the time; a trend rule has long losing stretches by design.
+What does not hold up: the books are not evidence. They are interviews with winners and stories told afterwards; none shows that a reader who follows them makes money, and the sellers of summaries and courses have a reason to say they do. Use them for process, not for proof.
+Applied to this test, with our own numbers:
+- Douglas' 20-trade minimum. MAIN completed 7 stints in 520 days. Twenty completed stints takes about 1,490 days, roughly 4 years (20-day band 2.6 years, 100-day 5.7, vote 3.6). The live test has 0 completed stints. One week is 0 of 20.
+- Bailey and Lopez de Prado's trial count. This test has tried 8 rules, 4 cost levels, 3 sizes, a dip check and a fear check, and day 0 tried more on Binance history. That is far more than three trials. So the ranking of rules in our table means little; what survives is only what ALL trend rules share (smaller worst drop than holding, in this one bear market) and what all frequent rules share (fees eat them).
+- So the right process step today is to change nothing. MAIN was chosen before the test and has had no completed trade; changing it now would be exactly the mistake the books describe.
+
+News (context, not a signal): bitcoin about 45,500 to 45,700 dollars on Monday morning, down about 1.4% to 1.8% on the day, about 48% down in 2026; fear and greed 14 (13 the day before, 6 a week ago).
+US spot ETFs: 12.6 million dollars in on 18 Dec after six sessions out (1.15 billion); the week to 18 Dec net 902 million out. Named drivers: the early-December "quantum" scare after a US government warning on cryptography, ETF outflows, thin holiday trading. No quantum attack on bitcoin has happened.
+https://www.cryptotimes.io/2026/12/21/bitcoin-price-today-btc-hovers-at-45k-amid-extreme-fear-mixed-etf-flows-and-elevated-india-premium/ , https://analyticsinsight.net/news/bitcoin-falls-below-us46000-as-etf-withdrawals-and-quantum-security-concerns-intensify
+
+Changed: nothing. No pull request today and none open. MAIN and FEE unchanged, no new account, no new calculation: the numbers needed for today's topic (stints per rule) were already in crypto.json.
+
+Hypotheses and what to check next:
+- H1 stands (MAIN needs +28%). H7 live (20-day band about 4.3% from buying). H8 answered as above: a question for longer history, not a rule.
+- H9 (written before the data): by 23 Dec MAIN will still have exactly 1 trade and 0 completed stints, so the final report can only speak about plumbing, costs and method.
+- Tomorrow, 22 Dec: topic 7 (Dutch tax treatment of crypto, general information, official Dutch government sources only: belastingdienst.nl, rijksoverheid.nl). 
+- Final report and skill are due 23 Dec. Lessons so far for the skill: costs (day 1); judge on drawdown and losing stints (days 2, 3); half size is the lever (days 0, 3, 4); no stop-loss add-ons (days 0, 3); no dip buying (days 4, 5); context signals follow the price (days 5, 6);
+  process (day 6): rule written down in advance, one check a day, at least 20 completed trades (years, for these rules) before judging or changing, count every variant tried, books are for process and not proof; a week proves plumbing only.
+- Still open: walk-forward choice of length (needs Binance history from Actions); BIS exact loss percentage; scheduler runs 5 to 11 hours late every day; fear and greed over a longer history than 520 days.
