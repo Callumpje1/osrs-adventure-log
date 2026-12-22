@@ -312,3 +312,57 @@ Hypotheses and what to check next:
 - Final report and skill are due 23 Dec. Lessons so far for the skill: costs (day 1); judge on drawdown and losing stints (days 2, 3); half size is the lever (days 0, 3, 4); no stop-loss add-ons (days 0, 3); no dip buying (days 4, 5); context signals follow the price (days 5, 6);
   process (day 6): rule written down in advance, one check a day, at least 20 completed trades (years, for these rules) before judging or changing, count every variant tried, books are for process and not proof; a week proves plumbing only.
 - Still open: walk-forward choice of length (needs Binance history from Actions); BIS exact loss percentage; scheduler runs 5 to 11 hours late every day; fear and greed over a longer history than 520 days.
+
+## 2026-12-22 (day 7 review, 06:52 UTC / 07:52 Dutch time)
+
+Workflow: scheduled run at 06:53 UTC for the 00:25 slot (6.5 hours late, the latest since day 1; it landed one minute after this review started), success. No pull request open at the start of the review; #39 was the last one merged.
+
+Results (bid 41,858.6 at 06:53 UTC; start bid 42,036.2):
+- MAIN (50-day band) 996.00, in euros. Holding 995.78. MAIN is 0.22 AHEAD of holding. Difference by day: +20, -7, +3, -51, -37, -22, +0. Bitcoin fell 2.2% since yesterday's snapshot (42,791 to 41,859) and is back under the starting price:
+  the bounce of 18 Dec (holding at 1046.84 on 19 Dec) is completely gone. After a week the rule and holding are level, the whole difference being the 4 euro sale cost against a 0.4% lower price. That is noise both ways: on 19 Dec the rule "looked" 51 euro wrong, today it looks right, and neither says anything.
+- 20-day band, 100-day band, EMA 10/30, 30-day momentum, vote: 996.00, all in euros. 20/10 breakout: in BTC, 995.78.
+- No trades today. Total in the test: 6 sells, 4.00 euro each. MAIN: 1 trade, 0 completed stints. Spread at the snapshot 0.0026% (highest seen, still nothing next to the fee).
+- Why in euros: close 42,026 on 21 Dec; 50-day average 53,806; MAIN buys on a close above 54,883 (31% above the close). Close is 21.9% under the 50-day and 4.0% under the 20-day average. H1 stands.
+  H7: the 20-day band now needs a close about 6% higher (was 4.3%): further away. H9 (written 21 Dec): on course, MAIN still has exactly 1 trade and 0 completed stints.
+- Backtest to 21 Dec, 520 days: hold 417 (62% worst drop); 50-day band 894 (13 switches, 26%); 20-day 884 (21, 29%); 100-day 851 (9, 26%); EMA 897 (15, 30%); vote 900 (15, 26%); momentum 772 (49, 41%); breakout 677 (17, 35%).
+  365 days: hold 555; 20-day 1119; 50-day 995; 100-day 1019; EMA 1034; vote 1032; momentum 864; breakout 919. Unchanged picture. (The trend rules' 520-day figures creep up only because the window's first day moves; they are in euros.)
+- Fear and greed 12 (14 yesterday). fngCheck unchanged in substance: index under 25, next 30 days -0.01% (60% up, n 180) against -3.55% for all days; next 7 days no better than an ordinary day. Same caveats as day 6.
+
+Research topic 7: Dutch tax treatment of crypto. GENERAL INFORMATION from official Dutch government pages only (belastingdienst.nl, rijksoverheid.nl), read through a page-summary tool on 22 Dec 2026, so figures should be re-checked on the pages themselves before relying on them. Not tax advice; personal situations differ.
+- Now (tax years up to and including 2028): a private person's crypto is a box 3 asset. "Crypto's horen tot uw bezittingen in box 3." You state the value on 1 January 00:00, at the rate of the platform you use. Separate buying and selling results are not declared: the Belastingdienst compares private trading to trading foreign currency.
+  Exception: if it amounts to work (more than normal private asset management) the result can be income from other work or business profit in box 1. The page gives no hard line for when that is.
+  https://www.belastingdienst.nl/wps/wcm/connect/nl/werk-en-inkomen/content/cryptovaluta , https://www.belastingdienst.nl/wps/wcm/connect/nl/werk-en-inkomen/content/aangifte-doen-en-belasting-betalen-met-cryptos
+- Box 3 figures. 2026: assumed return on investments and other assets (crypto included) 6.00%, rate 36%. 2027: assumed return 6.38% (final) on investments and other assets, 1.27% on bank balances (provisional), 2.85% on debts (provisional); tax-free wealth 60,280 euro a person (120,560 for partners); rate 36%.
+  Tax is only due on wealth above the tax-free amount. The 2026 tax-free amount was not on the pages read: look it up, not quoted here.
+  https://www.belastingdienst.nl/wps/wcm/connect/nl/box-3/content/berekening-box-3-inkomen-2027 , https://www.belastingdienst.nl/wps/wcm/connect/nl/voorlopige-aanslag/content/voorlopige-aanslag-tarieven-en-heffingskortingen , https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/inkomstenbelasting/heffingskortingen_boxen_tarieven/boxen_en_tarieven/box_3/box_3
+- Actual return option: from tax year 2025 you can report the actual return in the tax return and the lower of assumed and actual is used ("U gaat nooit meer belasting betalen dan wij eerder hebben berekend"). Actual return = income plus change in value over the calendar year, sold or not.
+  No tax-free amount in that calculation ("Bij het werkelijk rendement is er geen vrijstelling"), costs are not deductible ("Gemaakte kosten mag u niet aftrekken", so trading fees do not count), a negative total is set to zero and losses do not carry to other years.
+  https://www.belastingdienst.nl/wps/wcm/connect/nl/box-3/content/wat-is-mijn-werkelijk-rendement (this page still says the new law is likely from 2028; the timeline below says 2029).
+- Moving between categories around 1 January: turning investments or other assets into savings in the three months before 1 January and back in the three months after "leidt in principe niet tot lagere belastingheffing" (peildatumarbitrage), unless you can show non-tax reasons or the period between the two transactions is longer than three months.
+  https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/vermogen_en_aanmerkelijk_belang/vermogen/wat_is_uw_vermogen/vermogen-verplaatsen-binnen-box-3
+- Reporting by exchanges: since 1 January 2026 crypto service providers must report customers' transactions and balances to the Belastingdienst (EU directive DAC8); the first report, over 2026, is due by 31 January 2027, and EU countries exchange the data. The tax rules themselves did not change.
+  https://over-ons.belastingdienst.nl/meer-zicht-op-cryptotransacties/ (7 July 2025)
+- From 1 January 2029: the Wet werkelijk rendement box 3 passed the Tweede Kamer (12 Feb and, amended, 12 Nov 2026) and the Eerste Kamer on 15 December 2026, one week ago. Start moved from 2028 to 2029. Return up to 1,800 euro tax-free; 35.5% up to 60,000 euro of return, 38.5% above.
+  Crypto: per the Rijksoverheid page it falls under a yearly tax on the increase in value (vermogensaanwasbelasting) in the first year, 1 January 2029 to 1 January 2030, and "Vanaf 2030 geldt ook voor deze bezittingen de vermogenswinstbelasting", a tax on the gain when realised. The page's wording on crypto is short ("crypto (in eigen wallet)") and I could not tell from it how crypto held at an exchange is treated or which costs count: open, re-read when the Belastingdienst publishes its own explanation.
+  https://www.rijksoverheid.nl/themas/werk/inkomstenbelasting/plannen-werkelijk-rendement-box-3 , https://www.rijksoverheid.nl/themas/werk/inkomstenbelasting/plannen-werkelijk-rendement-box-3/tijdlijn-werkelijk-rendement-box-3
+What this means for a rule like ours (facts, not advice):
+(a) Under today's box 3, how often a rule trades does not by itself create tax: there is no tax per sale for a private holder. What counts is what you own on 1 January and whether total wealth is above the tax-free amount. So tax is not a hidden per-trade cost in our backtest for 2026 to 2028; fees are.
+(b) A rule that happens to be in euros on 1 January holds a bank balance (1.27% assumed) instead of "other assets" (6.38%). Whether the three-month rule then applies when it buys back in February is a question for the Belastingdienst, not something to design a rule around. The test's rules ignore the calendar and should keep doing so.
+(c) Trading fees are not deductible in the actual-return calculation, so the 0.4% is a full cost.
+(d) From 2030, if gains are taxed when realised, every sale by a switching rule becomes a taxable event and holding defers tax while switching does not. That would be a real cost difference between trend rules and holding that no backtest here includes. Too early to model: details for crypto not yet published in a form I could read.
+(e) The paper backtest is before tax in every window. Say so wherever results are shown.
+Not covered, on purpose: whether any of this applies to Callum's situation, thresholds for when trading becomes work, anything from non-government sites.
+
+News (context, not a signal): bitcoin about 45,000 dollars at 00:00 UTC on 22 Dec, down about 3% on the day after failing to hold 46,800 to 47,000; about 48% down in 2026 after -6.5% in 2025 (would be the first two losing years in a row); fear and greed 12.
+US spot ETFs: 216.7 million dollars out on Monday 21 Dec after one small inflow day; 7.67 billion out in 2026 (Farside figure via crypto.news). Reasons named: high real interest rates (10-year real yield about 2.8%), ETF redemptions, steady spot selling, the early-December cryptography scare. Thin holiday trading.
+https://www.kucoin.com/news/articles/crypto-daily-market-report-december-22-2026 , https://crypto.news/bitcoin-price-historic-annual-loss-etf-outflows
+
+Changed: nothing. No pull request today and none open. MAIN and FEE unchanged, no new account. Tax is general information that will change (2029 law); it goes in these notes and in tomorrow's skill text with its date, not in the code.
+
+Hypotheses and what to check next:
+- H1 stands (MAIN needs +31%). H7 further away (20-day band needs about +6%). H9 on course.
+- The week in one line, for tomorrow: start 1000, MAIN 996 after one sale costing 4 euro, holding swung between 976 and 1047 and is at 996. Zero completed trades. Plumbing worked on all 8 days; the scheduler was 5 to 11 hours late every day.
+- Tomorrow, 23 Dec: FINAL. Write the lessons, propose the skill crypto-paper-trader (propose_skills, kind new) and save the same text as crypto-skill-draft.md on this branch; ask whether to keep the daily test running; delete the scheduled review task if a delete tool is available.
+  Skill contents collected so far: costs (day 1); judge on worst drop and losing stints (days 2, 3); half size is the lever (days 0, 3, 4); no stop-loss add-ons (days 0, 3); no dip buying (days 4, 5); context signals follow the price (days 5, 6);
+  process (day 6); tax as dated general information with the official links and the 2029 change (day 7); before-tax and paper-fill limits; a week proves plumbing only; not financial advice.
+- Still open (hand over in the skill as open questions): walk-forward choice of length on long Binance history; BIS exact loss percentage; fear and greed over a longer history; how the 2029/2030 rules treat exchange-held crypto and trading costs; the late scheduler.
