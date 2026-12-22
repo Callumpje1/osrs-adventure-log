@@ -24,19 +24,22 @@ jobs:
         with:
           node-version: 22
       - name: Read old prices
-        run: node --max-old-space-size=6000 paper/history/collect.mjs index.html ../raw paper/history/data
-      - name: Keep the raw prices for a week
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: raw-prices
-          path: ../raw
-          retention-days: 7
-          compression-level: 0
+        run: node --max-old-space-size=6000 paper/history/collect.mjs index.html "$RUNNER_TEMP/raw" paper/history/data
       - name: Save the candidates on this branch
         run: |
           git config user.name "flip-history"
           git config user.email "flip-history@users.noreply.github.com"
           git add paper/history/data
           git commit -q -m "Flip history: 90 days of candidates"
-          for i in 1 2 3; do git pull -q --rebase origin flip-history-test && git push -q origin HEAD:flip-history-test && break; sleep 5; done
+          for i in 1 2 3; do git pull -q --rebase origin flip-history-test && git push -q origin HEAD:flip-history-test && exit 0; sleep 5; done
+          exit 1
+      # after the save, and also when something above failed, so a mistake there never costs the download again
+      - name: Keep the raw prices for a week
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw-prices
+          path: ${{ runner.temp }}/raw
+          retention-days: 7
+          compression-level: 0
