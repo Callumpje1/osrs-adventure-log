@@ -342,3 +342,24 @@ Tomorrow (23 Dec 06:45 UTC: final summary; the realistic week ends 11:26 UTC, fo
 - Rules that held on paper: 8 items, 10 h buy window, 24 h break-even ask (6 uses, +144k together), 48 h limit. Not supported: minimum price, ROI bands, fast-fill warning, position cap at 10M. Open candidates: H9 (22 of 24 bars), morning orders, a stricter fill rule for thin items.
 - Proposals for after the week: backtest H9 on 24 days; remove the 100M run; rerun with at most 8 offers.
 - Ask Callum: keep the hourly test running or stop it. Delete the daily review task.
+
+## 2026-12-22, evening: 90-day price history test (asked for by Callum in chat)
+
+Decisions by Callum: the test goes on for another week (to 30 December) and does not stop or delete itself after that; use old prices; he will not send his own trades, so do not ask for them.
+Data: collected once through GitHub Actions with his OK (6,087 requests, none missing; a first run was lost to a storage mistake and repeated). Branch flip-history-test, paper/history: collect.mjs, data/candidates.json.gz (308 starts, every 7 hours, 21 Sep to 19 Dec, prices for 72 hours after each start), test.mjs, deep1 to deep3.mjs, results-10m.txt.
+Method: one account of a fixed 10M through the whole period, today's rules and order handling, first 60 days and last 30 apart. Fill counts: A touch with all trades, B through with a quarter, C through with a tenth, D 0.5% through with a tenth. Hourly averages, so coarser than the live test.
+
+gp per day, first / last part (B; C):
+- Today's rules: 196k / 247k; 78k / 100k. Share of forecast earned: B 39%, C 19%.
+- NEW RULE, not 10% or more above the price of a week ago: 250k / 252k; 131k / 126k. Better in 8 of 8 cells (A to D, both parts), and at nearly every limit from 2% to 30% and with other look-backs (2 days, 3 days, the week's median). The 183 removed picks: +9,279 of 9,672,074 forecast. Manta ray was +98% on the week when picked. H10 is confirmed.
+- H9 (22 of 24 bars) REJECTED: worse in both parts (169k / 219k; 65k / 96k). The live week's pattern was chance.
+- F16 (thin items): under cautious fills they earn no smaller a share of forecast than busy ones (B: 47% to 50% under 50 an hour, 33% at 500 and up). Skipping them lowered profit. The doubt about the live number stays, as a rule it is closed.
+- Time of day: no part of the day is worth skipping (12 to 15 UTC weakest, still positive). F2 answered: one offer per item, as with 8 slots, 210k / 229k instead of 250k / 252k (both with the new rule).
+- 100M answered: above about 2M per item extra coins earn little or lose. 100M without a limit -564k / +270k (B), with 2M per item +247k / +297k.
+- Free-to-play with 3 items: A +78k, B -18k, C -55k a day.
+- Stop-losses at 5% and 10%, higher asks, 72 hours, minimum price or volume: no gain or worse. Fewer than 8 items: worse.
+
+Changed: pull request #40 (branch flip-history-rules, commit fcd72d6), NOT merged, waits for Callum: jump rule, 2M per item, forecast share 40% at 8 items, 3 items for free-to-play, "Fills in" times four, texts. Skill osrs-flip-finder rewritten to match and sent as a file.
+Not changed: how the paper test fills and how many offers it holds, so week 2 compares with week 1 on the jump rule alone (the 2M limit also applies when one freed slot gets more than 2M).
+Note: this replaces the "Tomorrow: final summary" plan above. The two-week summary is due on 30 December.
+Tomorrow: is #40 merged? If so, note the first commit with the new rules and compare trades by commit; check that no new pick is 10% or more above a week ago.
