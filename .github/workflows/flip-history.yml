@@ -1,0 +1,42 @@
+name: Flip history test
+
+# One-off: reads 90 days of old Grand Exchange prices for testing the flip rules. Lives only on the branch flip-history-test.
+# The results stay on that branch. It does not touch the site, main or the hourly paper test.
+on:
+  push:
+    branches: [flip-history-test]
+    paths: ["paper/history/collect.mjs", ".github/workflows/flip-history.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flip-history
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read old prices
+        run: node --max-old-space-size=6000 paper/history/collect.mjs index.html ../raw paper/history/data
+      - name: Keep the raw prices for a week
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw-prices
+          path: ../raw
+          retention-days: 7
+          compression-level: 0
+      - name: Save the candidates on this branch
+        run: |
+          git config user.name "flip-history"
+          git config user.email "flip-history@users.noreply.github.com"
+          git add paper/history/data
+          git commit -q -m "Flip history: 90 days of candidates"
+          for i in 1 2 3; do git pull -q --rebase origin flip-history-test && git push -q origin HEAD:flip-history-test && break; sleep 5; done
