@@ -1,0 +1,59 @@
+starts 308 first part 205 budget 10,000,000
+gp per day, first 60 days / last 30 days; + = better than today's rules in that part
+rule | A generous | B quarter | C tenth | D harsh | wins | chance better B C D
+today's rules | 441k / 397k | 196k / 247k | 78k / 100k | 6k / 23k | 0/6 | 0% 0% 0%
+steady 21/24 | 415k / 413k+ | 190k / 240k | 66k / 95k | -14k / 27k+ | 1/6 | 20% 26% 8%
+steady 22/24 | 400k / 395k | 169k / 219k | 65k / 96k | 1k / -0k | 0/6 | 0% 10% 16%
+steady 23/24 | 332k / 429k+ | 194k / 216k | 65k / 115k+ | 4k / 38k+ | 2/6 | 39% 43% 66%
+steady 24/24 | 320k / 426k+ | 160k / 215k | 63k / 72k | -31k / 5k | 0/6 | 6% 11% 1%
+no items under 10/h | 425k / 409k+ | 190k / 253k+ | 51k / 91k | 11k+ / 23k+ | 3/6 | 35% 2% 67%
+no items under 50/h | 380k / 399k+ | 136k / 207k | 62k / 89k | -20k / 31k+ | 1/6 | 1% 22% 8%
+only items under 50/h | 274k / 325k | 146k / 227k | 43k / 94k | -28k / -3k | 0/6 | 10% 17% 15%
+not up 5% in 2 days | 449k+ / 444k+ | 246k+ / 264k+ | 144k+ / 103k+ | 50k+ / 7k | 5/6 | 99% 100% 91%
+not up 5% in 3 days | 454k+ / 465k+ | 252k+ / 236k | 130k+ / 141k+ | 74k+ / 47k+ | 5/6 | 97% 100% 100%
+not up 10% in 3 days | 443k+ / 430k+ | 265k+ / 263k+ | 140k+ / 137k+ | 63k+ / 40k+ | 6/6 | 100% 100% 99%
+not up 5% on the week | 454k+ / 475k+ | 252k+ / 263k+ | 128k+ / 141k+ | 69k+ / 51k+ | 6/6 | 99% 100% 100%
+not down 5% in 3 days | 408k / 381k | 180k / 219k | 48k / 109k+ | 6k+ / 17k | 2/6 | 7% 6% 46%
+calm items (hourly step < 1.5%) | 399k / 381k | 217k+ / 223k | 86k+ / 118k+ | 21k+ / -18k | 4/6 | 75% 86% 44%
+skip most jumpy (step < 2.5%) | 432k / 381k | 220k+ / 236k | 88k+ / 104k+ | 23k+ / 20k | 4/6 | 91% 88% 90%
+above 24h level at most 2% | 402k / 438k+ | 186k / 234k | 73k / 87k | 12k+ / 1k | 1/6 | 33% 30% 47%
+above 24h level at most 1% | 364k / 418k+ | 187k / 245k | 63k / 109k+ | -17k / 35k+ | 2/6 | 39% 37% 27%
+below 24h level only | 288k / 408k+ | 149k / 185k | 35k / 85k | -4k / 13k | 0/6 | 0% 7% 30%
+ask reached in 6+ of 24 hours | 394k / 412k+ | 173k / 249k+ | 46k / 81k | -3k / 32k+ | 2/6 | 19% 4% 42%
+ask reached in 10+ of 24 hours | 374k / 433k+ | 171k / 212k | 42k / 66k | 0k / 10k | 0/6 | 2% 1% 28%
+both sides reached 6+ hours | 414k / 448k+ | 162k / 222k | 59k / 92k | -3k / 21k | 0/6 | 3% 15% 27%
+traded in 8+ of 12 windows | 325k / 376k | 150k / 204k | 24k / 107k+ | -17k / 23k+ | 2/6 | 0% 3% 13%
+price 1,000 and up | 407k / 370k | 238k+ / 225k | 92k+ / 107k+ | -6k / 7k | 3/6 | 88% 75% 19%
+ROI 2% and up | 438k / 392k | 197k+ / 243k | 93k+ / 77k | 6k / 0k | 2/6 | 55% 72% 22%
+ROI under 5% | 359k / 353k | 190k / 210k | 72k / 76k | 19k+ / 4k | 1/6 | 26% 32% 51%
+skip starts 06-12 UTC | 372k / 366k | 190k / 207k | 70k / 111k+ | 11k+ / 21k | 2/6 | 2% 36% 57%
+skip starts 12-18 UTC | 389k / 325k | 180k / 215k | 59k / 93k | 9k+ / 6k | 1/6 | 7% 13% 39%
+skip starts 18-24 UTC | 381k / 356k | 187k / 229k | 69k / 123k+ | 14k+ / 14k | 2/6 | 30% 65% 57%
+skip starts 00-06 UTC | 331k / 317k | 148k / 199k | 55k / 87k | 4k / 24k+ | 1/6 | 0% 10% 52%
+rank by what can fill (quarter) | 443k+ / 398k+ | 197k+ / 247k | 77k / 100k | 6k+ / 4k | 2/6 | 73% 2% 17%
+rank by what can fill (tenth) | 434k / 405k+ | 209k+ / 230k | 71k / 91k | 16k+ / -10k | 2/6 | 66% 28% 31%
+rank by ROI | 334k / 305k | 160k / 144k | 33k / 77k | 18k+ / 25k+ | 2/6 | 0% 1% 64%
+order at most half the hour | 309k / 355k | 226k+ / 180k | 82k+ / 98k | 34k+ / 17k | 3/6 | 49% 58% 85%
+order at most a quarter of the hour | 189k / 285k | 115k / 201k | 56k / 109k+ | -14k / -7k | 1/6 | 1% 29% 16%
+order up to 2x the hour | 494k+ / 458k+ | 187k / 253k+ | 51k / 102k+ | -9k / 34k+ | 3/6 | 27% 15% 38%
+at most 1/8 of the coins per item | 406k / 387k | 191k / 236k | 89k+ / 109k+ | 18k+ / 27k+ | 4/6 | 27% 96% 86%
+4 items | 251k / 213k | 71k / 119k | -20k / 19k | -30k / -58k | 0/6 | 0% 0% 1%
+6 items | 368k / 325k | 141k / 156k | 39k / 70k | 4k / -19k | 0/6 | 0% 0% 14%
+10 items | 482k+ / 444k+ | 260k+ / 262k+ | 108k+ / 126k+ | 29k+ / 43k+ | 6/6 | 100% 100% 95%
+12 items | 509k+ / 445k+ | 282k+ / 297k+ | 130k+ / 142k+ | 47k+ / 50k+ | 6/6 | 100% 100% 99%
+bid 0.3% more | 434k / 391k | 235k+ / 193k | 56k / 99k | 8k+ / 43k+ | 3/6 | 85% 5% 67%
+bid 0.5% less | 395k / 342k | 172k / 209k | 60k / 97k | 11k+ / 6k | 1/6 | 0% 15% 50%
+ask 0.3% less | 457k+ / 437k+ | 224k+ / 242k | 88k+ / 121k+ | 29k+ / 28k+ | 5/6 | 95% 86% 92%
+ask 0.5% more | 308k / 322k | 144k / 145k | 44k / 34k | 1k / 5k | 0/6 | 0% 0% 21%
+buy window 4h | 455k+ / 390k | 207k+ / 223k | 85k+ / 88k | 31k+ / 38k+ | 4/6 | 42% 53% 98%
+buy window 6h | 443k+ / 404k+ | 194k / 226k | 74k / 103k+ | 29k+ / 13k | 2/6 | 20% 49% 88%
+buy window 16h | 435k / 401k+ | 196k+ / 233k | 75k / 87k | -5k / 32k+ | 2/6 | 37% 25% 18%
+give up after 3h | 432k / 391k | 182k / 226k | 71k / 86k | 14k+ / -2k | 1/6 | 12% 9% 40%
+break-even ask after 12h | 464k+ / 471k+ | 188k / 234k | 64k / 86k | -4k / 30k+ | 1/6 | 25% 17% 28%
+break-even ask after 36h | 416k / 347k | 189k / 166k | 75k / 99k | -11k / 20k | 0/6 | 4% 46% 4%
+no break-even ask | 391k / 311k | 171k / 153k | 43k / 92k | -27k / -22k | 0/6 | 0% 3% 0%
+wait 72h | 433k / 392k | 197k+ / 224k | 100k+ / 83k | 18k+ / 27k+ | 4/6 | 13% 74% 79%
+dump after 30h | 446k+ / 441k+ | 190k / 247k | 59k / 86k | -21k / 26k+ | 1/6 | 35% 3% 8%
+dump after 36h | 428k / 419k+ | 180k / 252k+ | 65k / 111k+ | -21k / 1k | 2/6 | 19% 28% 0%
+stop at -5% | 210k / 175k | 19k / 9k | -90k / -44k | -149k / -156k | 0/6 | 0% 0% 0%
+stop at -10% | 298k / 264k | 67k / 84k | -69k / 3k | -132k / -122k | 0/6 | 0% 0% 0%

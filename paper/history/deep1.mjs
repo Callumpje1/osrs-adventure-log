@@ -1,0 +1,11 @@
+import {load,run,perDay,boot} from "./test.mjs";
+const D=load("paper/history/data/candidates.json.gz"),nR=D.rounds.length,cut=205,dA=cut*7/24,dB=(nR-cut)*7/24,k=x=>(x/1000).toFixed(0)+"k";
+const base={};const row=(nm,r,b=base)=>{const c=["A","B","C","D"].map(f=>{const x=[run(D,r,f,0,cut),run(D,r,f,cut)],y=[run(D,b,f,0,cut),run(D,b,f,cut)];return k(perDay(x[0],dA))+(perDay(x[0],dA)>perDay(y[0],dA)?"+":"")+"/"+k(perDay(x[1],dB))+(perDay(x[1],dB)>perDay(y[1],dB)?"+":"")+" ("+Math.round(100*boot(x.flat(),y.flat(),nR))+"%)";});console.log(nm.padEnd(34),c.join(" | "));};
+console.log("## recheck");row("today",{});
+for(const q of ["d2","d3","d7","w7"])for(const t of [.02,.03,.05,.07,.1,.15,.2,.3])row(q+" < "+t,{keep:o=>o[q]<t});
+row("w7<.05 & d3<.1",{keep:o=>o.w7<.05&&o.d3<.1});row("w7<.1 & d3<.1",{keep:o=>o.w7<.1&&o.d3<.1});
+row("|w7|<.05",{keep:o=>Math.abs(o.w7)<.05});row("|w7|<.1",{keep:o=>Math.abs(o.w7)<.1});row("w7>-.05",{keep:o=>o.w7>-.05});
+console.log("## slots");
+row("8 items one offer each, buy 10h",{seq:1});for(const h of [2,3,4,6,8])row(" same, buy "+h+"h",{seq:1,buyH:h,giveUp:Math.min(h,6)},{seq:1});
+row("4 items, two offers each",{n:4},{seq:1});
+row("5 items one offer",{seq:1,n:5},{seq:1});row("6 items one offer",{seq:1,n:6},{seq:1});
