@@ -308,7 +308,7 @@ Numbers at the 06:09 UTC run (10M test): equity 13,255,966 (+3,255,966, +32.6%);
 - 53 bought in full and sold at target, 21 part-bought and sold at target, 6 sold at the 24h break-even ask, 4 liquidated after 48h, 4 never filled.
 - Fourth closed loser: Armadyl d'hide boots, liquidated 21 Dec 07:05 UTC at the mark of 114,530 (4 bought at 158,341, 1 sold at target, 3 dumped): -128,677 against +38,504 forecast. The four liquidations together (-434,524) took back 11% of what the 80 winners earned.
 - Celastrus sapling sold at the break-even ask and still made +53,072 (of 124,100), because 42 of 80 had sold at target first.
-- Open orders: -281,801 together. Leather -299,000 (13,000 bought at 223 between hour 4 and hour 8.3, 0 sold in 12 h, mark 204, never above 242 against an ask of 240; 2.90M, 22% of the balance, in one item). Looting bag note -82,740 (35 at 60,331, bought in 41 minutes, one hour old; half of that minus is the 2% tax in the valuation). The other six +100k. Bandos boots 0 of 3 after 2.8 h.
+- Open orders: -281,801 together. Leather -299,000 (13,000 bought at 223 between hour 4 and hour 8.3, 0 sold in 12 h, mark 204 against an ask of 240; 2.90M, 22% of the balance, in one item). Looting bag note -82,740 (35 at 60,331, bought in 41 minutes, one hour old; half of that minus is the 2% tax in the valuation). The other six +100k. Bandos boots 0 of 3 after 2.8 h.
 - Idle: 0 hours without a pick, 8 items at every one of 151 runs. Money, average of 151 hourly snapshots: unfilled buy offers 4.06M, stock 3.79M, sale coins waiting inside open flips 3.69M, free cash 0.33M. Last 26 runs: unfilled 5.32M, stock 3.06M, waiting 4.53M.
 - Offers open at once: 9.6 on average, up to 15, above 8 in 114 of 151 runs (F2, never answered).
 - Per coin: 2,365 gp per 1M reserved per hour over all closed trades (2,528 a day ago).
@@ -339,6 +339,6 @@ Changed: nothing. No pull request, no skill edit. Reason: no bug; 4 closed loser
 Tomorrow (23 Dec 06:45 UTC: final summary; the realistic week ends 11:26 UTC, four minutes before the Wednesday update)
 - Leather (break-even ask 228 from about 22 Dec 22:10 UTC), Looting bag note, Bandos boots (given up at 6 h if nothing fills). 100M: Divine bastion potion(4), Hueycoatl hide chaps.
 - Summary must carry: result with and without thin items (F16); F2 (8 offers against 8 items) never answered; the 25% fill share never checked against real trades (real-trades.md never appeared); 100M answer (more coins, no more profit).
-- Rules that held on paper: 8 items, 10 h buy window, 24 h break-even ask (6 uses: +144k together instead of probable liquidations), 48 h limit. Not supported: minimum price, ROI bands, fast-fill warning, position cap at 10M. Open candidates: H9 (22 of 24 bars), morning orders, a stricter fill rule for thin items.
+- Rules that held on paper: 8 items, 10 h buy window, 24 h break-even ask (6 uses, +144k together), 48 h limit. Not supported: minimum price, ROI bands, fast-fill warning, position cap at 10M. Open candidates: H9 (22 of 24 bars), morning orders, a stricter fill rule for thin items.
 - Proposals for after the week: backtest H9 on 24 days; remove the 100M run; rerun with at most 8 offers.
 - Ask Callum: keep the hourly test running or stop it. Delete the daily review task.
