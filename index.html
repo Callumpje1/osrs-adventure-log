@@ -4160,10 +4160,14 @@ async function budGo(){const box=()=>document.getElementById("budRes");LIVE_MSG.
    Rules: 2% tax on the sell price (none under 50 gp, capped at 5M). Prices come from the last hour in 5-minute windows:
    buy one tick above the 75th percentile of what sellers got, sell one tick below the 25th percentile of what buyers paid.
    Both sides must have traded in 5 of the 12 windows. The margin must have been positive in most of the last 24 hours,
-   the price must not be spiking, falling or far from its 24-hour level, and the latest trade must still clear break-even. */
+   the price must not be spiking, falling or far from its 24-hour level, it must not be 10% or more above a week ago,
+   and the latest trade must still clear break-even. */
 const FLIP={res:null,busy:false,msg:"",map:null};
-/* share of the full-fill profit that picks really earned in the 24-day test, by number of items (the lower of the two halves, rounded down) */
-const FLIP_REAL=[0,.3,.4,.5,.5,.55,.6,.6,.65];
+/* share of the full-fill profit that picks earned in the 90-day test, by number of items: one offer per item, a quarter of the trades,
+   the lower of the two parts, rounded down. One item did not make a profit there. */
+const FLIP_REAL=[0,0,.1,.2,.2,.3,.4,.4,.4];
+/* most coins in one item once the budget gives more than this per item: above it, extra coins lost money under cautious fills */
+const FLIP_MOST=2e6;
 const flipTax=s=>s<50?0:Math.min(5e6,Math.floor(s*.02));
 /* items the Grand Exchange does not tax (OSRS Wiki, Grand Exchange, read 15 December 2026) */
 const FLIP_FREE=new Set("old school bond|bronze arrow|bronze dart|iron arrow|iron dart|mind rune|steel arrow|steel dart|bass|bread|cake|cooked chicken|cooked meat|herring|lobster|mackerel|meat pie|pike|salmon|shrimps|tuna|ardougne teleport|camelot teleport|civitas illa fortis teleport|falador teleport|kourend castle teleport|lumbridge teleport|varrock teleport|teleport to house|games necklace(8)|ring of dueling(8)|chisel|gardening trowel|glassblowing pipe|hammer|needle|pestle and mortar|rake|saw|secateurs|seed dibber|shears|spade|watering can".split("|"));
@@ -4177,7 +4181,7 @@ async function flipFind(budget,n,f2p){
   if(!FLIP.map)FLIP.map=await flipJ("/mapping");
   const now=Math.floor(Date.now()/1000),T0=Math.floor(now/300)*300-300;
   const wins=(await Promise.all([...Array(12)].map((_,i)=>flipJ("/5m?timestamp="+(T0-i*300))))).map(r=>r.data||{});
-  const share=budget/n,c=[];
+  const big=budget/n>FLIP_MOST,share=Math.min(budget/n,FLIP_MOST),c=[];
   for(const m of FLIP.map){if(m.id===13190||(f2p&&m.members))continue;const free=flipFree(m.name);
     const lows=[],highs=[];let both=0,lv=0,hv=0;
     for(const w of wins){const d=w[m.id];if(!d)continue;
@@ -4215,7 +4219,14 @@ async function flipFind(budget,n,f2p){
      - stop-losses (sell out after a 2% or 4% drop) lowered profit in both halves; so did dropping the ask after only 6 hours;
      - nothing known at picking time (how often the ask was reached in 24 hours, margin size, price, rank) separated good picks from bad,
        so the gap cannot be filtered away. The headline is therefore the expected profit (FLIP_REAL), not the full-fill figure.
-     - share of the full-fill figure really earned, by number of items: 1: 20% to 60%, 2: 39% to 58%, 4: 49% to 66%, 8: 65% to 72%. */
+     - share of the full-fill figure really earned, by number of items: 1: 20% to 60%, 2: 39% to 58%, 4: 49% to 66%, 8: 65% to 72%.
+     90 days (308 start times, 21 Sep to 19 Dec 2026), more than 50 rule changes, first 60 days and last 30 apart, fills counted in four ways
+     from generous to harsh because old prices do not show the queue (branch flip-history-test, paper/history). gp per day on 10M:
+     - skipping items 10% or more above their price of a week ago: 250k against 214k (a quarter of the trades), 130k against 88k (a tenth),
+       better in both parts under every fill count, and at almost every limit from 2% to 30%. The 183 picks it removes had a forecast of 9.7M and earned 9k;
+     - a steadier margin than 19 of 24 hours, a minimum price or volume, stop-losses and skipping parts of the day: no gain or worse;
+     - more than about 2M in one item: extra coins earned nothing or lost under cautious fills (25M and up);
+     - one offer per item, as with 8 Grand Exchange slots, earned 215k instead of 250k; 3 free-to-play items about broke even or lost. */
   const mid=b=>((b.avgLowPrice||b.avgHighPrice)+(b.avgHighPrice||b.avgLowPrice))/2,avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
   const trend=async o=>{const all=((await flipJ("/timeseries?timestep=1h&id="+o.id)).data||[]).filter(b=>b.avgLowPrice||b.avgHighPrice),d=all.slice(-24);
     if(d.length<20)return false;
@@ -4224,6 +4235,9 @@ async function flipFind(budget,n,f2p){
     const m=d.map(mid);
     const cur=(o.buy+o.sell)/2/flipPct(m,.5)-1;if(cur>.04||cur<-.03)return false;
     if((o.hi0-o.hiMax)/o.hiMax<-.03)return false;
+    /* a price that jumped this week tends to fall back while you hold it */
+    const wk=all.filter(b=>{const h=(now-b.timestamp)/3600;return h>144&&h<169;});
+    if(wk.length&&(o.buy+o.sell)/2/flipPct(wk.map(mid),.5)-1>=.1)return false;
     o.pos=pos;o.bars=two.length;return true;};
   const ok=[],max=Math.min(c.length,24+6*n);
   for(let i=0;i<max&&ok.length<n+2;i+=4){const part=c.slice(i,Math.min(i+4,max));
@@ -4234,8 +4248,8 @@ async function flipFind(budget,n,f2p){
     return !(o.hi&&o.hiAge<1800&&o.hi<o.be);}).slice(0,n);
   let left=budget;
   picks.forEach(o=>{o.qty=Math.min(o.cap,Math.floor(share/o.buy));left-=o.qty*o.buy;});
-  picks.forEach(o=>{const x=Math.min(o.cap-o.qty,Math.floor(left/o.buy));if(x>0){o.qty+=x;left-=x*o.buy;}});
-  return {at:Date.now(),budget,n,picks,left};}
+  picks.forEach(o=>{const x=Math.min(o.cap-o.qty,Math.floor(left/o.buy),big?Math.floor(FLIP_MOST/o.buy)-o.qty:Infinity);if(x>0){o.qty+=x;left-=x*o.buy;}});
+  return {at:Date.now(),budget,n,f2p:!!f2p,big,picks,left};}
 /* ---- track record: every pick is remembered on this device and checked later against what prices really did ----
    A paper test, not your real trades: it assumes the whole suggested order was placed at the suggested prices on hourly prices,
    allows 10 hours to buy and 48 hours in total, sells what it has while still buying, drops the asking price to just above
@@ -4302,14 +4316,15 @@ function flipPaperHTML(){const S=FLIP.paper;let h=`<h3>Paper test</h3>`;
   const cap=x=>x.charAt(0).toUpperCase()+x.slice(1),short=t=>new Date(Date.parse(String(t).replace(/Z$/,":00Z"))).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
   if(H.length)h+=`<details class="later"><summary>Trades done: ${H.length}, ${sg(real)}</summary>${pred?`<p class="note">${sg(real)} made, against ${flipNum(pred)} if every order had filled at the target.</p>`:""}`+H.slice(-20).reverse().map(t=>row(t.n,cap(t.reason)+" · "+short(t.closed),t.pnl,t.bought?sg(t.pnl):"0")).join("")+(H.length>20?`<p class="note">The last 20 of ${H.length}.</p>`:"")+`</details>`;
   if(P.length)h+=`<details class="later"><summary>Open orders: ${P.length}, ${sg(op)} so far</summary>`+P.map(o=>row(o.n,`Bought ${flipNum(o.bought)} of ${flipNum(o.qty)} at ${flipNum(o.buy)} · sold ${flipNum(o.sold)} at ${flipNum(o.ask)}`,o.bought?openPnl(o):0,o.bought?sg(openPnl(o)):"0")).join("")+`<p class="note" style="margin-top:8px">${gpf(S.inUse||0)} of the coins is tied up in these orders. Unsold items are counted at the instant-sell price after tax.</p></details>`;
-  h+=`<details class="later"><summary>How this is counted</summary><p class="note">Not real coins and not your trades. Fills are counted cautiously: an order only fills when the 5-minute average price goes through it (not when it just touches it), and it gets at most a quarter of what traded in those 5 minutes, because other players are in the queue too. That quarter is an assumption; only your own trades show what really fills. Trades that close early are the ones that hit their target; losers take a day or two to show.</p></details>`;
+  h+=`<details class="later"><summary>How this is counted</summary><p class="note">Not real coins and not your trades. Fills are counted cautiously: an order only fills when the 5-minute average price goes through it (not when it just touches it), and it gets at most a quarter of what traded in those 5 minutes, because other players are in the queue too. That quarter is an assumption. The test also has more than 8 offers open at times, which the game does not allow; in the 90-day test that made about a seventh of the profit. Trades that close early are the ones that hit their target; losers take a day or two to show.</p></details>`;
   return h+`<p class="note">A cautious paper result, not real coins. Last run ${esc(when(S.lastRun))}.</p><div class="frow"><button class="btn" data-flip-paper="1">Refresh</button></div>`;}
 function flipResHTML(){
   if(FLIP.busy)return `<p class="note">Reading live Grand Exchange prices…</p>`;
   let h=FLIP.msg?`<p class="note" role="alert" style="color:var(--red)">${esc(FLIP.msg)}</p>`:"";
   const r=FLIP.res;if(!r)return h+`<p class="note">Type an amount, pick how many items and press the button.</p>`;
   if(!r.picks.length)return h+`<div class="reward"><b>No flip passes the checks right now for ${gpf(r.budget)}.</b> Margins are thin or prices are moving. Try again in a few minutes or with a different amount.</div>`;
-  const mins=o=>{const m=Math.round(o.qty/Math.max(1,o.vol)*60);return m<5?"a few minutes":m<90?"about "+m+" min":"about "+(m/60).toFixed(1)+" hours";};
+  /* you get about a quarter of what trades, so four times the bare figure */
+  const mins=o=>{const m=Math.round(o.qty/Math.max(1,o.vol)*240);return m<5?"a few minutes":m<90?"about "+m+" min":"about "+(m/60).toFixed(1)+" hours";};
   let cost=0,prof=0;
   h+=`<p class="note">Press "Track this trade" on the ones you are going to do. Only those are kept under My trades, with their sell prices.</p>`+table(["Item","Buy","Sell at","Profit if filled","Safer sell","Break-even","Fills in","Track"],r.picks.map(o=>{const c=o.qty*o.buy,p=o.qty*o.net;cost+=c;prof+=p;
     const fbp=o.fb?o.qty*(flipNet(o,o.fb)-o.buy):0;
@@ -4317,20 +4332,20 @@ function flipResHTML(){
       `<span>${flipNum(o.qty)} at <b>${flipNum(o.buy)}</b> (${gpf(c)})</span>`,`<b>${flipNum(o.sell)}</b>`,`<b>${flipNum(p)}</b>`,
       o.fb?`${flipNum(o.fb)} (${flipNum(fbp)} profit)`:"None that is safe",flipNum(o.be),mins(o)+" a side",
       `<button class="btn${flipTaken(o.id,r.at)?" on":""}" data-flip-take="${o.id}" aria-pressed="${flipTaken(o.id,r.at)}">${flipTaken(o.id,r.at)?"Tracking":"Track this trade"}</button>`];}));
-  const k=FLIP_REAL[Math.min(8,Math.max(1,r.picks.length))];
-  h+=`<div class="reward"><b>Expect about ${flipNum(prof*k)} profit on ${gpf(cost)}</b>${r.left>=1e5?`, with ${gpf(r.left)} left over`:""}. If every order fills at these prices it is ${flipNum(prof)}, but that rarely happens: in a 24-day test on real prices, ${r.picks.length>=6?"picks like these earned about two thirds of that figure and more than 9 in 10 rounds ended in profit":r.picks.length>=3?"a spread of this size earned about half of that figure":"so few items earned well under half of that figure on average, and single rounds swung widely"}. Some orders never fill and some items drop.${r.n<4?" 8 items did best, so spread your coins if you can.":""}${r.picks.length<r.n?` Only ${r.picks.length} of ${r.n} items passed the checks.`:""}</div>
-    <p class="note">Live prices from the OSRS Wiki, read at ${esc(new Date(r.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}. Check them in game first. Profit is after the 2% tax and is not guaranteed: prices move, often after a Wednesday game update, and the data shows past trades, not the offers waiting now. Buy one first to see that the prices still hold. How to run it, from testing: leave the buy offer up for 10 hours, list what you have bought straight away, and if a sell has not filled a day after you bought, lower it to just above the break-even price and give it one more day. Selling out early after a drop did worse. Press the button again for fresh prices.</p>`;
+  const k=r.f2p?0:FLIP_REAL[Math.min(8,Math.max(1,r.picks.length))];
+  h+=`<div class="reward"><b>${k?`Expect about ${flipNum(prof*k)} profit on ${gpf(cost)}`:`Do not count on a profit from ${r.f2p?"free-to-play flips":"one item"}`}</b>${r.left>=1e5?`, with ${gpf(r.left)} left over`:""}. If every order fills at these prices it is ${flipNum(prof)}, but that rarely happens: in a 90-day test on real prices, ${r.f2p?"3 free-to-play items about broke even or lost under cautious fills":r.picks.length>=6?"picks like these earned about 40% of that figure, or about 20% when offers filled slowly":r.picks.length>=2?"so few items earned 10% to 30% of that figure":"one item at a time made nothing on average"}. Some orders never fill and some items drop.${r.big?" More than 2M in one item did worse, so the rest of your coins stay out.":""}${!r.f2p&&r.n<6?" 8 items did best, so spread your coins if you can.":""}${r.picks.length<r.n?` Only ${r.picks.length} of ${r.n} items passed the checks.`:""}</div>
+    <p class="note">Live prices from the OSRS Wiki, read at ${esc(new Date(r.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}. Check them in game first. Profit is after the 2% tax and is not guaranteed: prices move, often after a Wednesday game update, and the data shows past trades, not the offers waiting now. Buy one first to see that the prices still hold. Members have 8 Grand Exchange offers and free players 3, and buying and selling the same item at once takes two. How to run it, from testing: leave the buy offer up for 10 hours and list what you have bought straight away if an offer is free. If none is, take the buy offer down after 6 hours and list what you have. If a sell has not filled a day after you bought, lower it to just above the break-even price and give it one more day. Selling out early after a drop did worse. Press the button again for fresh prices.</p>`;
   return h;}
 function flipSec(){if(noGE())return "";
   return sec("📈 Grand Exchange flip finder",null,`<p class="note">Type what you can spend and how many items you want to flip at once (8 did best in testing, 1 did worst). The Log reads live Grand Exchange prices and picks the items with the best profit that also traded steadily all day. Pressing the button contacts the OSRS Wiki.</p>
     <div class="frow"><label>Coins to flip (M) <input id="flipGp" class="lvin" type="text" inputmode="decimal" value="${esc(LIVE.flip.gp)}" placeholder="e.g. 10"></label>
     <label>Items <select id="flipN" class="lvin" style="width:auto">${[1,2,3,4,5,6,7,8].map(i=>`<option value="${i}" ${flipN()===i?"selected":""}>${i}</option>`).join("")}</select></label>
-    <label class="pref"><input type="checkbox" id="flipF2p" ${LIVE.flip.f2p?"checked":""}> Free-to-play items only</label>
+    <label class="pref"><input type="checkbox" id="flipF2p" ${LIVE.flip.f2p?"checked":""}> Free-to-play items only (3 at most)</label>
     <button class="btn on" data-flip-go="1">Find flips</button>${LIVE.flog.length?` <button class="btn" data-flip-audit="1">Check my trades</button>`:""}</div><div id="flipRes" aria-live="polite">${flipBox()}</div>`,true);}
 async function flipGo(auditOnly){const box=()=>document.getElementById("flipRes"),show=()=>{if(box())box().innerHTML=deEmo(flipBox());};if(FLIP.busy)return;FLIP.msg="";
   if(!auditOnly&&!flipGp()){FLIP.msg="Type how many million coins you want to flip, for example 10.";show();return;}
   FLIP.busy=true;show();
-  try{if(!auditOnly){FLIP.res=await flipFind(flipGp(),flipN(),!!LIVE.flip.f2p);
+  try{if(!auditOnly){const f=!!LIVE.flip.f2p;FLIP.res=await flipFind(flipGp(),f?Math.min(3,flipN()):flipN(),f);
 }
     await flipAudit(auditOnly?30:8);
   }catch(e){if(!auditOnly)FLIP.res=null;FLIP.msg="Couldn't reach the wiki's live prices. Check your connection and try again.";}
