@@ -366,3 +366,37 @@ Hypotheses and what to check next:
   Skill contents collected so far: costs (day 1); judge on worst drop and losing stints (days 2, 3); half size is the lever (days 0, 3, 4); no stop-loss add-ons (days 0, 3); no dip buying (days 4, 5); context signals follow the price (days 5, 6);
   process (day 6); tax as dated general information with the official links and the 2029 change (day 7); before-tax and paper-fill limits; a week proves plumbing only; not financial advice.
 - Still open (hand over in the skill as open questions): walk-forward choice of length on long Binance history; BIS exact loss percentage; fear and greed over a longer history; how the 2029/2030 rules treat exchange-held crypto and trading costs; the late scheduler.
+
+## 2026-12-23 (day 8, FINAL review, 06:52 UTC / 07:52 Dutch time)
+
+Workflow: scheduled run at 06:20 UTC for the 00:25 slot (6 hours late, as every day), success. No pull request open; nothing changed in the code today.
+
+Results (bid 44,168.6 at 06:20 UTC; start bid 42,036.2):
+- MAIN (50-day band) 996.00, in euros. Holding 1050.73. MAIN ends the week 54.73 BEHIND holding. Difference by day: +20, -7, +3, -51, -37, -22, +0, -55.
+  Bitcoin's candle of 22 Dec closed at 44,833, up 6.7% on the day; bid up 5.5% since yesterday's snapshot. Yesterday the two were level, today the rule "looks" 55 euro wrong. Same noise as all week.
+- First purchase of the test: the 20-day band bought (close 3.5% above its 20-day average, band is 2%) at ask 44,168.7 with 996.00, cost 3.98, value now 992.01. H7 (written 19 Dec) triggered; whether it ends as a losing stint is open.
+- 100-day band, EMA 10/30, 30-day momentum, vote: 996.00, in euros. 20/10 breakout: in BTC, 1050.73 (never traded; it is identical to holding this week).
+- Trades in the whole test: 7 (6 sells at 4.00, 1 buy at 3.98). MAIN: 1 trade, 0 completed stints. H9 (written 21 Dec) confirmed: the final report can only speak about plumbing, costs and method.
+- Why MAIN is in euros: close 44,833; 50-day average 53,332; buys on a close above 54,399 (21% above the close). Close is 15.9% under the 50-day average. H1 held all week.
+- Backtest to 22 Dec, 520 days: hold 447 (62% worst drop); 50-day band 897 (13 switches, 26%); 20-day 884 (22, 29%); 100-day 854 (9, 26%); EMA 901 (15, 30%); vote 904 (15, 26%); momentum 775 (49, 41%); breakout 680 (17, 35%).
+  365 days: hold 596; 20-day 1120; 50-day 995; 100-day 1019; EMA 1034; vote 1032; momentum 869; breakout 924. Unchanged picture from day 0.
+- Fear and greed 10. fngCheck: index under 25, next 30 days -0.12% (60% up, n 181) against -3.58% for all days; unchanged in substance.
+
+News (context, not a signal): bitcoin up more than 7% in Tuesday's New York session, briefly above 49,000 dollars, 47,700 at 00:21 GMT on 23 Dec. Reason named: Anthropic published preliminary cryptography research notes including a study of a Bitcoin proposal
+for quantum-resistant outputs, which eased the "quantum" fear of early December; about 340 million dollars of short positions liquidated in four hours. Caveats in the same article: institutional demand "remains weak" (ETFs: 216.7 million out on 21 Dec, about 1.92 billion out 1 to 21 Dec),
+the Fed raised rates in December, about 12 billion dollars of options expire on 25 Dec in thin holiday trading. https://finance.yahoo.com/markets/crypto/articles/bitcoin-rallies-above-49-000-013822101.html
+(Read through a page-summary tool. CNBC and Proactive carried the same story but could not be opened. Disclosure: this review is written by Claude, an Anthropic model; the item is noted as context like any other.)
+A news-driven one-day jump is exactly what no once-a-day price rule can catch, and nobody could have known it the day before.
+
+Final lessons (full text in crypto-skill-draft.md on this branch, which is the proposed skill `crypto-paper-trader`):
+1. A week proved the plumbing (9 snapshots, 7 trades booked correctly, new fields arriving after each merge) and nothing about the strategy: 0 completed trades.
+2. Held up: trend rules cut the worst drop (26% to 30% against 62%) and did not make money in this period; a band cuts needless trades; frequent rules lose to costs; most trend trades lose and the method waits for a rare long winner;
+   half size is the one reliable lever on the worst drop; process (rule written first, one check a day, count the variants, judge on 20 completed trades, which is years).
+3. Did not hold up: extra stop-losses, crossovers, the breakout rule, volatility sizing (here), buying dips, fear and greed / ETF flows / funding as signals, the vote rule as an improvement, books as proof, the ranking of rules in our own table.
+4. Costs: 0.15% to 0.25% on Bitvavo, 0.4% to 0.8% on Kraken Pro, several percent on instant-buy screens; spread is nothing on an order book at this size.
+5. Limits: one week, one bear market, paper fills 5 to 11 hours after the close, windows that all end in the same crash, before tax, many variants tried.
+
+Changed: nothing in the code. MAIN and FEE unchanged from day 0 to the end. Added crypto-skill-draft.md on this branch. The daily review task is switched off after this run; the daily workflow itself keeps running until Callum says otherwise (asked in the report).
+
+Open questions handed over in the skill: walk-forward choice of length on long history; fear and greed over more than one cycle; the 2029/2030 tax rules for exchange-held crypto; limit-order fills; the late scheduler.
+If the test keeps running: the 20-day band's first live stint (bought 23 Dec at 44,168.7) is the first thing to read.
