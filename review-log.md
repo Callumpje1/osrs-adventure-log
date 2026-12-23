@@ -363,3 +363,38 @@ Changed: pull request #40 (branch flip-history-rules, commit fcd72d6), NOT merge
 Not changed: how the paper test fills and how many offers it holds, so week 2 compares with week 1 on the jump rule alone (the 2M limit also applies when one freed slot gets more than 2M).
 Note: this replaces the "Tomorrow: final summary" plan above. The two-week summary is due on 30 December.
 Tomorrow: is #40 merged? If so, note the first commit with the new rules and compare trades by commit; check that no new pick is 10% or more above a week ago.
+
+## 2026-12-23 (day 8 review, 06:45 UTC / 07:45 Dutch time; model 2, 162.7 hours after the restart)
+
+Workflow: healthy. Runs 183 to 211 of "Paper flip test": every hourly result is there (26 results since the day 7 review, 55 minutes apart), no failure. Cancelled: 189, 198, 204 (GitHub's own cron, pushed out by the chain: no hour lost). No script bug found.
+Pull request #40 was merged by Callum on 23 Dec 06:40 UTC (07:40 Dutch time). Main is now 15ffb38; the rule commit is fcd72d6 (skip items 10% or more above a week ago, at most 2M per item, forecast share 40% at 8 items, 3 items for free-to-play). Every closed trade and the 8 orders open at 06:09 UTC are still under the old rules (4c711b6 or older). Run 213 (07:04 UTC) was the first on 15ffb38: both trade steps ran without error, but all 8 slots were full in both tests, so the new finder has not picked anything yet. The first new-rule order comes when a slot frees.
+Checked after the merge: the inline script of index.html and paper/flip-paper.mjs pass node --check. The paper trader needs no change: it reads the block from index.html, and the week check uses the same hourly series the finder already asked for.
+
+Numbers at the 06:09 UTC run (10M test): equity 13,336,458 (+3,336,458, +33.4%); cash 94,174; 8 open. Closed 104: 95 won, 4 lost, 5 never filled.
+- Since the day 7 review: 16 closed (15 won, 0 lost, 1 never filled: Revenant cave teleport), realised +775,626 against 948,581 predicted (82%). Equity only +80,492, because open orders went from -282k to -980k.
+- Whole test: predicted on filled trades 6,001,482, realised 4,313,393 (72%); against all 104 placed 6,248,237 (69%). Average filled trade +43,570, worst -219,354. Average time from order to sold 11.5 h.
+- 63 bought in full and sold at target, 24 part-bought and sold at target, 8 sold at the 24h break-even ask (+214,055 together), 4 liquidated after 48h (-434,524 together), 5 never filled.
+- Open orders: -980k together. Leather -886,080: 13,000 bought at 223, none sold in 36 h, mark 158 (29% under the buy price), 2.90M or 22% of the balance in one item. It liquidates at about 18:10 UTC today (19:10 Dutch time) and will be the largest loss of the test, about a fifth of everything earned. Emerald ring -126,789 (2,183 at 552, mark 504). The other six about +33k.
+- Idle: 0 hours without a pick, 8 items at every one of 177 runs. Money, last 26 runs: unfilled buy offers 4.00M, stock at cost 5.47M, sale coins waiting inside open flips 4.12M, free cash 0.50M.
+- Offers open at once: 9.6 on average, above 8 in 136 of 177 runs (22 of the last 26).
+- Per coin: 2,649 gp per 1M reserved per hour over all closed trades (2,365 a day ago; Leather is not in it yet).
+
+Still not a forecast. The 90-day test gave 130k to 250k a day on 10M; this week shows about 490k a day on paper. The difference is the fill assumption, more than 8 offers, and a short lucky period. The exact gp stays an estimate.
+
+Findings
+- Jump rule, first check outside the data it was found on: the history data ends 19 Dec, Leather was picked on 21 Dec 18:10 UTC at 223/240. A week earlier (13 to 15 Dec) Leather stood at 121 to 150 in paper/history/data, so the pick was 55% to 90% above a week ago and the new rule would have skipped it. Blighted manta ray (-219,354, 17 Dec) was +98% on the week. So the two largest losses of the live test, about 1.1M of the 1.45M lost on closed and open losers, are both jump picks. Two cases, not proof on their own, but they point the same way as the 90-day test. What cannot be counted here: how many live winners the rule would also have removed (the first Leather trade on 20 Dec, +752, was one). The 90-day answer was that removed picks earn about nothing together.
+- Leather also shows why 2M per item was added: 2.90M went into it because one freed slot took all free cash. Under the merged rules it would have been 2.0M at most.
+- Emerald ring is not a jump (552 against 581 to 591 a week before): an ordinary fall after the buy. Nothing known at picking time separates it.
+- Thin items (F16), 99 filled trades: under 50 an hour 30 trades, +1,815,701 (42% of all realised), 90% of forecast, 3 stuck; 50 to 500: 32 trades, +1,309,546, 71%, 6 stuck; 500 and up: 37 trades, +1,188,146, 56%, 17 part-fills. Without the thin band the test stands at +2,497,692. Same picture as before; closed as a rule by the 90-day test, open as a doubt about the number.
+- 100M test (127.7 h, 139 runs): equity 101,766,690 (+1,766,690), above its start for the first time; +1,819,273 in 24 hours. 15 closed since yesterday, all won, +1,317,502 of 2,283,097 forecast (58%). Open -753k, nearly all Phoenix necklace (5,633 at 2,066, mark 1,970, 11.6M in one item). Whole run: 56 closed, +2,516,974 of 8,451,187 (30%). From the first run on 15ffb38 no new order takes more than 2M, so at most 16M of the 100M can be at work and this run turns into a second 10M-sized test. It answers nothing new. Proposal for Callum, not done: remove the 100M step from the workflow.
+- Commits (10M, filled closed trades): 57975e9 (10, 37%), f7898e6 (15, 69%), d775b39 (5, 68%), 86264e0 (13, 68%), 9c540b7 (11, 61%), 36f4f60 (8, 73%), 4c711b6 (37, 86%; its Leather and Emerald ring are still open). All seven have the same picking rules. The first comparison between rule sets starts today: trades with commit 15ffb38 or later against these 99.
+
+Changed: nothing in the code. No pull request is open. Reason: the rule change from the 90-day test went live this morning and has no trades yet; 15 of 16 new closes won, so there is no new loser pattern; changing more now would make week 2 unreadable.
+Skill: the saved osrs-flip-finder skill still had the 15 Dec rules (no week check, no 2M limit, "about a third"). A full SKILL.md that matches 15ffb38 was sent to Callum as a file again.
+
+Tomorrow
+- Trades under 15ffb38: how many, fill rate, and that none takes more than 2M. Compare gp per 1M per hour with the 99 old-rule trades only when there are at least about 8 closed; until then just count.
+- Hours with no pick: the week check removes candidates, so `noPick` may appear for the first time. Note free cash too: the 2M limit can leave coins out when one slot frees.
+- Leather liquidation (about 23 Dec 18:10 UTC): `liq` and the realised loss. Emerald ring (break-even ask from about 23 Dec 14:00 UTC).
+- Wednesday update 23 Dec 11:30 UTC: which orders were open across it and how they ended (H5).
+- 30 Dec: two-week summary.
