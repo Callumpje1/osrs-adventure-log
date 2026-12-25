@@ -8,7 +8,7 @@
    "btc": 0.023789019939956517,
    "eur": 0,
    "trades": [],
-   "lastCandle": "2026-12-23"
+   "lastCandle": "2026-12-24"
   },
   "sma20_band2": {
    "pos": 1,
@@ -30,7 +30,7 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-23"
+   "lastCandle": "2026-12-24"
   },
   "sma50_band2": {
    "pos": 0,
@@ -45,7 +45,7 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-23"
+   "lastCandle": "2026-12-24"
   },
   "sma100_band2": {
    "pos": 0,
@@ -60,7 +60,7 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-23"
+   "lastCandle": "2026-12-24"
   },
   "ema10_30": {
    "pos": 0,
@@ -75,7 +75,7 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-23"
+   "lastCandle": "2026-12-24"
   },
   "momentum30": {
    "pos": 0,
@@ -90,14 +90,14 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-23"
+   "lastCandle": "2026-12-24"
   },
   "breakout20_10": {
    "pos": 1,
    "btc": 0.023789019939956517,
    "eur": 0,
    "trades": [],
-   "lastCandle": "2026-12-23"
+   "lastCandle": "2026-12-24"
   },
   "vote20_50_100": {
    "pos": 0,
@@ -112,7 +112,7 @@
      "eur": 996
     }
    ],
-   "lastCandle": "2026-12-23",
+   "lastCandle": "2026-12-24",
    "since": "2026-12-18T05:41Z"
   }
  },
@@ -347,16 +347,44 @@
     "breakout20_10": 1064.3,
     "vote20_50_100": 996
    }
+  },
+  {
+   "at": "2026-12-25T06:37Z",
+   "candle": "2026-12-24",
+   "close": 45970.7,
+   "bid": 46479.6,
+   "ask": 46480.6,
+   "spreadPct": 0.0022,
+   "vol30Pct": 88,
+   "fearGreed": 15,
+   "levels": {
+    "sma50": 52321,
+    "buyAbove": 53367,
+    "sellBelow": 51274,
+    "closeVsSma50Pct": -12.1,
+    "closeVsSma20Pct": 6.2
+   },
+   "main": "sma50_band2",
+   "values": {
+    "hold": 1105.7,
+    "sma20_band2": 1043.92,
+    "sma50_band2": 996,
+    "sma100_band2": 996,
+    "ema10_30": 996,
+    "momentum30": 996,
+    "breakout20_10": 1105.7,
+    "vote20_50_100": 996
+   }
   }
  ],
  "backtest": {
-  "asOf": "2026-12-23",
+  "asOf": "2026-12-24",
   "candles": 720,
   "note": "1000 euro starting in BTC; windows end today",
   "rows": {
    "hold": {
     "last520d": {
-     "end": 431,
+     "end": 456,
      "trades": 0,
      "maxDrawdownPct": 62,
      "stints": 0,
@@ -365,7 +393,7 @@
      "daysInBtcPct": 100
     },
     "last365d": {
-     "end": 594,
+     "end": 618,
      "trades": 0,
      "maxDrawdownPct": 52,
      "stints": 0,
@@ -374,7 +402,7 @@
      "daysInBtcPct": 100
     },
     "last180d": {
-     "end": 835,
+     "end": 873,
      "trades": 0,
      "maxDrawdownPct": 48,
      "stints": 0,
@@ -383,7 +411,7 @@
      "daysInBtcPct": 100
     },
     "last90d": {
-     "end": 594,
+     "end": 623,
      "trades": 0,
      "maxDrawdownPct": 48,
      "stints": 0,
@@ -394,7 +422,7 @@
    },
    "sma20_band2": {
     "last520d": {
-     "end": 853,
+     "end": 903,
      "trades": 22,
      "maxDrawdownPct": 29,
      "stints": 11,
@@ -403,7 +431,7 @@
      "daysInBtcPct": 39
     },
     "last365d": {
-     "end": 1118,
+     "end": 1166,
      "trades": 14,
      "maxDrawdownPct": 13,
      "stints": 7,
@@ -412,33 +440,33 @@
      "daysInBtcPct": 42
     },
     "last180d": {
-     "end": 1074,
+     "end": 1121,
      "trades": 8,
      "maxDrawdownPct": 8,
      "stints": 4,
      "losingStints": 2,
      "worstStintPct": -2.8,
-     "daysInBtcPct": 42
+     "daysInBtcPct": 43
     },
     "last90d": {
-     "end": 957,
+     "end": 1004,
      "trades": 2,
      "maxDrawdownPct": 8,
      "stints": 1,
      "losingStints": 1,
-     "worstStintPct": -2.2,
+     "worstStintPct": -1.7,
      "daysInBtcPct": 24
     }
    },
    "sma50_band2": {
     "last520d": {
-     "end": 882,
+     "end": 893,
      "trades": 13,
      "maxDrawdownPct": 26,
      "stints": 7,
      "losingStints": 5,
      "worstStintPct": -8.4,
-     "daysInBtcPct": 43
+     "daysInBtcPct": 42
     },
     "last365d": {
      "end": 995,
@@ -459,23 +487,23 @@
      "daysInBtcPct": 55
     },
     "last90d": {
-     "end": 934,
+     "end": 939,
      "trades": 1,
      "maxDrawdownPct": 10,
      "stints": 1,
      "losingStints": 1,
-     "worstStintPct": -6.6,
-     "daysInBtcPct": 38
+     "worstStintPct": -6.1,
+     "daysInBtcPct": 37
     }
    },
    "sma100_band2": {
     "last520d": {
-     "end": 839,
+     "end": 851,
      "trades": 9,
      "maxDrawdownPct": 26,
      "stints": 5,
      "losingStints": 4,
-     "worstStintPct": -9.6,
+     "worstStintPct": -8.3,
      "daysInBtcPct": 36
     },
     "last365d": {
@@ -497,18 +525,18 @@
      "daysInBtcPct": 46
     },
     "last90d": {
-     "end": 886,
+     "end": 890,
      "trades": 1,
      "maxDrawdownPct": 14,
      "stints": 1,
      "losingStints": 1,
-     "worstStintPct": -11.4,
-     "daysInBtcPct": 52
+     "worstStintPct": -11,
+     "daysInBtcPct": 51
     }
    },
    "ema10_30": {
     "last520d": {
-     "end": 885,
+     "end": 897,
      "trades": 15,
      "maxDrawdownPct": 30,
      "stints": 8,
@@ -535,18 +563,18 @@
      "daysInBtcPct": 46
     },
     "last90d": {
-     "end": 958,
+     "end": 962,
      "trades": 1,
      "maxDrawdownPct": 8,
      "stints": 1,
      "losingStints": 1,
-     "worstStintPct": -4.2,
-     "daysInBtcPct": 34
+     "worstStintPct": -3.8,
+     "daysInBtcPct": 33
     }
    },
    "momentum30": {
     "last520d": {
-     "end": 761,
+     "end": 771,
      "trades": 49,
      "maxDrawdownPct": 41,
      "stints": 25,
@@ -573,27 +601,27 @@
      "daysInBtcPct": 51
     },
     "last90d": {
-     "end": 1004,
+     "end": 1009,
      "trades": 1,
      "maxDrawdownPct": 6,
      "stints": 1,
      "losingStints": 0,
      "worstStintPct": 0,
-     "daysInBtcPct": 30
+     "daysInBtcPct": 29
     }
    },
    "breakout20_10": {
     "last520d": {
-     "end": 668,
+     "end": 677,
      "trades": 17,
      "maxDrawdownPct": 35,
      "stints": 9,
      "losingStints": 7,
      "worstStintPct": -13.2,
-     "daysInBtcPct": 39
+     "daysInBtcPct": 38
     },
     "last365d": {
-     "end": 939,
+     "end": 935,
      "trades": 11,
      "maxDrawdownPct": 18,
      "stints": 6,
@@ -602,7 +630,7 @@
      "daysInBtcPct": 44
     },
     "last180d": {
-     "end": 1030,
+     "end": 1032,
      "trades": 5,
      "maxDrawdownPct": 15,
      "stints": 3,
@@ -611,23 +639,23 @@
      "daysInBtcPct": 55
     },
     "last90d": {
-     "end": 934,
+     "end": 939,
      "trades": 1,
      "maxDrawdownPct": 10,
      "stints": 1,
      "losingStints": 1,
-     "worstStintPct": -6.6,
-     "daysInBtcPct": 38
+     "worstStintPct": -6.1,
+     "daysInBtcPct": 37
     }
    },
    "vote20_50_100": {
     "last520d": {
-     "end": 888,
+     "end": 900,
      "trades": 15,
      "maxDrawdownPct": 26,
      "stints": 8,
      "losingStints": 6,
-     "worstStintPct": -5.5,
+     "worstStintPct": -5.3,
      "daysInBtcPct": 40
     },
     "last365d": {
@@ -649,13 +677,13 @@
      "daysInBtcPct": 46
     },
     "last90d": {
-     "end": 934,
+     "end": 939,
      "trades": 1,
      "maxDrawdownPct": 10,
      "stints": 1,
      "losingStints": 1,
-     "worstStintPct": -6.6,
-     "daysInBtcPct": 38
+     "worstStintPct": -6.1,
+     "daysInBtcPct": 37
     }
    }
   },
@@ -670,38 +698,38 @@
    "rows": {
     "hold": {
      "last520d": [
-      431,
-      431,
-      431,
-      431
+      456,
+      456,
+      456,
+      456
      ],
      "last365d": [
-      594,
-      594,
-      594,
-      594
+      618,
+      618,
+      618,
+      618
      ]
     },
     "sma20_band2": {
      "last520d": [
-      882,
-      853,
-      781,
-      668
+      933,
+      903,
+      826,
+      707
      ],
      "last365d": [
-      1141,
-      1118,
-      1056,
-      957
+      1191,
+      1166,
+      1103,
+      999
      ]
     },
     "sma50_band2": {
      "last520d": [
-      899,
-      882,
-      837,
-      763
+      911,
+      893,
+      848,
+      773
      ],
      "last365d": [
       1011,
@@ -712,10 +740,10 @@
     },
     "sma100_band2": {
      "last520d": [
+      862,
       851,
-      839,
-      810,
-      760
+      820,
+      770
      ],
      "last365d": [
       1027,
@@ -726,10 +754,10 @@
     },
     "ema10_30": {
      "last520d": [
-      905,
-      885,
-      833,
-      749
+      917,
+      897,
+      844,
+      759
      ],
      "last365d": [
       1051,
@@ -740,10 +768,10 @@
     },
     "momentum30": {
      "last520d": [
-      820,
-      761,
-      625,
-      442
+      831,
+      771,
+      633,
+      448
      ],
      "last365d": [
       933,
@@ -754,24 +782,24 @@
     },
     "breakout20_10": {
      "last520d": [
-      685,
-      668,
-      624,
-      553
+      694,
+      677,
+      632,
+      560
      ],
      "last365d": [
-      954,
-      939,
-      898,
-      831
+      951,
+      935,
+      894,
+      827
      ]
     },
     "vote20_50_100": {
      "last520d": [
-      908,
-      888,
-      836,
-      752
+      920,
+      900,
+      847,
+      762
      ],
      "last365d": [
       1049,
@@ -784,20 +812,20 @@
   },
   "sizeCheck": {
    "volTargetPct": 40,
-   "vol30NowPct": 86,
+   "vol30NowPct": 88,
    "shareNowPct": 50,
    "note": "backtest only: the same rules at full size, half size, and sized by 30-day volatility",
    "rows": {
     "hold": {
      "full": {
       "last520d": {
-       "end": 431,
+       "end": 456,
        "trades": 0,
        "maxDrawdownPct": 62,
        "avgSharePct": 100
       },
       "last365d": {
-       "end": 594,
+       "end": 618,
        "trades": 0,
        "maxDrawdownPct": 52,
        "avgSharePct": 100
@@ -805,13 +833,13 @@
      },
      "half": {
       "last520d": {
-       "end": 715,
+       "end": 728,
        "trades": 0,
        "maxDrawdownPct": 32,
        "avgSharePct": 50
       },
       "last365d": {
-       "end": 797,
+       "end": 809,
        "trades": 0,
        "maxDrawdownPct": 28,
        "avgSharePct": 50
@@ -819,26 +847,26 @@
      },
      "volTarget": {
       "last520d": {
-       "end": 434,
+       "end": 450,
        "trades": 12,
        "maxDrawdownPct": 60,
        "avgSharePct": 93
       },
       "last365d": {
-       "end": 602,
+       "end": 613,
        "trades": 10,
        "maxDrawdownPct": 49,
-       "avgSharePct": 91
+       "avgSharePct": 90
       }
      }
     },
     "sma50_band2": {
      "full": {
       "last520d": {
-       "end": 882,
+       "end": 893,
        "trades": 13,
        "maxDrawdownPct": 26,
-       "avgSharePct": 43
+       "avgSharePct": 42
       },
       "last365d": {
        "end": 995,
@@ -849,7 +877,7 @@
      },
      "half": {
       "last520d": {
-       "end": 944,
+       "end": 950,
        "trades": 13,
        "maxDrawdownPct": 14,
        "avgSharePct": 21
@@ -863,10 +891,10 @@
      },
      "volTarget": {
       "last520d": {
-       "end": 884,
+       "end": 896,
        "trades": 15,
        "maxDrawdownPct": 25,
-       "avgSharePct": 42
+       "avgSharePct": 41
       },
       "last365d": {
        "end": 997,
@@ -879,7 +907,7 @@
     "sma100_band2": {
      "full": {
       "last520d": {
-       "end": 839,
+       "end": 851,
        "trades": 9,
        "maxDrawdownPct": 26,
        "avgSharePct": 36
@@ -893,7 +921,7 @@
      },
      "half": {
       "last520d": {
-       "end": 920,
+       "end": 926,
        "trades": 9,
        "maxDrawdownPct": 14,
        "avgSharePct": 18
@@ -907,7 +935,7 @@
      },
      "volTarget": {
       "last520d": {
-       "end": 823,
+       "end": 834,
        "trades": 11,
        "maxDrawdownPct": 26,
        "avgSharePct": 36
@@ -923,7 +951,7 @@
     "vote20_50_100": {
      "full": {
       "last520d": {
-       "end": 888,
+       "end": 900,
        "trades": 15,
        "maxDrawdownPct": 26,
        "avgSharePct": 40
@@ -937,7 +965,7 @@
      },
      "half": {
       "last520d": {
-       "end": 947,
+       "end": 953,
        "trades": 15,
        "maxDrawdownPct": 14,
        "avgSharePct": 20
@@ -951,7 +979,7 @@
      },
      "volTarget": {
       "last520d": {
-       "end": 882,
+       "end": 894,
        "trades": 17,
        "maxDrawdownPct": 25,
        "avgSharePct": 39
@@ -971,12 +999,12 @@
    "allDays": {
     "next1d": {
      "n": 519,
-     "avg": -0.13,
+     "avg": -0.12,
      "upPct": 50
     },
     "next7d": {
      "n": 513,
-     "avg": -0.96,
+     "avg": -0.94,
      "upPct": 43
     }
    },
@@ -1058,26 +1086,26 @@
    }
   },
   "fngCheck": {
-   "asOf": "2026-12-23",
-   "now": 13,
+   "asOf": "2026-12-24",
+   "now": 15,
    "note": "what bitcoin did after fear and greed readings in the candle history, before costs; backtest only",
    "allDays": {
     "next7d": {
      "n": 513,
-     "avg": -0.96,
+     "avg": -0.94,
      "upPct": 43
     },
     "next30d": {
      "n": 490,
-     "avg": -3.62,
+     "avg": -3.64,
      "upPct": 42
     }
    },
    "fear10orLess": {
     "next7d": {
-     "n": 48,
-     "avg": -0.47,
-     "upPct": 42
+     "n": 49,
+     "avg": -0.25,
+     "upPct": 43
     },
     "next30d": {
      "n": 34,
@@ -1087,13 +1115,13 @@
    },
    "fearUnder25": {
     "next7d": {
-     "n": 205,
-     "avg": -1.19,
-     "upPct": 48
+     "n": 206,
+     "avg": -1.14,
+     "upPct": 49
     },
     "next30d": {
-     "n": 182,
-     "avg": -0.23,
+     "n": 183,
+     "avg": -0.32,
      "upPct": 59
     }
    },
@@ -1115,7 +1143,7 @@
  },
  "main": "sma50_band2",
  "fee": 0.004,
- "lastRun": "2026-12-24T06:30Z",
+ "lastRun": "2026-12-25T06:37Z",
  "signals": {
   "hold": "in BTC",
   "sma20_band2": "in BTC",
