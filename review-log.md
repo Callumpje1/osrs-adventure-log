@@ -471,3 +471,40 @@ Tomorrow
 - Complete-group count again (orders older than the oldest open one), not the "closed so far" figure.
 - H12 (repeat pick inside 24 hours): count cases in both tests.
 - 30 Dec: two-week summary; candidates for its pull request: store the week figure with each pick; say in the log's text that part-filled buys are the usual reason for earning less than the forecast.
+
+## 2026-12-26 (day 11 review, 06:45 UTC / 07:45 Dutch time; model 2, 234.7 hours after the restart)
+
+Workflow: healthy. Runs 272 to 301 of "Paper flip test": 26 hourly results since the day 10 review, 55 minutes apart, no failure. Cancelled: 275, 284, 291, 297 (all four from GitHub's own cron while the chain's run was busy; no hour lost). All runs use main 15ffb38. No script bug found; index.html and paper/flip-paper.mjs unchanged since pull request #40.
+
+Numbers at the 06:08 UTC run (10M test): equity 15,572,539 (+5,572,539, +55.7%); cash 1,804,602; 8 open. Closed 158: 145 won, 5 lost, 8 never filled.
+- Since the day 10 review: 14 closed, 14 won, 0 lost, 0 never filled. Realised +617,963 against 902,287 predicted (68%). Equity +334,572 in 24 hours: less than the closed trades, because the 8 open flips hold much more stock than a day ago (10.6M at cost against 3.9M) and unsold stock is valued at the instant-sell price after tax (about -300k together now; that is the usual state of a flip waiting for its ask, not a loss yet).
+- Of the 14: 5 bought in full and sold at target (+337,256), 6 part-bought and sold at target (+128,154; Guthixian temple teleport 33 of 420, Tai bwo wannai teleport 3 of 250, Blue Moon spear 1 of 5, Amulet of glory(4) 60 of 174, Salve graveyard teleport 59 of 150, Unicorn horn dust 808 of 1,053), 3 on the 24h break-even ask (+152,553: Grimy guam leaf +50,362 of 58,545, Gold ring +87,192 of 108,000, Menaphite remedy(4) +14,999 of 65,247; the first two sold most of their stock at target before the ask dropped).
+- Whole test: predicted on filled trades 9,130,638, realised 5,730,648 (63%); against all 158 placed 9,680,672 (59%). Average filled trade +38,204, worst -806,000 (Leather). Average time from order to close 11.5 h.
+- 92 bought in full and sold at target (+5,567,448), 40 part-bought and sold at target (+1,026,558), 13 on the break-even ask (+377,166), 5 liquidated after 48h (-1,240,524), 8 never filled.
+- Idle: 0 hours without a pick (`noPick` empty), 8 items at every one of 255 runs. Money, average of the last 26 runs (same script as yesterday): buy offers not yet filled 4.98M, stock at cost 4.11M, sale coins waiting inside open flips 4.59M, free cash 1.93M (1.37M a day ago).
+- Offers open at once: 9.6 on average in the last 26 runs, above 8 in 21 of them. Still more than the game allows.
+- Per coin, all closed trades: 2,082 gp per 1M reserved per hour (2,081 a day ago).
+- The test has reached its own ceiling: 8 items times the 2M limit is 16M and equity is 15.6M. From here extra profit sits as free cash, so gp per day cannot keep growing with the balance. That is what the 90-day test said about more coins; it is not a fault.
+
+Still not a forecast. The exact gp stays an estimate: fills are assumed, the test holds more than 8 offers, and the period is short.
+
+Findings
+- New rules (commit 15ffb38), complete group (44 orders placed before the oldest open one, 25 Dec 16:18 UTC; all closed): 42 won, 0 lost, 2 never filled, 14 part-bought, 4 break-even asks, 0 liquidated; +1,849,016 of 2,638,919 forecast (70% of everything placed; 71% a day ago with 25 orders); 2,581 gp per 1M per hour; 10.0 h per trade. All 46 closed: 71%, 2,665 per 1M per hour. Old rules, same basis: 54%, 1,868. The number has held for a second day with nearly twice the orders.
+- First new-rule orders past 24 h and 48 h: 6 went to the break-even ask in both tests together and all 6 sold there with a small plus (worst: Leaf-bladed battleaxe +798 of 89,870, Magic shortbow scroll +1,504 of 46,592, both 100M test). None reached the 48h liquidation. Under the old rules 5 of 112 orders were liquidated, so about 2 were to be expected in 44; 0 is good and still not proof.
+- Both tests together, different new-rule trades only: 60 closed (47 different items), 57 won, 0 lost, 3 never filled, 0 liquidated; +2,577,331 of 3,644,298 (71%).
+- Where the forecast is lost under the new rules, 10M (789,903 on 46 orders): part-bought 448,499, never filled 178,335, break-even ask 163,069, liquidation 0. Part-buying is 57% of the gap and 6 of today's 14. The six are thin and busy items alike and their first buy came within an hour: the price touched the bid and moved on. Nothing in the pick data separates them beforehand, and longer buy windows were tested twice without gain. No rule.
+- H12 (a repeat pick inside 24 hours fills worse) REJECTED. Live, both tests, second goes inside 24 hours: 9 cases, 4 filled worse (Verac's plateskirt, Dragon javelin, Revenant cave teleport, Elder chaos top), 5 filled in full (Kraken tentacle twice, Magic shortbow scroll, Looting bag note, Mokhaiotl waystone); 44% against 35% of all new-rule orders that do not fill in full. Price history (script h12.mjs in the scratch space, on paper/history/data, jump rule and 2M limit on): repeat picks earned no smaller a share of forecast than first picks (B 62% against 46%, C 39% against 27%, both parts), and a 24-hour pause per item was worse in all 8 cells (B 247k / 223k against 250k / 235k a day; D 54k / 34k against 66k / 62k); a 12-hour pause was mixed (better in 3 of 8). Yesterday's 3 of 5 was chance.
+- New hypothesis H13 (pieces of one set at once): three of the 8 open flips are Elder chaos top, hood and robe, 5.3M at cost, a third of the balance. They move together, so one bad hour hits all three. One case, no trade closed badly (Elder chaos robe +82,456 yesterday, Elder chaos top twice with a plus). Not a rule. Watch how these three close.
+- Time of day, new rules, 10M (UTC, when placed): 0 to 6: 10 orders, 83% of forecast; 6 to 12: 12, 70%; 12 to 18: 11, 83%; 18 to 24: 13, 58%. 100M test: 71%, 70%, 74%, 75%. No pattern.
+- Thin items, new rules, 10M: under 50 an hour 16 trades, 84% of forecast; 50 to 500: 10, 53%; 500 and up: 18, 80%. The middle group holds today's small teleport fills (Guthixian 33 of 420, Tai bwo 3 of 250). 100M test: 71%, 89%, 74%. No pattern.
+- Break-even asks today: all three orders were as large as the whole hour's volume (H2). Yesterday's count found nothing in H2 (70% against 78%); three cases do not change that.
+- Losers: none new. Still 5 of 150 filled, 1,240,524 lost, 1,025,354 of it on the two jump picks.
+- 100M test (199.7 h, 217 runs): equity 103,915,835 (+3,915,835; +516,470 in 24 hours). 17 closed since yesterday, 17 won, +760,097 of 1,133,023 (67%). Its 8 open flips are the same 8 items as the 10M test and free cash is 89.9M: it now only repeats the 10M test. Proposal for Callum stands, not done: remove the 100M step from the workflow.
+- Commits (10M, filled closed trades, share of their forecast): 57975e9 (10, 37%), f7898e6 (15, 69%), d775b39 (5, 68%), 86264e0 (13, 68%), 9c540b7 (11, 61%), 36f4f60 (8, 73%), 4c711b6 (44, 48%), 15ffb38 (44, 76%; 70% of everything placed in the complete group).
+
+Changed: nothing. No pull request is open. No skill edit: the picking rules did not change. Reason: no bug, no loser, the one idea with some cases (H12) failed on the price history, and the new one (H13) is a single case.
+
+Tomorrow
+- How the stock-heavy book closes: Elder chaos top, hood and robe (H13), Grimy tarromin (3,523 bought at 338, mark 319), Unicorn horn dust (1,035 at 1,932, mark 1,908), Magic shortbow scroll (third go, 7 of 44 sold, break-even ask from 26 Dec about 16:45 UTC).
+- Complete-group count again; first possible 48h liquidation in the 10M test is 27 Dec 16:18 UTC.
+- 30 Dec: two-week summary; candidates for its pull request: store the week figure with each pick; say in the log's text that part-filled buys are the usual reason for earning less than the forecast.
