@@ -508,3 +508,41 @@ Tomorrow
 - How the stock-heavy book closes: Elder chaos top, hood and robe (H13), Grimy tarromin (3,523 bought at 338, mark 319), Unicorn horn dust (1,035 at 1,932, mark 1,908), Magic shortbow scroll (third go, 7 of 44 sold, break-even ask from 26 Dec about 16:45 UTC).
 - Complete-group count again; first possible 48h liquidation in the 10M test is 27 Dec 16:18 UTC.
 - 30 Dec: two-week summary; candidates for its pull request: store the week figure with each pick; say in the log's text that part-filled buys are the usual reason for earning less than the forecast.
+
+## 2026-12-27 (day 12 review, 06:45 UTC / 07:45 Dutch time; model 2, 258.7 hours after the restart)
+
+Workflow: healthy. Runs 302 to 331 of "Paper flip test": 26 hourly results since the day 11 review, 55 minutes apart, no failure. Cancelled: 305, 313, 319, 324 (all four from GitHub's own cron while the chain's run was busy; no hour lost). All runs use main 15ffb38. No script bug found; index.html and paper/flip-paper.mjs unchanged since pull request #40.
+
+Numbers at the 06:08 UTC run (10M test): equity 16,205,760 (+6,205,760, +62.1%); cash 1,233,743; 8 open. Closed 166: 153 won, 5 lost, 8 never filled.
+- Since the day 11 review: 8 closed, 8 won, 0 lost, 0 never filled. Realised +476,622 against 656,787 predicted (73%). Equity +633,221 in 24 hours: more than the closed trades, because the open flips went from about -300k to about 0 (Elder chaos top and hood sold at target).
+- Of the 8: 5 bought in full and sold at target (+441,997: Elder chaos hood +123,744, Elder chaos top +97,461, Revenant cave teleport +87,360 and +87,052, Ancient staff +46,380), 1 part-bought (Dragon knife(p++) 16 of 614, +1,680 of 64,470 forecast), 2 on the 24h break-even ask (+32,945: Magic shortbow scroll +10,767 of 56,980; Leaf-bladed battleaxe 17 of 26 bought, +22,178 of 93,340).
+- Only 8 closes (14, 22 and 18 on the days before): the book is full of bought stock waiting for its ask, and these 8 took 14.0 h each against 11.6 h for the whole test.
+- Whole test: predicted on filled trades 9,787,425, realised 6,207,270 (63%); against all 166 placed 10,337,459 (60%). Average filled trade +39,287, worst -806,000 (Leather). Average time from order to close 11.6 h.
+- 97 bought in full and sold at target (+6,009,445), 41 part-bought and sold at target (+1,028,238), 15 on the break-even ask (+410,111), 5 liquidated after 48h (-1,240,524), 8 never filled.
+- Idle: 0 hours without a pick (`noPick` empty), 8 items at every one of 281 runs. Money, average of the last 26 runs (same script as the last two days): buy offers not yet filled 3.36M, stock at cost 7.57M (4.11M a day ago), sale coins waiting inside open flips 3.31M, free cash 1.60M.
+- Offers open at once: 8.8 on average in the last 26 runs, above 8 in 15 of them. Closer to what the game allows than before (9.6), because more flips are past their buy window.
+- Per coin, all closed trades: 2,101 gp per 1M reserved per hour (2,082 a day ago).
+- On paper about 576k a day over 10.8 days. The 90-day test gave 130k to 250k a day.
+
+Still not a forecast. The exact gp stays an estimate: fills are assumed, the test holds more than 8 offers part of the time, and the period is short.
+
+Findings
+- New rules (commit 15ffb38), complete group (45 orders placed up to the oldest open one, 25 Dec 16:18 UTC; all closed): 43 won, 0 lost, 2 never filled, 14 part-bought, 5 break-even asks, 0 liquidated; +1,859,783 of 2,695,899 forecast (69%; 70% a day ago); 2,424 gp per 1M per hour; 10.3 h per trade. This group hardly grew (44 to 45) because the oldest open order is still the same one, Unicorn horn dust. All 54 closed: 72%, 2,599 per 1M per hour. Old rules, same basis: 54%, 1,868.
+- Both tests together, different new-rule trades only: 69 closed (49 different items), 66 won, 0 lost, 3 never filled, 9 on the break-even ask (all with a small plus), 0 liquidated; +3,097,619 of 4,414,381 (70%).
+- The first new-rule loss is coming, in both tests: Unicorn horn dust. 1,035 bought at 1,932 on 25 Dec between 16:30 and 22:30 UTC, none sold in 38 hours, break-even ask 1,974, market 1,897 to 1,900 in the whole last hour (1.8% under the buy price). It liquidates at about 27 Dec 16:18 UTC (17:18 Dutch time), at today's price about -75k in each test. An ordinary fall after the buy, like Emerald ring on 23 Dec; 2M was at stake because of the limit. The week figure cannot be checked: the item is not in the saved price data. One loss of this size in about 55 orders fits what the old rules showed without their jump picks; it is not a reason for a rule.
+- H13 (pieces of one set at once) REJECTED. Live: Elder chaos top +97,461 and hood +123,744 sold in full at target; Elder chaos robe sold 4 of 8 and is on the break-even ask (239,302, market 221,456, about -68k on paper now, liquidates 28 Dec 04:17 UTC); in the 100M test the top went out on the break-even ask with +43,666 of 113,296. Price history (script h13.mjs in the scratch space, on paper/history/data with the jump rule and 2M limit; a "family" is the first two words of a name of three or more words, or a first word ending in 's): it happens rarely, 13 of 1,037 trades in 90 days under fill count B, 11 of them Elder chaos. Those trades earned no smaller a share of forecast than the rest (B 48% / 51% against 50% / 44%; C 62% / 42% against 27% / 28%). Never holding two of a family, gp per day first / last part: A 437k / 420k against 439k / 422k; B 252k / 225k against 250k / 235k; C 113k / 128k against 114k / 127k; D 61k / 58k against 66k / 62k. Worse in 6 of 8 cells. Closed.
+- Where the forecast is lost under the new rules, 10M (970,068 on 54 orders): part-bought 511,289, break-even ask 280,444, never filled 178,335, liquidation 0. The break-even ask share grew (163,069 a day ago): Magic shortbow scroll, Leaf-bladed battleaxe. Earlier asks, later asks and no break-even ask were all tested on the 90-day data and lost; no rule.
+- Time of day, new rules, 10M (UTC, when placed): 0 to 6: 12 orders, 88% of forecast; 6 to 12: 13, 72%; 12 to 18: 13, 71%; 18 to 24: 16, 62%. No pattern beyond chance at this size; the 90-day test found no part of the day worth skipping.
+- Thin items, new rules, 10M: under 50 an hour 21 trades, 79%; 50 to 500: 11, 50%; 500 and up: 22, 73%. Order as large as the whole hour's volume (H2): 23 orders, 67%, against 75% for 31 smaller ones. Nothing new.
+- Week check on today's open items, from the saved prices of 17 to 19 Dec: Elder chaos robe and hood, Antler guard, Burning amulet(5), Key master teleport and Dragon javelin are all within 10% of their level then. Not in the data: Unicorn horn dust, Granite boots, Grimy tarromin. From 28 Dec this check no longer works (the saved data ends 22 Dec).
+- Losers: none new. Still 5 of 158 filled, 1,240,524 lost, 1,025,354 of it on the two jump picks.
+- Largest order under the new rules: 1,999,920 (10M), 1,999,992 (100M). The 2M limit works.
+- 100M test (223.7 h, 243 runs): equity 104,564,216 (+4,564,216; +648,381 in 24 hours). 8 closed since yesterday, 8 won, +422,827 of 672,622 (63%). 7 of its 8 open flips are the same items as the 10M test; free cash 89.6M. Proposal for Callum stands, not done: remove the 100M step from the workflow.
+- Commits (10M, filled closed trades, share of their forecast): 57975e9 (10, 37%), f7898e6 (15, 69%), d775b39 (5, 68%), 86264e0 (13, 68%), 9c540b7 (11, 61%), 36f4f60 (8, 73%), 4c711b6 (44, 48%), 15ffb38 (52, 76%; 69% of everything placed in the complete group).
+
+Changed: nothing. No pull request is open. No skill edit: the picking rules did not change. Reason: no bug, no closed loser, and the one open hypothesis (H13) failed on the price history.
+
+Tomorrow
+- Unicorn horn dust: the liquidation price and loss in both tests (27 Dec about 16:18 UTC). Count it in the complete group, which then moves on to 26 Dec.
+- Elder chaos robe (liquidates 28 Dec 04:17 UTC), Antler guard (4 of 7 sold, market 263k against a buy of 276k), Grimy tarromin (438 left, on the break-even ask).
+- 30 Dec: two-week summary; candidates for its pull request: store the week figure with each pick; say in the log's text that part-filled buys are the usual reason for earning less than the forecast.
