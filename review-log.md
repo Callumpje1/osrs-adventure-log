@@ -596,3 +596,4 @@ Method: saved 90-day data (branch flip-history-test), today's rules as the base 
 
 Changed: pull request #41 (branch flip-lower-ask, commit bf4a6bd), NOT merged, waits for Callum: sell x 0.994. No change to paper/flip-paper.mjs or to the advice text (it shows the prices the finder returns). Skill: a full SKILL.md that matches main 15ffb38 plus #41 was sent as a file (the saved skill still has the 15 Dec rules).
 For the next reviews: is #41 merged? If so, note the first paper trade with the new commit; compare share of forecast, break-even asks and hours per trade with the 66 trades of 15ffb38, and remember that the forecast itself is lower per item under the new ask.
+- Pull request #41 was merged by Callum on 28 Dec 14:33 UTC (15:33 Dutch time). Main is now 4ed502c; the rule commit is bf4a6bd (sell x 0.994). Paper trades placed from the next hourly run on carry commit 4ed502c: compare them with the 66 trades of 15ffb38.
