@@ -4191,8 +4191,9 @@ async function flipFind(budget,n,f2p){
     if(both<5)continue;
     const pl=flipPct(lows,.75),ph=flipPct(highs,.25);let buy=pl+flipTick(pl),sell=ph-flipTick(ph),net=sell-(free?0:flipTax(sell))-buy;
     if(net<=0)continue;const roi=net/buy;if(roi<.008||roi>.08)continue;
-    /* then bid 0.3% more and ask 0.3% less: same real profit in testing, but more orders fill and the forecast is closer to what happens */
-    buy=Math.round(buy*1.003);sell=Math.round(sell*.997);net=sell-(free?0:flipTax(sell))-buy;if(net<=0||net/buy<.004)continue;
+    /* then bid 0.3% more and ask 0.6% less: more orders fill and the forecast is closer to what happens (0.3% each on 16 Dec 2026;
+       the ask another 0.3% lower on 28 Dec 2026, see the 90-day notes below) */
+    buy=Math.round(buy*1.003);sell=Math.round(sell*.994);net=sell-(free?0:flipTax(sell))-buy;if(net<=0||net/buy<.004)continue;
     const cap=Math.min(m.limit||Infinity,lv,hv),qty=Math.min(cap,Math.floor(share/buy));if(qty<1)continue;
     const h10=wins.slice(0,10).map(w=>w[m.id]&&w[m.id].avgHighPrice).filter(Boolean).sort((a,b)=>a-b);
     const fb=h10.length>=9?h10[h10.length-9]:0;
@@ -4226,7 +4227,14 @@ async function flipFind(budget,n,f2p){
        better in both parts under every fill count, and at almost every limit from 2% to 30%. The 183 picks it removes had a forecast of 9.7M and earned 9k;
      - a steadier margin than 19 of 24 hours, a minimum price or volume, stop-losses and skipping parts of the day: no gain or worse;
      - more than about 2M in one item: extra coins earned nothing or lost under cautious fills (25M and up);
-     - one offer per item, as with 8 Grand Exchange slots, earned 215k instead of 250k; 3 free-to-play items about broke even or lost. */
+     - one offer per item, as with 8 Grand Exchange slots, earned 215k instead of 250k; 3 free-to-play items about broke even or lost.
+     Same 90 days again on 28 December 2026, on top of the week rule and the 2M limit, gp per day on 10M, first part / last part:
+     - asking another 0.3% less (0.6% under the tick price in all): 251k / 270k against 250k / 232k (a quarter of the trades),
+       127k / 143k against 114k / 124k (a tenth), 82k / 79k against 66k / 62k (harsh); with one offer per item 219k / 221k against 204k / 214k,
+       98k / 105k against 88k / 95k, 65k / 63k against 41k / 33k. Fewer orders end on the break-even ask or get dumped. A small gain, about 10k to 30k a day;
+       0.2% to 0.5% lower all came out ahead on average, less evenly. With 16.5M it won 11 of 12 cells;
+     - bidding more (0.1% to 1%): no gain, from 0.5% clearly worse. Ranking by profit per hour of waiting: worse in the first part;
+     - more than 2M per item once the balance is above 16M (2.5M, 3M, 4M, or 3M only for busy items): no gain, worse under harsh fills. */
   const mid=b=>((b.avgLowPrice||b.avgHighPrice)+(b.avgHighPrice||b.avgLowPrice))/2,avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
   const trend=async o=>{const all=((await flipJ("/timeseries?timestep=1h&id="+o.id)).data||[]).filter(b=>b.avgLowPrice||b.avgHighPrice),d=all.slice(-24);
     if(d.length<20)return false;
