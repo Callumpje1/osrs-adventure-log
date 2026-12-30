@@ -640,3 +640,81 @@ Tomorrow (30 Dec: two-week summary is due; it is also Wednesday, game update abo
 - Write the "two-week summary": overall result; rules that proved themselves (8 items, 10h buy window, 24h break-even ask, 48h limit, week rule, 2M per item); the lower ask as "holds on history, not yet seen live"; unproven (fill share of a quarter, more than 8 offers, thin items); what to expect per flip. Useful figures: average filled trade about +38k on an order of about 1.57M (about 1.33M of it really spent) over about 12 h on paper; 90-day test 130k to 250k a day at a quarter of the trades, 60k to 80k harsh; about 1 order in 25 ends in a loss of 4% to 6% of what was put in.
 - Its pull request (one): store the week figure with each pick so every pick can be checked from paper.json; say in the log's text that part-filled buys are the usual reason for earning less than the forecast and that about 1 flip in 25 falls after the buy and costs about 5% of what was put in. Then the skill to match.
 - 4ed502c: count only, no comparison before 31 Dec.
+
+## 2026-12-30 (day 15 review, 06:45 UTC / 07:45 Dutch time; model 2, 330.7 hours after the restart)
+
+Workflow: healthy. Runs 392 to 420 of "Paper flip test": 26 hourly results since the day 14 review, 55 minutes apart, no failure. Cancelled: 400, 409, 415 (GitHub's own cron while the chain's run was busy; no hour lost). All runs use main 4ed502c. No script bug found.
+
+Numbers at the 06:07 UTC run (10M test): equity 17,604,073 (+7,604,073, +76.0%); cash 5,472,944; 8 open. Closed 209: 193 won, 8 lost, 8 never filled.
+- Since the day 14 review: 14 closed, 13 won, 1 lost, 0 never filled. Realised +483,685 against 893,032 predicted (54%). Equity +440,056 in 24 hours.
+- Of the 14: 6 bought in full and sold at target (+376,206: Ahrim's hood +126,203, Steel ring +80,376, Ancient d'hide boots +59,816, Dragon spear +48,982, Dragon javelin +39,689, Leather +21,140), 6 part-bought (+180,160 of 388,085: Games necklace(8) 1,391 of 2,011, Camphor logs 4,042 of 7,782, White lily seed 261 of 345, Antipoison(4) 569 of 642, Elder chaos robe 1 of 8, Amulet of glory(4) 7 of 115), 1 on the break-even ask (Gold ring +52,288 of 54,000), 1 liquidated.
+- The loss: Ancient staff, 31 bought at 62,560 on 27 Dec, 1 sold, liquidated 29 Dec 07:58 UTC at 59,504: -124,969 (yesterday's estimate -117,529). Third loss under the week rule and 2M limit, an ordinary fall after the buy like the other two.
+- Whole test: predicted on filled trades 12,486,856, realised 7,696,056 (62%); against all 209 placed 13,036,890 (59%). Average filled trade +38,289, worst -806,000 (Leather). Average time from order to close 12.3 h.
+- 117 bought in full and sold at target (+7,201,340), 56 part-bought and sold at target (+1,436,491 of 3,311,081), 20 on the break-even ask (+587,702 of 1,416,778), 8 liquidated after 48h (-1,529,477), 8 never filled.
+- Open orders: about -92k together. Bloodbark helm -129,993 (11 bought at 84,625 on 29 Dec 19:03 UTC, 4 sold at target, stock valued at 64,548; its lowest 5-minute price of 18,381 is one odd window; thin item, 11 an hour). Revenant cave teleport -51,017 (3,169 bought at 631, 68 sold, market 626). The other six about +89k.
+- Idle: 0 hours without a pick (`noPick` empty), 8 items at every one of 359 runs. Money, average of the last 26 runs: buy offers not yet filled 3.66M, stock at cost 3.56M, sale coins waiting inside open flips 4.89M, free cash 5.26M (3.75M a day ago). Free cash keeps growing because the balance (17.6M) is above 8 x 2M and because sale coins only come back when a flip closes.
+- Offers open at once: 9.8 on average in the last 26 runs, above 8 in 23 of them (whole test 9.6, above 8 in 288 of 353 runs). More than the game allows, so still optimistic.
+- Per coin, all closed trades: 1,923 gp per 1M reserved per hour (today's script; new rules 1,979, old rules 1,868).
+- On paper about 552k a day over 13.8 days.
+
+Still not a forecast. The exact gp stays an estimate: fills are assumed, the test holds more than 8 offers most of the time, and the period is short.
+
+Findings
+- New rules (15ffb38 and 4ed502c), all 97 closed: 92 won, 3 lost, 2 never filled; +3,935,930 of 6,116,643 forecast (64%). Old rules: 112 orders, 54%.
+- Fair count (the 90 new-rule orders placed before the oldest open one, 29 Dec 06:07 UTC; all closed): +3,655,873 of 5,782,071 (63%; 62% yesterday), 3 liquidated in 90 (3.3%; old rules 5 in 112, 4.5%). Loss sizes 74,520, 89,464, 124,969 against 219,354 and 806,000 for the two old jump picks.
+- Where the forecast is lost under the new rules (2,180,713 on 97 orders): part-bought 1,082,658 (30 orders, 38% of their forecast), liquidation 516,127, break-even ask 403,593, never filled 178,335. Part-buying is half the gap, for the sixth day.
+- Bands, new rules, share of forecast (filled trades): return under 2%: 6 trades, 82%; 2 to 4%: 44, 62%; 4 to 6%: 34, 68%; 6% and up: 11, 67%. Price under 1k: 30, 77%; 1k to 20k: 20, 49%; 20k to 100k: 18, 54%; 100k and up: 27, 75%. Under 50 an hour: 36, 75%; 50 to 500: 19, 41%; 500 and up: 40, 69%. Placed 0-6 / 6-12 / 12-18 / 18-24 UTC: 70%, 54%, 64%, 73%. Order as large as the hour: 44, 69%; smaller: 51, 64%. First buy within 10 min: 35, 59%; 10 to 30: 30, 61%; 30 to 120: 23, 86%; later: 7, 52%. Weekdays 40% (Sunday, 11 trades) to 83% (Wednesday, 13). The middle bands (1k to 20k, 50 to 500 an hour) have been lowest for four days, with one liquidation each; the 90-day test found no such band (F16 closed), and 19 to 20 trades with one loser in them is not a pattern. No rule.
+- Lower ask (commit 4ed502c, since 28 Dec 15:21 UTC): 26 orders placed, 18 closed, 18 won, +778,982 of 1,039,575 (75%), 9.2 h each, 0 break-even asks, 0 liquidated; 8 open at about -92k. Still NOT a result: no order of this commit is 48 hours old. Its first possible liquidations are from 30 Dec 15:21 UTC. Compare with 15ffb38 (79 closed: 62% of everything placed, 3 liquidated, 11 break-even asks, 13.1 h) from 31 Dec.
+- Wednesday update: the 8 orders that were open across the 23 Dec update lost 460,864 together, but that is Leather alone (-806,000); the other 7 made +345,136. One case. Today is Wednesday again (update about 11:30 UTC): 8 orders open across it.
+- Repeat items under the new rules: Dragon javelin 6 times (+213,523 of 394,821), Magic shortbow scroll 4, Revenant cave teleport 4, Elder chaos robe 3 (+2,898 of 261,352, one liquidated), Elder chaos hood 3 (+218,648 of 218,648). 68 different items in 97 orders. Nothing to act on.
+- 100M test (295.7 h, 321 runs): equity 105,963,580 (+5,963,580; +465,138 in 24 hours). 14 closed since yesterday, 13 won, 1 lost (the same Ancient staff), +465,973 of 856,030 (54%). All 8 open flips are the same items as the 10M test; free cash 92.8M. It has shown what it could (above about 2M per item extra coins do nothing). Proposal for Callum stands, not done: remove the 100M step from the workflow.
+- Commits (10M, all closed orders, share of forecast of everything placed): 57975e9 (10, 37%), f7898e6 (17, 63%), d775b39 (6, 56%), 86264e0 (13, 68%), 9c540b7 (12, 58%), 36f4f60 (8, 73%), 4c711b6 (46, 46%), 15ffb38 (79, 62%), 4ed502c (18, 75%, no order 48 h old yet).
+
+Price history (saved 90-day data; new script review-scripts/perflip.mjs)
+- No new rule idea today; the data was used for the summary: what ONE order earns under today's rules (week rule, 2M, sell x 0.994, paper coding of the 2M limit). First 60 days / last 30.
+- Two offers per item (as the paper test): a quarter of the trades 263k / 259k a day, +22k per order placed, 83% / 81% won, 5% lost, 12% / 14% never bought, average loser -96k / -80k; a tenth 135k / 156k, +14k / +16k per order, 6% / 7% lost; harsh 76k / 71k, about +7k per order, 34% / 39% never bought.
+- One offer per item (as the game allows with 8 items): a quarter 207k / 216k a day, +19k / +20k per order; a tenth 93k / 62k, +11k / +7k; harsh 45k / 47k, about +5k. Lost 5% to 10% of orders, average loser 67k to 127k (6% to 10% of the coins spent).
+- These absolute numbers differ again from the 28 and 29 Dec notes for the same rules (noise floor about 20k a day, see 29 Dec). The tenth, one offer, last part (62k) is the weakest cell seen so far.
+
+## 2026-12-30: two-week summary (16 to 30 December 2026)
+
+Result
+- Fake 10M, hourly since 16 Dec 11:26 UTC, 359 runs, no hour without 8 items: balance 17,604,073, +7,604,073 on paper, about 552k a day. First week (to 23 Dec 06:09 UTC) +3,336,458, second week +4,267,615.
+- 209 orders closed: 193 won, 8 lost, 8 never filled. 62% of the full-fill forecast on filled orders. Average filled order +38,289 on about 1.3M spent (order about 1.56M), 12.3 hours. Largest fall of the balance from a peak: 340,604 (17 Dec).
+- This is the generous end. The same rules on 90 days of older prices: 210k to 260k a day at the same fill count, 60k to 160k at a tenth, 45k to 76k harsh. The paper test is about twice its own history test because it holds 9.6 offers where the game allows 8, uses 5-minute data, and two weeks is short. The 100M test added nothing above 2M per item.
+
+Rules that proved themselves (in both parts of the price history under every fill count, and not contradicted live)
+- 8 items at once (1 item loses, 4 and 6 earn clearly less).
+- Buy offer up 10 hours, give up after 6 with nothing bought; sell what is bought straight away; break-even ask 24 hours after the first buy; sell out after 48 hours. No stop-loss.
+- Bid 0.3% more and ask lower than the tick price (16 Dec).
+- Not 10% or more above the price of a week ago (23 Dec). Live: the two largest losses (219k, 806k) were such picks; none since.
+- At most 2M per item (23 Dec). Live: the three losses since were 75k to 125k.
+- What these two did and did not do: losers are as frequent as before (3 in 90 against 5 in 112), but 4% to 6% of the order instead of up to 28%. Share of forecast earned 64% against 54%; gp per coin-hour about the same (1,979 against 1,868).
+
+Holds on history, not yet seen live
+- Ask another 0.3% lower (28 Dec, #41): 31 of 36 cells on history, about 10k to 30k a day. Live 18 of 18 won, but no order is 48 hours old.
+
+Still unproven
+- The fill share (a quarter of each 5-minute window). It is an assumption; only real trades can check it, and it decides whether the truth is nearer 250k or 60k a day.
+- More than 8 offers at once in the paper test (about a seventh of the profit in the history test).
+- Thin items (under 50 an hour): good on paper and on history under cautious fills, but exactly where the fill assumption is weakest.
+- H14, a 6-hour buy window: 18 of 24 cells, inside the noise. Needs a second, independent period.
+- Wednesday updates: one bad case (Leather, 23 Dec), nothing more.
+- Free-to-play (3 items): about break-even or a loss on history; not tested live.
+
+Tested and rejected (do not try again without new data): steadier margin (22 of 24 bars), minimum price or volume, skipping thin items, skipping parts of the day, stop-losses at 5% and 10%, earlier or later break-even ask, 72 hours, bidding more (0.1% to 1%), more than 2M per item, ranking by profit per hour or by return, never two pieces of one set, cancelling stalled buys, capping the top-up at 2M.
+
+What to expect per flip, honestly
+- One order of about 1M to 2M: on average roughly +5k (harsh fills) to +25k (a quarter of the trades); the paper test shows +38k. That is 0.5% to 2% of the coins in the order, in about 12 to 20 hours.
+- Most orders win a little: 53% to 83% end with a plus, 12% to 38% never buy anything, about 1 in 20 (5% to 10% on history, 4% live) ends in a loss of 50k to 130k, more than a winning order makes.
+- About 40% of the full-fill figure with 8 items is the fair headline (history, one offer per item, a quarter: 44% to 45%); 16% to 25% when offers fill slowly. FLIP_REAL stays as it is.
+- On 10M that is somewhere between about 50k and 250k a day if every one of the 8 slots is kept working around the clock, which a person does not do. No profit is promised; the exact gp stays an estimate.
+
+Changed today: pull request #42 (branch flip-two-week-summary, commit 7aa80d7), NOT merged, waits for Callum. No picking rule changes (same picks before and after on mocked prices; node --check passed on the inline script and on paper/flip-paper.mjs). It adds: the advice text now says part-filled buys are the usual reason for earning less and that about 1 order in 20 loses 5% to 10% of its coins; the Paper test panel says its figure is a best case next to the 90-day numbers; every pick keeps its week figure (`wk` in flipFind, and in paper.json positions and history) so the 10% rule can be checked per trade; the notes in the code. Paper trades only carry `wk` after he merges; the new main commit will show in their `commit` field.
+Skill: a full SKILL.md with the summary figures (rules unchanged) was sent as a file; no propose_skills tool in this session.
+The scheduled task and the paper test keep running, as Callum said on 22 Dec.
+
+Tomorrow
+- Is #42 merged? If so, check that new positions carry `wk` and that none is 0.1 or more.
+- First 48-hour-old orders of 4ed502c: compare share of forecast, break-even asks and liquidations with the 79 orders of 15ffb38 (62%, 11, 3).
+- Bloodbark helm (liquidates 31 Dec 19:03 UTC) and Revenant cave teleport (break-even ask from about 30 Dec 13:35 UTC); what the Wednesday update did to the 8 open orders.

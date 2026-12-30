@@ -1,0 +1,9 @@
+/* 30 Dec 2026, two-week summary: what one order earns under today's rules (week rule, 2M, sell x 0.994), by fill count and part of the 90 days.
+   node perflip.mjs   (needs test.mjs, topup.mjs and candidates.json.gz in the same folder) */
+import {TODAY,run,nR,cut,dA,dB} from "./topup.mjs";
+const f=n=>Math.round(n).toLocaleString("en-GB"),sum=(a,g)=>a.reduce((x,t)=>x+g(t),0),pc=(a,b)=>b?(100*a/b).toFixed(0)+"%":"-";
+for(const seq of [0,1]){console.log(seq?"== one offer per item (what 8 Grand Exchange slots allow)":"== two offers per item (what the paper test does)");
+ for(const fk of ["A","B","C","D"])for(const part of [0,1]){const t=run({...TODAY,mode:"paper",seq},fk,part?cut:0,part?nR:cut),d=part?dB:dA;
+  const fl=t.filter(x=>x.b>0),lose=t.filter(x=>x.pnl<0),win=t.filter(x=>x.pnl>0),dump=t.filter(x=>x.why==="dumped"),part2=t.filter(x=>x.why==="part"),fb=t.filter(x=>x.why==="fallback"),nf=t.filter(x=>x.why==="nofill"),tg=t.filter(x=>x.why==="target");
+  const srt=fl.map(x=>x.pnl).sort((a,b)=>a-b),med=srt[srt.length>>1];
+  console.log(`${fk} ${part?"last 30d":"first 60d"}: ${f(sum(t,x=>x.pnl)/d)} a day | orders ${t.length} (${(t.length/d).toFixed(1)}/day) | per order placed ${f(sum(t,x=>x.pnl)/t.length)}, per filled ${f(sum(fl,x=>x.pnl)/fl.length)}, median filled ${f(med)} | share of forecast ${pc(sum(t,x=>x.pnl),sum(t,x=>x.pred))} | won ${pc(win.length,t.length)} lost ${pc(lose.length,t.length)} never ${pc(nf.length,t.length)} | target ${pc(tg.length,t.length)} part ${pc(part2.length,t.length)} fallback ${pc(fb.length,t.length)} dumped ${pc(dump.length,t.length)} | avg loser ${f(sum(lose,x=>x.pnl)/(lose.length||1))} = ${pc(-sum(lose,x=>x.pnl),sum(lose,x=>x.spent))} of coins spent, worst ${f(Math.min(...t.map(x=>x.pnl)))} | avg order ${f(sum(t,x=>x.res)/t.length)} spent ${f(sum(fl,x=>x.spent)/fl.length)} | hours ${(sum(t,x=>x.done+1)/t.length).toFixed(1)}`);}}
