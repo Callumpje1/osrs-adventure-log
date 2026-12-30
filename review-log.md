@@ -718,3 +718,4 @@ Tomorrow
 - Is #42 merged? If so, check that new positions carry `wk` and that none is 0.1 or more.
 - First 48-hour-old orders of 4ed502c: compare share of forecast, break-even asks and liquidations with the 79 orders of 15ffb38 (62%, 11, 3).
 - Bloodbark helm (liquidates 31 Dec 19:03 UTC) and Revenant cave teleport (break-even ask from about 30 Dec 13:35 UTC); what the Wednesday update did to the 8 open orders.
+- Pull request #42 was merged by Callum on 30 Dec (2026-12-30T09:00:23Z). Main is now 27c02b3; the change commit is 7aa80d7 (texts and the `wk` figure, no picking rule change). Paper trades placed from the next hourly run on carry commit 27c02b3 and a `wk` value.
