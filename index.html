@@ -4234,7 +4234,19 @@ async function flipFind(budget,n,f2p){
        98k / 105k against 88k / 95k, 65k / 63k against 41k / 33k. Fewer orders end on the break-even ask or get dumped. A small gain, about 10k to 30k a day;
        0.2% to 0.5% lower all came out ahead on average, less evenly. With 16.5M it won 11 of 12 cells;
      - bidding more (0.1% to 1%): no gain, from 0.5% clearly worse. Ranking by profit per hour of waiting: worse in the first part;
-     - more than 2M per item once the balance is above 16M (2.5M, 3M, 4M, or 3M only for busy items): no gain, worse under harsh fills. */
+     - more than 2M per item once the balance is above 16M (2.5M, 3M, 4M, or 3M only for busy items): no gain, worse under harsh fills.
+     Two weeks of the hourly paper test (16 to 30 Dec 2026, 209 orders on a fake 10M; an order gets a quarter of each 5-minute window
+     and the test holds more than 8 offers most of the time, so this is the generous end):
+     - 193 won, 8 lost, 8 never filled; 62% of the full-fill figure on filled orders; about +38k per filled order of about 1.3M spent, 12 hours each;
+     - where the full-fill figure went under the rules since 23 Dec (97 orders): half to buys that filled only in part, a quarter to orders
+       dumped after 48 hours, a fifth to break-even asks, the rest to buys that never filled;
+     - 8 of 201 filled orders lost. Before the week rule and the 2M limit the two worst cost 219k and 806k; after them three orders lost
+       75k to 125k (4% to 6% of the order). The two rules did not make losers rarer (3 in 90 against 5 in 112), they made them smaller;
+     - nothing known at picking time separated losers from winners (return, price, volume, hour, weekday, how fast the buy filled), as on the 90 days;
+     - the lower ask of 28 Dec: 18 orders closed, 18 won, 75% of the full-fill figure, but none is 48 hours old yet, so not a result;
+     - about 550k a day on paper against 210k to 260k for the same rules and fill count on the 90 days: the paper figure is a best case.
+     One order under today's rules on the 90 days (about 1.1M to 1.2M each, 30 Dec 2026): +19k to +22k at a quarter of the trades,
+     +7k to +16k at a tenth, +5k to +7k harsh. 5% to 10% of orders lost, 50k to 130k on average; 12% to 38% never bought anything. */
   const mid=b=>((b.avgLowPrice||b.avgHighPrice)+(b.avgHighPrice||b.avgLowPrice))/2,avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
   const trend=async o=>{const all=((await flipJ("/timeseries?timestep=1h&id="+o.id)).data||[]).filter(b=>b.avgLowPrice||b.avgHighPrice),d=all.slice(-24);
     if(d.length<20)return false;
@@ -4244,9 +4256,10 @@ async function flipFind(budget,n,f2p){
     const cur=(o.buy+o.sell)/2/flipPct(m,.5)-1;if(cur>.04||cur<-.03)return false;
     if((o.hi0-o.hiMax)/o.hiMax<-.03)return false;
     /* a price that jumped this week tends to fall back while you hold it */
-    const wk=all.filter(b=>{const h=(now-b.timestamp)/3600;return h>144&&h<169;});
-    if(wk.length&&(o.buy+o.sell)/2/flipPct(wk.map(mid),.5)-1>=.1)return false;
-    o.pos=pos;o.bars=two.length;return true;};
+    const wk=all.filter(b=>{const h=(now-b.timestamp)/3600;return h>144&&h<169;}),up=wk.length?(o.buy+o.sell)/2/flipPct(wk.map(mid),.5)-1:null;
+    if(up!==null&&up>=.1)return false;
+    /* wk: how far the price stands above a week ago (0.05 = 5%, null = no bars from then), kept so every pick can be checked later */
+    o.pos=pos;o.bars=two.length;o.wk=up===null?null:Math.round(up*1e3)/1e3;return true;};
   const ok=[],max=Math.min(c.length,24+6*n);
   for(let i=0;i<max&&ok.length<n+2;i+=4){const part=c.slice(i,Math.min(i+4,max));
     const r=await Promise.all(part.map(o=>trend(o).catch(()=>false)));part.forEach((o,k)=>{if(r[k])ok.push(o);});}
@@ -4324,7 +4337,7 @@ function flipPaperHTML(){const S=FLIP.paper;let h=`<h3>Paper test</h3>`;
   const cap=x=>x.charAt(0).toUpperCase()+x.slice(1),short=t=>new Date(Date.parse(String(t).replace(/Z$/,":00Z"))).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
   if(H.length)h+=`<details class="later"><summary>Trades done: ${H.length}, ${sg(real)}</summary>${pred?`<p class="note">${sg(real)} made, against ${flipNum(pred)} if every order had filled at the target.</p>`:""}`+H.slice(-20).reverse().map(t=>row(t.n,cap(t.reason)+" · "+short(t.closed),t.pnl,t.bought?sg(t.pnl):"0")).join("")+(H.length>20?`<p class="note">The last 20 of ${H.length}.</p>`:"")+`</details>`;
   if(P.length)h+=`<details class="later"><summary>Open orders: ${P.length}, ${sg(op)} so far</summary>`+P.map(o=>row(o.n,`Bought ${flipNum(o.bought)} of ${flipNum(o.qty)} at ${flipNum(o.buy)} · sold ${flipNum(o.sold)} at ${flipNum(o.ask)}`,o.bought?openPnl(o):0,o.bought?sg(openPnl(o)):"0")).join("")+`<p class="note" style="margin-top:8px">${gpf(S.inUse||0)} of the coins is tied up in these orders. Unsold items are counted at the instant-sell price after tax.</p></details>`;
-  h+=`<details class="later"><summary>How this is counted</summary><p class="note">Not real coins and not your trades. Fills are counted cautiously: an order only fills when the 5-minute average price goes through it (not when it just touches it), and it gets at most a quarter of what traded in those 5 minutes, because other players are in the queue too. That quarter is an assumption. The test also has more than 8 offers open at times, which the game does not allow; in the 90-day test that made about a seventh of the profit. Trades that close early are the ones that hit their target; losers take a day or two to show.</p></details>`;
+  h+=`<details class="later"><summary>How this is counted</summary><p class="note">Not real coins and not your trades. Fills are counted cautiously: an order only fills when the 5-minute average price goes through it (not when it just touches it), and it gets at most a quarter of what traded in those 5 minutes, because other players are in the queue too. That quarter is an assumption. The test also has more than 8 offers open at times, which the game does not allow; in the 90-day test that made about a seventh of the profit. Trades that close early are the ones that hit their target; losers take a day or two to show. In its first two weeks (16 to 30 Dec 2026) this test made about 550k a day. The same rules on 90 days of older prices made 210k to 260k a day at the same quarter, and 45k to 160k when offers filled slower. So read the figure above as a best case, not as what to expect.</p></details>`;
   return h+`<p class="note">A cautious paper result, not real coins. Last run ${esc(when(S.lastRun))}.</p><div class="frow"><button class="btn" data-flip-paper="1">Refresh</button></div>`;}
 function flipResHTML(){
   if(FLIP.busy)return `<p class="note">Reading live Grand Exchange prices…</p>`;
@@ -4341,7 +4354,7 @@ function flipResHTML(){
       o.fb?`${flipNum(o.fb)} (${flipNum(fbp)} profit)`:"None that is safe",flipNum(o.be),mins(o)+" a side",
       `<button class="btn${flipTaken(o.id,r.at)?" on":""}" data-flip-take="${o.id}" aria-pressed="${flipTaken(o.id,r.at)}">${flipTaken(o.id,r.at)?"Tracking":"Track this trade"}</button>`];}));
   const k=r.f2p?0:FLIP_REAL[Math.min(8,Math.max(1,r.picks.length))];
-  h+=`<div class="reward"><b>${k?`Expect about ${flipNum(prof*k)} profit on ${gpf(cost)}`:`Do not count on a profit from ${r.f2p?"free-to-play flips":"one item"}`}</b>${r.left>=1e5?`, with ${gpf(r.left)} left over`:""}. If every order fills at these prices it is ${flipNum(prof)}, but that rarely happens: in a 90-day test on real prices, ${r.f2p?"3 free-to-play items about broke even or lost under cautious fills":r.picks.length>=6?"picks like these earned about 40% of that figure, or about 20% when offers filled slowly":r.picks.length>=2?"so few items earned 10% to 30% of that figure":"one item at a time made nothing on average"}. Some orders never fill and some items drop.${r.big?" More than 2M in one item did worse, so the rest of your coins stay out.":""}${!r.f2p&&r.n<6?" 8 items did best, so spread your coins if you can.":""}${r.picks.length<r.n?` Only ${r.picks.length} of ${r.n} items passed the checks.`:""}</div>
+  h+=`<div class="reward"><b>${k?`Expect about ${flipNum(prof*k)} profit on ${gpf(cost)}`:`Do not count on a profit from ${r.f2p?"free-to-play flips":"one item"}`}</b>${r.left>=1e5?`, with ${gpf(r.left)} left over`:""}. If every order fills at these prices it is ${flipNum(prof)}, but that rarely happens: in a 90-day test on real prices, ${r.f2p?"3 free-to-play items about broke even or lost under cautious fills":r.picks.length>=6?"picks like these earned about 40% of that figure, or about 20% when offers filled slowly":r.picks.length>=2?"so few items earned 10% to 30% of that figure":"one item at a time made nothing on average"}. The usual reason is a buy offer that only fills in part. About 1 order in 20 falls after you buy and loses 5% to 10% of the coins in it, more than a winning order makes.${r.big?" More than 2M in one item did worse, so the rest of your coins stay out.":""}${!r.f2p&&r.n<6?" 8 items did best, so spread your coins if you can.":""}${r.picks.length<r.n?` Only ${r.picks.length} of ${r.n} items passed the checks.`:""}</div>
     <p class="note">Live prices from the OSRS Wiki, read at ${esc(new Date(r.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}. Check them in game first. Profit is after the 2% tax and is not guaranteed: prices move, often after a Wednesday game update, and the data shows past trades, not the offers waiting now. Buy one first to see that the prices still hold. Members have 8 Grand Exchange offers and free players 3, and buying and selling the same item at once takes two. How to run it, from testing: leave the buy offer up for 10 hours and list what you have bought straight away if an offer is free. If none is, take the buy offer down after 6 hours and list what you have. If a sell has not filled a day after you bought, lower it to just above the break-even price and give it one more day. Selling out early after a drop did worse. Press the button again for fresh prices.</p>`;
   return h;}
 function flipSec(){if(noGE())return "";
