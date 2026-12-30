@@ -52,7 +52,7 @@ function close(p, reason) {
   S.history.push({ id: p.id, n: p.n, buy: p.buy, sell: p.sell, ask: p.ask, qty: p.qty, bought: p.bought, sold: p.sold, be: p.be, fb: p.fb,
     predicted: p.predicted, pnl, reason, placed: iso(p.placed), closed: iso(now), firstBuyMin: p.firstBuy ? Math.round((p.firstBuy - p.placed) / 60) : null,
     buyDoneMin: p.buyDone ? Math.round((p.buyDone - p.placed) / 60) : null, heldMin: Math.round(((p.sellDone || now) - p.placed) / 60),
-    liq: p.liqPrice || 0, lastLow: p.lastLow, lastHigh: p.lastHigh, minLow: p.minLow, maxHigh: p.maxHigh, pos: p.pos, bars: p.bars, vol: p.vol, slots: p.slots || 1, commit: p.commit, model: MODEL });
+    liq: p.liqPrice || 0, lastLow: p.lastLow, lastHigh: p.lastHigh, minLow: p.minLow, maxHigh: p.maxHigh, pos: p.pos, bars: p.bars, wk: p.wk, vol: p.vol, slots: p.slots || 1, commit: p.commit, model: MODEL });
   p.closed = 1;
 }
 
@@ -97,7 +97,7 @@ if (free > 0 && S.cash >= 100_000) {
     if (qty < 1) continue;
     /* lastTs: now, so only 5-minute windows that start after the order was placed can fill it (now - 300 counted trades from before it existed) */
     const p = { id: o.id, n: o.n, free: o.free ? 1 : 0, buy: o.buy, sell: o.sell, ask: o.sell, be: o.be, fb: o.fb || 0, qty, predicted: qty * o.net,
-      reserved: qty * o.buy, spent: 0, proceeds: 0, bought: 0, sold: 0, placed: now, lastTs: now, pos: o.pos, bars: o.bars, vol: o.vol, slots: SLOTS,
+      reserved: qty * o.buy, spent: 0, proceeds: 0, bought: 0, sold: 0, placed: now, lastTs: now, pos: o.pos, bars: o.bars, wk: o.wk, vol: o.vol, slots: SLOTS,
       commit: process.env.ALGO_SHA || "" };
     S.positions.push(p); S.cash -= p.reserved; held.add(o.id); placed++; }
   if (!placed) { S.noPick.push({ at: iso(now), free, err }); S.noPick = S.noPick.slice(-200); }
