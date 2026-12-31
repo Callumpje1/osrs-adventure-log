@@ -719,3 +719,46 @@ Tomorrow
 - First 48-hour-old orders of 4ed502c: compare share of forecast, break-even asks and liquidations with the 79 orders of 15ffb38 (62%, 11, 3).
 - Bloodbark helm (liquidates 31 Dec 19:03 UTC) and Revenant cave teleport (break-even ask from about 30 Dec 13:35 UTC); what the Wednesday update did to the 8 open orders.
 - Pull request #42 was merged by Callum on 30 Dec (2026-12-30T09:00:23Z). Main is now 27c02b3; the change commit is 7aa80d7 (texts and the `wk` figure, no picking rule change). Paper trades placed from the next hourly run on carry commit 27c02b3 and a `wk` value.
+
+## 2026-12-31 (day 16 review, 06:45 UTC / 07:45 Dutch time; model 2, 354.7 hours after the restart)
+
+Workflow: healthy. Runs 421 to 449 of "Paper flip test": 26 hourly results since the day 15 review, 55 minutes apart, no failure. Cancelled: 425, 434, 442 (GitHub's own cron while the chain's run was busy; no hour lost). Runs 421 to 423 used main 4ed502c; from run 424 (30 Dec 09:48 UTC) main 27c02b3 (pull request #42: texts and the `wk` figure, no picking rule change). No script bug found. No pull request is open.
+
+Numbers at the 06:07 UTC run (10M test): equity 18,375,830 (+8,375,830, +83.8%); cash 4,233,459; 8 open. Closed 223: 207 won, 8 lost, 8 never filled.
+- Since the day 15 review: 14 closed, 14 won, 0 lost, 0 never filled. Realised +668,243 against 816,431 predicted (82%). Equity +771,757 in 24 hours (the rest is open orders going from about -92k to about +12k).
+- Of the 14: 8 bought in full and sold at target (+411,201: Dragon spear +72,696, Tai bwo wannai teleport +66,132, Draynor manor teleport +62,985, Bloodbark helm +53,834, Elder chaos hood +46,632, Dragonstone dragon bolts (e) +42,768, Nardah teleport +35,211, Dragon javelin +30,943), 2 part-bought (+97,317 of 112,679: Tuna potato 908 of 1,109, Trouver parchment 11 of 12), 4 on the break-even ask (+159,725 of 292,551: Elder chaos hood +61,646, Leather +61,287, Black d'hide shield +28,890, Revenant cave teleport +7,902).
+- Yesterday's two worries both ended with a plus: Bloodbark helm (valued at -130k yesterday on a stock price of 64,548) sold all 11 at its target of 91,345, +53,834; Revenant cave teleport sold out on the break-even ask, +7,902. So the -130k was a valuation of a thin item (11 an hour), not a loss. Worth remembering when an open order looks bad.
+- Whole test: predicted on filled trades 13,303,287, realised 8,364,299 (63%); against all 223 placed 13,853,321 (60%). Average filled trade +38,904, worst -806,000 (Leather). Average time from order to close 12.5 h.
+- 125 bought in full and sold at target (+7,612,541), 58 part-bought and sold at target (+1,533,808 of 3,423,760), 24 on the break-even ask (+747,427 of 1,709,329), 8 liquidated after 48h (-1,529,477), 8 never filled.
+- Open orders: about +12k together. Worst: Tzhaar-ket-om -40,978 (15 bought at 132,178, 4 sold, market 130,000), Dragon dagger(p++) -31,850 (70 bought at 16,968, none sold, market 16,850). Both are less than 6 hours old.
+- Idle: 0 hours without a pick (`noPick` empty), 8 items at every one of 385 runs. Money, average of the last 26 runs: buy offers not yet filled 3.78M, stock at cost 4.55M, sale coins waiting inside open flips 4.22M, free cash 5.62M (5.26M a day ago). So of 18.4M about 8.3M is really working (in buy offers or stock) at any time.
+- Offers open at once: 10.0 on average in the last 26 runs, above 8 in all 26. More than the game allows, so still optimistic.
+- Per coin, all closed trades: 1,936 gp per 1M reserved per hour (new rules 1,995, old rules 1,868).
+- On paper about 567k a day over 14.8 days. The 90-day test gave 45k to 260k a day for the same rules.
+
+Still not a forecast. The exact gp stays an estimate: fills are assumed, the test holds more than 8 offers all the time, and the period is short.
+
+Findings
+- `wk` check (asked for yesterday): all 13 orders placed under 27c02b3 (5 closed, 8 open) carry `wk`; values -0.074 to +0.063, none 0.1 or more. The week rule does what it says.
+- Lower ask, first full comparison (every order of commit 4ed502c is now closed; placed 28 Dec 15:21 to 30 Dec 08:52 UTC):
+  - 4ed502c: 27 orders, 27 won, +1,244,294 of 1,648,768 forecast (75%), +46,085 per order, 2,357 gp per 1M per hour, 12.9 h each. 15 full, 8 part-bought (48% of their forecast), 4 on the break-even ask, 0 liquidated, 0 never filled.
+  - 15ffb38 (same rules without the lower ask, 23 to 28 Dec): 79 orders, 74 won, +3,156,948 of 5,077,068 (62%), +39,961 per order, 1,819 gp per 1M per hour, 13.1 h. 40 full, 23 part-bought (37%), 11 on the break-even ask, 3 liquidated, 2 never filled.
+  - Honest reading: better on every line, but NOT proof. (a) The share on the break-even ask is the same: 4 in 27 (15%) against 11 in 79 (14%). The lower ask was meant to cut exactly that, and live it has not. (b) 0 liquidations in 27: at the earlier rate of 1 in 26 there is about a 35% chance of seeing none in 27 orders by luck. (c) The forecast itself is lower with a lower ask, so "75% of forecast" flatters; gp per order (+46k against +40k) is the fairer line and a 6k gap on 27 orders is within what one liquidation (about -100k) would erase. (d) Other days: 28 to 30 Dec against 23 to 28 Dec, holiday week. The change stays because the 90-day test supports it (31 of 36 cells), not because of these 27 orders. Verdict moved from "not yet seen live" to "not contradicted live".
+  - With 27c02b3 added (same picking and ask rules): 32 closed, 32 won, +1,447,225 of 1,856,006 (78%); 8 open at about +12k. The 5 of 27c02b3 are the fast ones only.
+- New rules (15ffb38, 4ed502c, 27c02b3), all 111 closed: 106 won, 3 lost, 2 never filled; +4,604,173 of 6,933,074 forecast (66%). Old rules: 112 orders, 54%.
+- Fair count (the 110 new-rule orders placed before the oldest open one, 30 Dec 17:11 UTC; all closed): +4,557,541 of 6,886,442 (66%; 63% yesterday), 3 liquidated in 110 (2.7%; old rules 5 in 112, 4.5%). No new loss for 2 days; the last was Ancient staff (placed 27 Dec).
+- Where the forecast is lost under the new rules (2,328,901 on 111 orders): part-bought 1,098,020 (32 orders, 41% of their forecast), break-even ask 536,419, liquidation 516,127, never filled 178,335. Part-buying is still the largest piece, seventh day.
+- Bands, new rules, share of forecast (filled trades): return under 2%: 7 trades, 84%; 2 to 4%: 50, 64%; 4 to 6%: 41, 70%; 6% and up: 11, 67%. Price under 1k: 33, 75%; 1k to 20k: 26, 57%; 20k to 100k: 21, 60%; 100k and up: 29, 75%. Under 50 an hour: 41, 77%; 50 to 500: 23, 48%; 500 and up: 45, 69%. Placed 0-6 / 6-12 / 12-18 / 18-24 UTC: 71%, 60%, 66%, 74%. Order as large as the hour: 54, 73%, 0 liquidated; smaller: 55, 64%, 3 liquidated. First buy within 10 min: 46, 64%; 10 to 30: 31, 62%; 30 to 120: 25, 87%; later: 7, 52%. Weekdays 40% (Sunday, 11) to 89% (Wednesday, 22). The 50-to-500-an-hour band is lowest for the fifth day (48%, 23 trades, one liquidation); the 90-day test found no such band (F16 closed). Still no rule.
+- Wednesday update 30 Dec (about 11:30 UTC): the 8 orders open across it all closed with a plus, +403,666 of 527,609 (77%). Two updates seen now: 23 Dec (Leather -806,000, the other 7 +345,136) and 30 Dec (8 of 8 won). The Leather loss was a jump pick the week rule now blocks. No case for a Wednesday rule.
+- Repeat items under the new rules: Dragon javelin 7 times (+244,466 of 425,764), Revenant cave teleport 5, Elder chaos hood 5 (+326,926 of 346,864), Magic shortbow scroll 4, Elder chaos robe 3 (+2,898 of 261,352, one liquidated). 74 different items in 111 orders. Nothing to act on.
+- 100M test (319.7 h, 347 runs): equity 106,744,768 (+6,744,768; +781,188 in 24 hours). 15 closed since yesterday, 15 won, +720,702 of 922,695 (78%). 7 of its 8 open flips are the same items as the 10M test (the eighth is Boots of Brimstone, just placed); free cash 92.4M. Proposal for Callum stands, not done: remove the 100M step from the workflow.
+- Commits (10M, all closed orders, share of forecast of everything placed): 57975e9 (10, 37%), f7898e6 (17, 63%), d775b39 (6, 56%), 86264e0 (13, 68%), 9c540b7 (12, 58%), 36f4f60 (8, 73%), 4c711b6 (46, 46%), 15ffb38 (79, 62%), 4ed502c (27, 75%, complete), 27c02b3 (5, 98%, first hours only; same rules as 4ed502c).
+
+Price history: not used today. No new idea came out of the trades that has not been tested already (bands: F16; part-buying: H14 and the 29 Dec tests; idle cash: 28 Dec). H14 (6-hour buy window) still waits for a second, independent period; collecting one needs Callum's OK.
+
+Changed: nothing in index.html or paper/flip-paper.mjs. No pull request is open. No skill edit (picking rules unchanged; the full SKILL.md was sent on 30 Dec). Reason: no bug, 14 of 14 closes won, and the one planned comparison (lower ask) gives no reason to change anything in either direction.
+
+Tomorrow
+- 27c02b3 orders reach 48 hours from 1 Jan 09:48 UTC: add them to the lower-ask count (4ed502c + 27c02b3 against 15ffb38). Watch the break-even-ask share (now 15% against 14%): if it stays equal over about 60 orders, say plainly that the lower ask did not do live what it was meant to.
+- Tzhaar-ket-om and Dragon dagger(p++): where they end.
+- New Year's Eve and 1 January: unusual player numbers; note whether fills or part-buys look different, without acting on one day.
