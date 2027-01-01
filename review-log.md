@@ -791,3 +791,4 @@ Changed: pull request #43 (branch flip-expected-few-items, commit 3c04ebc), NOT 
 Tomorrow
 - Is #43 merged? Blue Moon spear and Pineapple pizza: how they end.
 - Lower ask fair count again.
+- Pull request #43 was merged on 1 Jan (2027-01-01T09:53:57Z). Main is now ded1b52; the change commit is 3c04ebc (forecast and texts only). Paper trades placed from the next hourly run on carry the new main commit but the same picking rules: count them with 4ed502c and 27c02b3.
