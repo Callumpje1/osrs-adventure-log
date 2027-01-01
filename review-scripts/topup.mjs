@@ -20,10 +20,10 @@ export function run(rule={},fk="B",from=0,to=1e9){
     for(const p of open)if(p.t+(p.done+1)*3600<=R.t)p.x=1;open=open.filter(p=>!p.x);
     cash=P.budget-open.reduce((a,p)=>a+p.res,0);
     const free=P.n-open.length;if(free<=0||cash<1e5)return;
-    const raw=cash/free,big=raw>MOST;let share=P.mode==="old"?raw:Math.min(raw,MOST);
+    const raw=cash/free,M=P.most||MOST,big=raw>M;let share=P.mode==="old"?raw:Math.min(raw,M);
     const ps=picksOf(R,P,share,free,new Set(open.map(p=>p.id)));let left=cash;
     ps.forEach(o=>{left-=o.q*o.buy;});
-    if(P.mode!=="paper")ps.forEach(o=>{const lim=P.mode==="old"||(P.mode==="site"&&!big)?Infinity:Math.floor(MOST/o.buy)-o.q;const x=Math.min(o.cap-o.q,Math.floor(left/o.buy),lim);if(x>0){o.q+=x;left-=x*o.buy;}});
+    if(P.mode!=="paper")ps.forEach(o=>{const lim=P.mode==="old"||(P.mode==="site"&&!big)?Infinity:Math.floor(M/o.buy)-o.q;const x=Math.min(o.cap-o.q,Math.floor(left/o.buy),lim);if(x>0){o.q+=x;left-=x*o.buy;}});
     for(const o of ps){const w=walk(o,o.q,P,F),res=o.q*o.buy;cash-=res;const p={id:o.id,n:o.n,t:R.t,ri,res,pred:o.q*o.net,o,...w};open.push(p);trades.push(p);}});
   return trades;}
 export const nR=D.rounds.length,cut=Math.round(nR*2/3),dA=cut*D.step/24,dB=(nR-cut)*D.step/24;

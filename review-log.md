@@ -762,3 +762,32 @@ Tomorrow
 - 27c02b3 orders reach 48 hours from 1 Jan 09:48 UTC: add them to the lower-ask count (4ed502c + 27c02b3 against 15ffb38). Watch the break-even-ask share (now 15% against 14%): if it stays equal over about 60 orders, say plainly that the lower ask did not do live what it was meant to.
 - Tzhaar-ket-om and Dragon dagger(p++): where they end.
 - New Year's Eve and 1 January: unusual player numbers; note whether fills or part-buys look different, without acting on one day.
+
+## 2027-01-01 (day 17 review, 09:50 UTC / 10:50 Dutch time; model 2, 382.3 hours after the restart)
+
+Workflow: healthy. 30 hourly results since the day 16 review (run 450 to the one of 09:46 UTC), 55 minutes apart, no failure. Cancelled: 451, 461, 469, 475 (GitHub's own cron while the chain's run was busy; no hour lost). All on main 27c02b3. No script bug.
+
+Numbers at the 09:46 UTC run (10M test): equity 19,012,758 (+9,012,758, +90.1%); cash 5,492,358; 8 open. Closed 239: 223 won, 8 lost, 8 never filled.
+- Since day 16 (27.6 hours): 16 closed, 16 won. Realised +671,956 of 840,545 (80%). Equity +636,928. 8 full at target, 7 part-bought (60% of their forecast; Magic shortbow scroll only 4 of 48), 1 break-even ask (Obsidian helmet +20,370).
+- Whole test: predicted on filled 14,143,832, realised 9,036,255 (64%); against all placed 14,693,866 (61%). Average filled trade +39,118, worst -806,000 (Leather). 133 full at target, 65 part-bought at target (46%), 25 break-even asks, 8 liquidated, 8 never filled. 12.0 h per order.
+- Open: about -24k together. Worst Blue Moon spear -92,281 (7 at 265,814, market 257,786, just filled). Pineapple pizza is on the break-even ask and liquidates from 1 Jan 18:06 UTC (small: 84 pieces left).
+- Idle: no hour without a pick, 8 items at all 415 runs. Money, average of 30 runs: buy offers 4.63M, stock 2.91M, waiting inside open flips 6.28M (counted from today with the unused part of finished buys, so not comparable with earlier days), free cash 5.03M. Offers open 9.4 on average, above 8 in 20 of 30.
+- On paper about 566k a day over 15.9 days. Not a forecast: fills are assumed and the history test gives 45k to 260k a day.
+
+Findings
+- Lower ask, fair count (orders placed before the oldest open one, 30 Dec 18:06 UTC): 32 orders, 32 won, +45,154 each, 4 break-even asks (12.5%), 0 liquidated; 15ffb38: 79 orders, +39,961 each, 11 (13.9%), 3 liquidated. Difference +5k per order, 90% resampling range -5k to +16k: not proven live. All closed: 48 of 48 won. About 60 fair orders needed before judging the break-even share.
+- `wk`: 21 closed orders of 27c02b3, none at 0.1 or more.
+- New rules, all 127 closed: 122 won, 3 lost, 68% of forecast; fair count 111 orders, 66%, 3 liquidated (2.7%). Gap: part-bought 1,257,294 (39 orders), break-even ask 545,734, liquidation 516,127, never filled 178,335.
+- Bands: 50 to 500 an hour still lowest (29 trades, 52%), others 59% to 85%. The 90-day test found no such band (F16). No rule.
+- New Year: orders placed 31 Dec 13, all won, 81%, 6 part-bought. Nothing unusual to act on.
+- 100M test: equity 107,422,757 (+7,422,757); 7 of its 8 open flips are the same items as the 10M test. Proposal to remove its step stands, not done.
+
+Callum wrote during this review: the log expects only 10k profit for 10M on 2 items, and it must be much higher.
+- Cause found: FLIP_REAL[2] = 0.1 was never measured again after the 2M limit and the lower ask. A run without the 2M limit gives 10% / 21% for 2 items; today's rules give 41% / 40% (quarter, one offer per item), 19% / 17% at a tenth, 3% / 3% harsh. Shares for 1, 3, 4 and 5 items were too low as well. Scripts real.mjs, few.mjs.
+- The second cause is real: 2 items use 4M of the 10M. gp per day 73k / 62k with 2 items, 127k / 128k with 4, 229k / 239k with 8. More coins per item is not the answer: 2 items at 3M 37k / 49k, at 5M -11k / 93k (one offer, quarter), worse again at a tenth and harsh.
+
+Changed: pull request #43 (branch flip-expected-few-items, commit 3c04ebc), NOT merged, waits for Callum. FLIP_REAL to 0.30 (1 item), 0.35 (2 to 5), 0.40 (6 to 8, unchanged); result text now names 5% to 25% for slow fills and says to choose 8 items when coins stay unused. Forecast and text only: picks, prices and amounts are the same, so the paper test is not affected. No change to paper/flip-paper.mjs.
+
+Tomorrow
+- Is #43 merged? Blue Moon spear and Pineapple pizza: how they end.
+- Lower ask fair count again.
