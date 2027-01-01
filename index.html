@@ -4164,8 +4164,9 @@ async function budGo(){const box=()=>document.getElementById("budRes");LIVE_MSG.
    and the latest trade must still clear break-even. */
 const FLIP={res:null,busy:false,msg:"",map:null};
 /* share of the full-fill profit that picks earned in the 90-day test, by number of items: one offer per item, a quarter of the trades,
-   the lower of the two parts, rounded down. One item did not make a profit there. */
-const FLIP_REAL=[0,0,.1,.2,.2,.3,.4,.4,.4];
+   the lower of the two parts on 10M, rounded down. Measured again on 1 January 2027 with the 2M limit and the lower ask: the old figures
+   for 1 to 5 items (0% to 30%) match a run without the 2M limit, when one item could take all the coins. */
+const FLIP_REAL=[0,.3,.35,.35,.35,.35,.4,.4,.4];
 /* most coins in one item once the budget gives more than this per item: above it, extra coins lost money under cautious fills */
 const FLIP_MOST=2e6;
 const flipTax=s=>s<50?0:Math.min(5e6,Math.floor(s*.02));
@@ -4246,7 +4247,12 @@ async function flipFind(budget,n,f2p){
      - the lower ask of 28 Dec: 18 orders closed, 18 won, 75% of the full-fill figure, but none is 48 hours old yet, so not a result;
      - about 550k a day on paper against 210k to 260k for the same rules and fill count on the 90 days: the paper figure is a best case.
      One order under today's rules on the 90 days (about 1.1M to 1.2M each, 30 Dec 2026): +19k to +22k at a quarter of the trades,
-     +7k to +16k at a tenth, +5k to +7k harsh. 5% to 10% of orders lost, 50k to 130k on average; 12% to 38% never bought anything. */
+     +7k to +16k at a tenth, +5k to +7k harsh. 5% to 10% of orders lost, 50k to 130k on average; 12% to 38% never bought anything.
+     Fewer items under today's rules (1 January 2027, 10M, one offer per item, a quarter of the trades), first part / last part:
+     - share of the full-fill figure: 1 item 35% / 38%, 2: 41% / 40%, 3: 38% / 44%, 4: 40% / 42%, 5: 41% / 39%, 6: 40% / 47%, 8: 48% / 47%;
+       at a tenth of the trades 6% to 24%, harsh 2% to 12%. Without the 2M limit and the lower ask 2 items earned 10% / 21%;
+     - gp per day: 1 item 35k / 32k, 2: 73k / 62k, 4: 127k / 128k, 8: 229k / 239k. With 2 items only 4M of the 10M is used, and 3M or 5M per item
+       did not fix that: 37k / 49k and -11k / 93k with 2 items. More items is what uses more coins, not more coins in one item. */
   const mid=b=>((b.avgLowPrice||b.avgHighPrice)+(b.avgHighPrice||b.avgLowPrice))/2,avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
   const trend=async o=>{const all=((await flipJ("/timeseries?timestep=1h&id="+o.id)).data||[]).filter(b=>b.avgLowPrice||b.avgHighPrice),d=all.slice(-24);
     if(d.length<20)return false;
@@ -4354,7 +4360,7 @@ function flipResHTML(){
       o.fb?`${flipNum(o.fb)} (${flipNum(fbp)} profit)`:"None that is safe",flipNum(o.be),mins(o)+" a side",
       `<button class="btn${flipTaken(o.id,r.at)?" on":""}" data-flip-take="${o.id}" aria-pressed="${flipTaken(o.id,r.at)}">${flipTaken(o.id,r.at)?"Tracking":"Track this trade"}</button>`];}));
   const k=r.f2p?0:FLIP_REAL[Math.min(8,Math.max(1,r.picks.length))];
-  h+=`<div class="reward"><b>${k?`Expect about ${flipNum(prof*k)} profit on ${gpf(cost)}`:`Do not count on a profit from ${r.f2p?"free-to-play flips":"one item"}`}</b>${r.left>=1e5?`, with ${gpf(r.left)} left over`:""}. If every order fills at these prices it is ${flipNum(prof)}, but that rarely happens: in a 90-day test on real prices, ${r.f2p?"3 free-to-play items about broke even or lost under cautious fills":r.picks.length>=6?"picks like these earned about 40% of that figure, or about 20% when offers filled slowly":r.picks.length>=2?"so few items earned 10% to 30% of that figure":"one item at a time made nothing on average"}. The usual reason is a buy offer that only fills in part. About 1 order in 20 falls after you buy and loses 5% to 10% of the coins in it, more than a winning order makes.${r.big?" More than 2M in one item did worse, so the rest of your coins stay out.":""}${!r.f2p&&r.n<6?" 8 items did best, so spread your coins if you can.":""}${r.picks.length<r.n?` Only ${r.picks.length} of ${r.n} items passed the checks.`:""}</div>
+  h+=`<div class="reward"><b>${k?`Expect about ${flipNum(prof*k)} profit on ${gpf(cost)}`:`Do not count on a profit from free-to-play flips`}</b>${r.left>=1e5?`, with ${gpf(r.left)} left over`:""}. If every order fills at these prices it is ${flipNum(prof)}, but that rarely happens: in a 90-day test on real prices, ${r.f2p?"3 free-to-play items about broke even or lost under cautious fills":`picks like these earned about ${Math.round(k*100)}% of that figure, or 5% to 25% when offers filled slowly`}. The usual reason is a buy offer that only fills in part. About 1 order in 20 falls after you buy and loses 5% to 10% of the coins in it, more than a winning order makes.${r.big?" More than 2M in one item did worse, so the rest of your coins stay out.":""}${!r.f2p&&r.n<6?r.big?` <b>Choose 8 items to put more of your coins to work:</b> on 10M that made about 3 times as much a day as 2 items.`:" 8 items did best, so spread your coins if you can.":""}${r.picks.length<r.n?` Only ${r.picks.length} of ${r.n} items passed the checks.`:""}</div>
     <p class="note">Live prices from the OSRS Wiki, read at ${esc(new Date(r.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}. Check them in game first. Profit is after the 2% tax and is not guaranteed: prices move, often after a Wednesday game update, and the data shows past trades, not the offers waiting now. Buy one first to see that the prices still hold. Members have 8 Grand Exchange offers and free players 3, and buying and selling the same item at once takes two. How to run it, from testing: leave the buy offer up for 10 hours and list what you have bought straight away if an offer is free. If none is, take the buy offer down after 6 hours and list what you have. If a sell has not filled a day after you bought, lower it to just above the break-even price and give it one more day. Selling out early after a drop did worse. Press the button again for fresh prices.</p>`;
   return h;}
 function flipSec(){if(noGE())return "";
