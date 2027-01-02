@@ -792,3 +792,33 @@ Tomorrow
 - Is #43 merged? Blue Moon spear and Pineapple pizza: how they end.
 - Lower ask fair count again.
 - Pull request #43 was merged on 1 Jan (2027-01-01T09:53:57Z). Main is now ded1b52; the change commit is 3c04ebc (forecast and texts only). Paper trades placed from the next hourly run on carry the new main commit but the same picking rules: count them with 4ed502c and 27c02b3.
+
+## 2027-01-02 (day 18 review, 06:45 UTC / 07:45 Dutch time; model 2, 403.3 hours after the restart)
+
+Workflow: healthy. 22 hourly results since the day 17 review (runs 484 to 507; 508 running), 55 minutes apart, no failure. Cancelled: 486, 496, 503 (GitHub's own cron while the chain's run was busy; no hour lost). All on main ded1b52 (pull request #43, merged 1 Jan: forecast and texts only, same picking rules). No script bug. No pull request is open.
+
+Numbers at the 06:02 UTC run (10M test): equity 19,354,069 (+9,354,069, +93.5%); cash 6,070,687; 8 open. Closed 250: 232 won, 9 lost, 9 never filled.
+- Since day 17 (20.3 hours): 11 closed, 9 won, 1 lost, 1 never filled. Realised +431,991 of 722,740 predicted (60%; 65% of the filled ones). Equity +341,311 (open orders went from about -24k to about -115k).
+- Of the 11: 5 full at target (+295,725: Blue Moon spear +69,860, Elder chaos robe +62,304, Antler guard +57,540, Tarromin +55,666, Burning amulet(5) +50,355), 4 part-bought (+139,098 of 300,781, 46%: Super combat potion(2) 262 of 358, Vampyre dust 615 of 1,029, Zamorak chaps 5 of 8, Nardah teleport 25 of 216), 1 liquidated after 48h (Pineapple pizza -2,832: only 115 of 1,774 bought, so small), 1 never filled (Burning amulet(5), placed 1 Jan 04:14 UTC; the same item placed again at 16:13 filled in full).
+- Yesterday's two: Blue Moon spear (valued -92k) sold all 7 at target, +69,860; Pineapple pizza -2,832. Again a thin item's valuation was not a loss.
+- Whole test: predicted on filled 14,804,202, realised 9,468,246 (64%); against all placed 15,416,606 (61%). Average filled trade +39,287, worst -806,000 (Leather). 138 full at target, 69 part-bought at target (46% of their forecast), 25 break-even asks (44%), 9 liquidated (-1,532,309), 9 never filled. 12.7 h per order.
+- Open: about -115k together. Summer pie -59k (1,836 bought at 1,004, 991 sold at target, 845 left, market 904: 10% down since the buy; break-even ask from about 08:00 UTC today, liquidates 3 Jan 07:55 UTC), Cannon stand -37k (8 at 194,812, none sold, market 194,046), Super combat potion(2) -30k (just placed), Red topaz about -1k (on the break-even ask, 512 left, liquidates 2 Jan 15:20 UTC).
+- Idle: no hour without a pick, 8 items at all 437 runs. Money, average of 22 runs: buy offers 4.14M, stock 4.75M, waiting inside open flips 4.76M, free cash 5.79M. Offers open 9.2 on average, above 8 in 17 of 22. Still more than the game allows.
+- On paper about 557k a day over 16.8 days. Not a forecast: fills are assumed and the history test gives 45k to 260k a day.
+
+Findings
+- Lower ask, fair count (orders placed before the oldest open one, 31 Dec 15:20 UTC): 44 orders, 43 won, +44,329 each, 5 break-even asks (11.4%), 1 liquidated (-2,832). 15ffb38: 79 orders, +39,961 each, 11 (13.9%), 3 liquidated. Difference still about +4k per order and inside the noise; break-even share 11% against 14% is 1 order's worth. Not proven live, not contradicted. All 59 closed: 57 won, 1 lost, 1 never filled, 75% of forecast.
+- First liquidation under the lower ask (Pineapple pizza). 1 in 44 fair orders (2.3%) against 3 in 79 (3.8%): the same rate within noise. So the earlier "0 liquidations" was luck, as said on 31 Dec.
+- `wk`: all 41 closed orders that carry it are under 0.1. Nardah teleport was picked at -18.5% on the week (part-bought 25 of 216, +12,725). Falling items were tested on 24 Dec (H11) and gave no rule; by `wk` band live: down 3% or more 13 trades 76%, flat 9 trades 69%, up 3% or more 9 trades 86%. Too few to say anything.
+- New rules, all 138 closed: 131 won, 4 lost, 3 never filled, 67% of forecast (69% of filled); fair count 123 orders, 67%, 4 liquidated (3.3%). Gap to forecast: part-bought 1,418,977 (43 orders, 45%), break-even ask 545,734, liquidation 582,823, never filled 240,705. Part-buying is still the largest piece.
+- Bands (new rules, filled): 50 to 500 an hour still lowest (30 trades, 50%); under 50: 49, 79%; 500 and up: 56, 70%. Price: 73% / 61% / 59% / 79%. Return: 85% / 69% / 68% / 70%. Time of day 67% to 72%. The 90-day test found no volume band (F16). No rule.
+- 100M test: equity 107,763,581 (+7,763,581); 11 closed since yesterday, 9 won, +409,904 of 710,122. 7 of its 8 open flips are the same items as the 10M test. Proposal to remove its step stands, not done.
+- Commits (share of forecast of everything placed): 15ffb38 (79, 62%), 4ed502c (27, 75%), 27c02b3 (27, 76%), ded1b52 (5, 64%, first hours only). The last three have the same picking and ask rules.
+
+Price history: not used today. Nothing in these 11 trades raises an idea that is not already tested (falling items H11, bands F16, part-buying H14 and 29 Dec). H14 (6-hour buy window) still waits for a second, independent period; collecting one needs Callum's OK.
+
+Changed: nothing in index.html or paper/flip-paper.mjs. No pull request is open. No skill edit (picking rules unchanged). Reason: no bug, and 11 trades with one -2,832 loss give no pattern.
+
+Tomorrow
+- Summer pie (liquidates 3 Jan 07:55 UTC) and Red topaz (2 Jan 15:20 UTC): how they end. Cannon stand.
+- Lower ask fair count again; about 60 fair orders needed before judging the break-even share (44 now).
